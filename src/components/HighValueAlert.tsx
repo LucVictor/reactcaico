@@ -216,7 +216,7 @@ function HighValueModal({
       <ModalFooter className="flex-wrap">
         <Button
           color="light"
-          className="btn-outline-contrast"
+          className="btn-outline-contrast whitespace-nowrap"
           onClick={() => onDecision({ confirmed: false })}
         >
           Corrigir quantidade
@@ -225,7 +225,7 @@ function HighValueModal({
           alert.suggested_quantity !== undefined && (
             <Button
               color="light"
-              className="btn-outline-contrast"
+              className="btn-outline-contrast whitespace-nowrap"
               onClick={() =>
                 onDecision({
                   confirmed: false,
@@ -239,7 +239,7 @@ function HighValueModal({
           )}
         <Button
           color="failure"
-          className="btn-reject"
+          className="btn-reject whitespace-nowrap"
           onClick={() => onDecision({ confirmed: true })}
         >
           Confirmar mesmo assim
