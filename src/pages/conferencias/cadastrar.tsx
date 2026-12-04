@@ -91,7 +91,9 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
 
     setIsLoading(true);
     try {
-      for (const linha of linhas) {
+      // Itera sobre cópia: linhas já gravadas são removidas do estado logo
+      // após o commit, evitando reenvio/duplicidade ao retomar.
+      for (const linha of [...linhas]) {
         if (!linha.name) continue;
         const novaConferencia = {
           product_code: linha.product_code,
@@ -103,6 +105,8 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
 
         try {
           await api.post("/conference/", novaConferencia);
+          // Remove a linha já gravada para não ser reenviada em nova tentativa.
+          setLinhas((prev) => prev.filter((l) => l.id !== linha.id));
         } catch (err) {
           const guardError = getValueGuardError(err);
 
@@ -130,6 +134,8 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
               ...novaConferencia,
               confirm_high_value: true,
             });
+            // Confirmação bem-sucedida: remove também para evitar duplicidade.
+            setLinhas((prev) => prev.filter((l) => l.id !== linha.id));
             continue;
           }
 
