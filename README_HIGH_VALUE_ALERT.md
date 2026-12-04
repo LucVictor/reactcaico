@@ -109,6 +109,7 @@ Dispara se **qualquer** uma das regras for verdadeira:
 | :--- | :--- | :--- |
 | `TOTAL_ALTO` | `total >= HIGH_VALUE_TOTAL_THRESHOLD` | `R$ 10.000,00` |
 | `QUANTIDADE_MUITO_ACIMA_DO_SISTEMA` | `|quantidade| >= quantidade_sistema × HIGH_VALUE_QUANTITY_FACTOR` **e** `total >= HIGH_VALUE_MIN_TOTAL` | fator `100`, mínimo `R$ 100,00` |
+| `DIVERGENCIA_ALTA` | (somente conferência) `|diferença| > HIGH_VALUE_DIFFERENCE_THRESHOLD` | `100` unidades |
 
 A segunda regra só existe para conferência e task item (que têm `quantity_system`) e nunca dispara quando a quantidade do sistema é `0` — nesse caso vale só a regra do total.
 
@@ -119,6 +120,7 @@ Limites configuráveis por variável de ambiente (sem deploy de código):
 | `HIGH_VALUE_TOTAL_THRESHOLD` | `10000` | Valor total (R$) que dispara o alerta. |
 | `HIGH_VALUE_QUANTITY_FACTOR` | `100` | Quantas vezes a quantidade do sistema ainda é considerada normal. |
 | `HIGH_VALUE_MIN_TOTAL` | `100` | Valor mínimo (R$) para a regra da quantidade do sistema. |
+| `HIGH_VALUE_DIFFERENCE_THRESHOLD` | `100` | (Conferência) divergência em unidades que dispara o alerta baseado na quantidade. |
 
 ### 3.3 Exemplos
 
@@ -178,6 +180,7 @@ Limites configuráveis por variável de ambiente (sem deploy de código):
 | `unit_cost_formatted` | `string` | Preço unitário formatado (`"R$ 12,00"`). |
 | `limit_total` | `number` | Limite configurado que foi ultrapassado. |
 | `quantity_factor` | `number` | Fator configurado da regra de quantidade. |
+| `difference_limit` | `number \| null` | (Conferência) limite de divergência em unidades que dispara `DIVERGENCIA_ALTA`. |
 | `reference_quantity` | `number \| null` | Quantidade do sistema, quando existir. |
 | `suggested_quantity` | `number \| null` | Sugestão de correção (`quantidade / 1000`) quando a quantidade é múltipla de 1000; senão `null`. **Nunca aplique automaticamente** — apenas ofereça como botão no modal. |
 | `confirm_field` | `"confirm_high_value"` | Nome do campo usado para confirmar. |
@@ -284,7 +287,8 @@ curl -X POST "http://localhost:8000/damaged/" \
 export type HighValueContext = "damaged" | "conference" | "task_item";
 export type HighValueRule =
   | "TOTAL_ALTO"
-  | "QUANTIDADE_MUITO_ACIMA_DO_SISTEMA";
+  | "QUANTIDADE_MUITO_ACIMA_DO_SISTEMA"
+  | "DIVERGENCIA_ALTA";
 
 export interface HighValueAlert {
   code: "HIGH_VALUE_ALERT";
@@ -298,6 +302,7 @@ export interface HighValueAlert {
   unit_cost_formatted: string;
   limit_total: number;
   quantity_factor: number;
+  difference_limit: number | null;
   reference_quantity: number | null;
   suggested_quantity: number | null;
   confirm_field: "confirm_high_value";

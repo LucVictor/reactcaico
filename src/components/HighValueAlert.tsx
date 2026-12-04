@@ -13,7 +13,10 @@ import {
 
 export type HighValueContext = "damaged" | "conference" | "task_item";
 
-export type HighValueRule = "TOTAL_ALTO" | "QUANTIDADE_MUITO_ACIMA_DO_SISTEMA";
+export type HighValueRule =
+  | "TOTAL_ALTO"
+  | "QUANTIDADE_MUITO_ACIMA_DO_SISTEMA"
+  | "DIVERGENCIA_ALTA";
 
 export interface HighValueAlert {
   code: "HIGH_VALUE_ALERT";
@@ -27,6 +30,7 @@ export interface HighValueAlert {
   unit_cost_formatted: string;
   limit_total: number;
   quantity_factor: number;
+  difference_limit: number | null;
   reference_quantity: number | null;
   suggested_quantity: number | null;
   confirm_field: "confirm_high_value";
@@ -134,6 +138,7 @@ function HighValueModal({
   const quantidadeAcimaDoSistema = alert.rules?.includes(
     "QUANTIDADE_MUITO_ACIMA_DO_SISTEMA",
   );
+  const divergenciaAlta = alert.rules?.includes("DIVERGENCIA_ALTA");
 
   return (
     <Modal show onClose={onClose} size="md">
@@ -186,7 +191,9 @@ function HighValueModal({
                 ? `Acima do limite de ${formatarMoeda(alert.limit_total)} permitido.`
                 : quantidadeAcimaDoSistema
                   ? "Quantidade muito maior que a do sistema."
-                  : "Confira os dados deste cadastro."}
+                  : divergenciaAlta
+                    ? `Divergência acima do limite de ${alert.difference_limit ?? 100} unidades.`
+                    : "Confira os dados deste cadastro."}
             </p>
             {quantidadeAcimaDoSistema && alert.reference_quantity !== null && (
               <p className="mt-1">
@@ -207,13 +214,18 @@ function HighValueModal({
         </div>
       </ModalBody>
       <ModalFooter className="flex-wrap">
-        <Button color="light" onClick={() => onDecision({ confirmed: false })}>
+        <Button
+          color="light"
+          className="btn-outline-contrast"
+          onClick={() => onDecision({ confirmed: false })}
+        >
           Corrigir quantidade
         </Button>
         {alert.suggested_quantity !== null &&
           alert.suggested_quantity !== undefined && (
             <Button
               color="light"
+              className="btn-outline-contrast"
               onClick={() =>
                 onDecision({
                   confirmed: false,
@@ -225,7 +237,11 @@ function HighValueModal({
               {formatarQuantidade(alert.suggested_quantity)}
             </Button>
           )}
-        <Button color="failure" onClick={() => onDecision({ confirmed: true })}>
+        <Button
+          color="failure"
+          className="btn-reject"
+          onClick={() => onDecision({ confirmed: true })}
+        >
           Confirmar mesmo assim
         </Button>
       </ModalFooter>
