@@ -13,6 +13,12 @@ import {
 } from "flowbite-react";
 import api from "../../api";
 import { useLocalDeEstoque } from "../localEstoque";
+import {
+  describeValueGuardError,
+  getValueGuardError,
+  isHighValueAlert,
+  useHighValueConfirmation,
+} from "../../components/HighValueAlert";
 
 interface LinhaConferencia {
   id: number;
@@ -31,6 +37,8 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
   const endRef = useRef<HTMLDivElement | null>(null);
   const [linhas, setLinhas] = useState<LinhaConferencia[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const { request: confirmarValorAlto, modal: modalValorAlto } =
+    useHighValueConfirmation();
 
   const adicionarLinha = () => {
     setLinhas((prev) => [
@@ -92,7 +100,46 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
           date_: dataConferencia,
           local: idLocal,
         };
-        await api.post("/conference/", novaConferencia);
+
+        try {
+          await api.post("/conference/", novaConferencia);
+        } catch (err) {
+          const guardError = getValueGuardError(err);
+
+          // 422 HIGH_VALUE_ALERT: pede confirmação explícita e reenvia a linha.
+          if (isHighValueAlert(guardError)) {
+            setIsLoading(false);
+            const decisao = await confirmarValorAlto(guardError, linha.name);
+
+            if (!decisao.confirmed) {
+              if (decisao.suggestedQuantity !== undefined) {
+                atualizarLinha(
+                  linha.id,
+                  "quantity_real",
+                  decisao.suggestedQuantity,
+                );
+              }
+              alert(
+                `Envio interrompido no produto ${linha.product_code}. Confira a quantidade e envie novamente.`,
+              );
+              return;
+            }
+
+            setIsLoading(true);
+            await api.post("/conference/", {
+              ...novaConferencia,
+              confirm_high_value: true,
+            });
+            continue;
+          }
+
+          if (guardError) {
+            alert(describeValueGuardError(guardError));
+            return;
+          }
+
+          throw err;
+        }
       }
 
       alert("Todos os cadastros foram enviados com sucesso!");
@@ -284,6 +331,8 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
           )}
         </Button>
       </div>
+
+      {modalValorAlto}
     </div>
   );
 }

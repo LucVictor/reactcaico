@@ -3,6 +3,12 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ProdutoVencimento } from "./index";
 import api from "../../api";
+import {
+  describeValueGuardError,
+  getValueGuardError,
+  isHighValueAlert,
+  useHighValueConfirmation,
+} from "../../components/HighValueAlert";
 
 interface EditarVencimentoProps {
   produtoSelecionado: ProdutoVencimento;
@@ -142,6 +148,8 @@ function CadastrarAvaria({ produtoSelecionado }: EditarVencimentoProps) {
   const idLocal = produtoSelecionado.local;
   const [isLoading, setIsLoading] = useState<boolean>();
   const navigate = useNavigate();
+  const { request: confirmarValorAlto, modal: modalValorAlto } =
+    useHighValueConfirmation();
 
   useEffect(() => {
     const buscarOrigensEtipo = async () => {
@@ -158,7 +166,52 @@ function CadastrarAvaria({ produtoSelecionado }: EditarVencimentoProps) {
     buscarOrigensEtipo();
   }, []);
 
-  const enviarCadastro = async (e: React.FormEvent) => {
+  const cadastrarAvaria = async (confirmado: boolean) => {
+    const novaAvaria = {
+      product_code: codigo,
+      quantity: quantidade,
+      shelflife_date: dataValidade,
+      type: tipo,
+      origin: origem,
+      local: idLocal,
+      damaged_date: dataAvaria,
+      ...(confirmado ? { confirm_high_value: true } : {}),
+    };
+    const res = await api.post("/damaged/", novaAvaria);
+    console.log("Produto cadastrado:", res.data);
+    alert("Cadastro realizado com sucesso!");
+    navigate("/avarias");
+  };
+
+  const enviarCadastro = async (confirmado = false): Promise<void> => {
+    setIsLoading(true);
+    try {
+      await cadastrarAvaria(confirmado);
+    } catch (err) {
+      const guardError = getValueGuardError(err);
+
+      // 422 HIGH_VALUE_ALERT: pede confirmação explícita e reenvia.
+      if (isHighValueAlert(guardError)) {
+        setIsLoading(false);
+        const decisao = await confirmarValorAlto(guardError, nome);
+        if (decisao.confirmed) {
+          return enviarCadastro(true);
+        }
+        return;
+      }
+
+      console.error(err);
+      alert(
+        guardError
+          ? describeValueGuardError(guardError)
+          : "Erro ao cadastrar produto",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!nome) {
@@ -171,27 +224,7 @@ function CadastrarAvaria({ produtoSelecionado }: EditarVencimentoProps) {
       return;
     }
 
-    try {
-      const novaAvaria = {
-        product_code: codigo,
-        quantity: quantidade,
-        shelflife_date: dataValidade,
-        type: tipo,
-        origin: origem,
-        local: idLocal,
-        damaged_date: dataAvaria,
-      };
-      setIsLoading(true);
-      const res = await api.post("/damaged/", novaAvaria);
-      const data = await res.data;
-      console.log("Produto cadastrado:", data);
-      setIsLoading(false);
-      alert("Cadastro realizado com sucesso!");
-      navigate("/avarias");
-    } catch (err) {
-      console.error(err);
-      alert("Erro ao cadastrar produto");
-    }
+    void enviarCadastro();
   };
 
   return (
@@ -203,7 +236,7 @@ function CadastrarAvaria({ produtoSelecionado }: EditarVencimentoProps) {
       ) : (
         <form
           className="m-auto flex w-3/4 flex-col gap-4"
-          onSubmit={enviarCadastro}
+          onSubmit={handleSubmit}
         >
           <div>
             <Label htmlFor="nproduto">Nome</Label>
@@ -285,6 +318,8 @@ function CadastrarAvaria({ produtoSelecionado }: EditarVencimentoProps) {
           <Button type="submit">Cadastrar</Button>
         </form>
       )}
+
+      {modalValorAlto}
     </>
   );
 }

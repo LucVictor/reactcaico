@@ -28,6 +28,12 @@ import {
   RejectionNote,
   type ApprovalInfo,
 } from "../../components/Approval";
+import {
+  describeValueGuardError,
+  getValueGuardError,
+  isHighValueAlert,
+  useHighValueConfirmation,
+} from "../../components/HighValueAlert";
 
 interface TaskProps extends ApprovalInfo {
   id: number;
@@ -93,6 +99,8 @@ export default function Tasks() {
     type: "error" | "success";
     text: string;
   } | null>(null);
+  const { request: confirmarValorAlto, modal: modalValorAlto } =
+    useHighValueConfirmation();
 
   const [pagina, setPagina] = useState(1);
   const itensPorPagina = 5;
@@ -231,21 +239,64 @@ export default function Tasks() {
       quantity_real: item.quantity_real ?? 0,
     }));
 
-    setSaveLoading(true);
-    try {
-      await api.put("/task/items/", payload);
+    // No PUT /task/items/ a confirmação vai na query string.
+    const enviar = async (confirmado: boolean) => {
+      await api.put(
+        confirmado ? "/task/items/?confirm_high_value=true" : "/task/items/",
+        payload,
+      );
       setSaveMessage({
         type: "success",
         text: "Itens enviados com sucesso!",
       });
       handleCloseTask();
       fetchTasks();
+    };
+
+    setSaveLoading(true);
+    try {
+      await enviar(false);
     } catch (err) {
-      console.error("Erro ao salvar itens:", err);
-      setSaveMessage({
-        type: "error",
-        text: getErrorMessage(err, "Erro ao salvar as alterações."),
-      });
+      const guardError = getValueGuardError(err);
+
+      if (!isHighValueAlert(guardError)) {
+        console.error("Erro ao salvar itens:", err);
+        setSaveMessage({
+          type: "error",
+          text: guardError
+            ? describeValueGuardError(guardError)
+            : getErrorMessage(err, "Erro ao salvar as alterações."),
+        });
+        return;
+      }
+
+      // 422 HIGH_VALUE_ALERT: pede confirmação explícita e reenvia.
+      setSaveLoading(false);
+      const decisao = await confirmarValorAlto(
+        guardError,
+        `Tarefa #${selectedTask.id}`,
+      );
+
+      if (!decisao.confirmed) {
+        setSaveMessage({
+          type: "error",
+          text: "Envio cancelado. Revise as quantidades e envie novamente.",
+        });
+        return;
+      }
+
+      setSaveLoading(true);
+      try {
+        await enviar(true);
+      } catch (err2) {
+        const guardError2 = getValueGuardError(err2);
+        setSaveMessage({
+          type: "error",
+          text: guardError2
+            ? describeValueGuardError(guardError2)
+            : getErrorMessage(err2, "Erro ao salvar as alterações."),
+        });
+      }
     } finally {
       setSaveLoading(false);
     }
@@ -504,6 +555,8 @@ export default function Tasks() {
           </Button>
         </ModalFooter>
       </Modal>
+
+      {modalValorAlto}
     </div>
   );
 }

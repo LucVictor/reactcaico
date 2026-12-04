@@ -13,6 +13,12 @@ import {
 import { useState, useEffect } from "react";
 import api from "../../api";
 import { useLocalDeEstoque } from "../localEstoque";
+import {
+  describeValueGuardError,
+  getValueGuardError,
+  isHighValueAlert,
+  useHighValueConfirmation,
+} from "../../components/HighValueAlert";
 
 interface CadastrarProdutoAvariaProps {
   product_code: string;
@@ -22,6 +28,7 @@ interface CadastrarProdutoAvariaProps {
   type: number;
   origin: number;
   local: number;
+  confirm_high_value?: boolean;
 }
 
 interface TipoDeAvariaProps {
@@ -50,6 +57,8 @@ export function CadastrarAvaria() {
   const [tipos, setTipos] = useState<TipoDeAvariaProps[]>([]);
   const { idLocal } = useLocalDeEstoque();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { request: confirmarValorAlto, modal: modalValorAlto } =
+    useHighValueConfirmation();
 
   // Fotos / Modal
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -113,7 +122,109 @@ export function CadastrarAvaria() {
     setPreviews([]);
   };
 
-  const enviarCadastro = async (e: React.FormEvent) => {
+  const cadastrarAvaria = async (confirmado: boolean) => {
+    const novaAvaria: CadastrarProdutoAvariaProps = {
+      product_code: codigo,
+      quantity: quantidade,
+      shelflife_date: dataValidade,
+      type: tipo,
+      origin: origem,
+      local: idLocal,
+      damaged_date: dataAvaria,
+    };
+    if (confirmado) novaAvaria.confirm_high_value = true;
+
+    // 1) cria a avaria
+    const createRes = await api.post("/damaged/", novaAvaria);
+    const created = createRes.data;
+    console.log("Produto cadastrado: ", created);
+
+    // 2) se tiver fotos, envia para /damaged/{id}/photos
+    if (selectedFiles && selectedFiles.length > 0) {
+      // extrai id de forma robusta
+      const damagedId =
+        created?.id ?? created?.ID ?? created?.pk ?? created?.PK ?? null;
+
+      if (!damagedId) {
+        throw new Error(
+          "Resposta do servidor não contém 'id'. Atualize o backend para retornar o id.",
+        );
+      }
+
+      const form = new FormData();
+      // ajuste o nome 'files' para 'photos' se seu backend espera 'photos'
+      selectedFiles.forEach((file) => form.append("files", file));
+
+      try {
+        await api.post(`/damaged/${damagedId}/photos`, form, {
+          // axios define Content-Type com boundary automaticamente
+        });
+      } catch (uploadErr) {
+        console.error("Erro no upload das fotos:", uploadErr);
+
+        // opcional: tentar rollback apagando o damaged criado (só se existir rota DELETE)
+        try {
+          await api.delete(`/damaged/${damagedId}`);
+          console.info("Rollback: avaria apagada:", damagedId);
+        } catch (delErr) {
+          console.warn(
+            "Rollback falhou (DELETE não disponível ou erro):",
+            delErr,
+          );
+        }
+
+        throw new Error(
+          "Erro ao enviar fotos. A avaria foi removida (rollback). Tente novamente.",
+        );
+      }
+    }
+
+    // sucesso
+    alert("Cadastro realizado com sucesso!");
+    // limpa formulário
+    setCodigo("");
+    setNome("");
+    setQuantidade(0);
+    setTipo(0);
+    setOrigem(0);
+    clearFiles();
+    setIsModalOpen(false);
+  };
+
+  const enviarCadastro = async (confirmado = false): Promise<void> => {
+    setIsLoading(true);
+    try {
+      await cadastrarAvaria(confirmado);
+    } catch (err) {
+      const guardError = getValueGuardError(err);
+
+      // 422 HIGH_VALUE_ALERT: pede confirmação explícita e reenvia.
+      if (isHighValueAlert(guardError)) {
+        setIsLoading(false);
+        const decisao = await confirmarValorAlto(guardError, nome);
+        if (decisao.confirmed) {
+          return enviarCadastro(true);
+        }
+        if (decisao.suggestedQuantity !== undefined) {
+          setQuantidade(decisao.suggestedQuantity);
+        }
+        return;
+      }
+
+      console.error("Erro ao criar avaria:", err);
+      alert(
+        guardError
+          ? describeValueGuardError(guardError)
+          : err instanceof Error && err.message
+            ? err.message
+            : "Erro ao cadastrar produto",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!nome) {
@@ -125,84 +236,7 @@ export function CadastrarAvaria() {
       return;
     }
 
-    try {
-      const novaAvaria: CadastrarProdutoAvariaProps = {
-        product_code: codigo,
-        quantity: quantidade,
-        shelflife_date: dataValidade,
-        type: tipo,
-        origin: origem,
-        local: idLocal,
-        damaged_date: dataAvaria,
-      };
-
-      setIsLoading(true);
-
-      // 1) cria a avaria
-      const createRes = await api.post("/damaged/", novaAvaria);
-      const created = createRes.data;
-      console.log("Produto cadastrado: ", created);
-
-      // 2) se tiver fotos, envia para /damaged/{id}/photos
-      if (selectedFiles && selectedFiles.length > 0) {
-        // extrai id de forma robusta
-        const damagedId =
-          created?.id ?? created?.ID ?? created?.pk ?? created?.PK ?? null;
-
-        if (!damagedId) {
-          setIsLoading(false);
-          alert(
-            "Resposta do servidor não contém 'id'. Atualize o backend para retornar o id.",
-          );
-          return;
-        }
-
-        const form = new FormData();
-        // ajuste o nome 'files' para 'photos' se seu backend espera 'photos'
-        selectedFiles.forEach((file) => form.append("files", file));
-
-        try {
-          await api.post(`/damaged/${damagedId}/photos`, form, {
-            // axios define Content-Type com boundary automaticamente
-          });
-        } catch (uploadErr) {
-          console.error("Erro no upload das fotos:", uploadErr);
-
-          // opcional: tentar rollback apagando o damaged criado (só se existir rota DELETE)
-          try {
-            await api.delete(`/damaged/${damagedId}`);
-            console.info("Rollback: avaria apagada:", damagedId);
-          } catch (delErr) {
-            console.warn(
-              "Rollback falhou (DELETE não disponível ou erro):",
-              delErr,
-            );
-          }
-
-          setIsLoading(false);
-          alert(
-            "Erro ao enviar fotos. A avaria foi removida (rollback). Tente novamente.",
-          );
-          return;
-        }
-      }
-
-      // sucesso
-      setIsLoading(false);
-      alert("Cadastro realizado com sucesso!");
-      // limpa formulário
-      setCodigo("");
-      setNome("");
-      setQuantidade(0);
-      setTipo(0);
-      setOrigem(0);
-      clearFiles();
-      setIsModalOpen(false);
-    } catch (err) {
-      console.error("Erro ao criar avaria:", err);
-      setIsLoading(false);
-      alert("Erro ao cadastrar produto");
-    }
+    void enviarCadastro();
   };
 
   return (
@@ -215,7 +249,7 @@ export function CadastrarAvaria() {
         <>
           <form
             className="m-auto flex w-3/4 flex-col gap-4"
-            onSubmit={enviarCadastro}
+            onSubmit={handleSubmit}
           >
             <div>
               <Label htmlFor="cproduto">Código</Label>
@@ -384,6 +418,8 @@ export function CadastrarAvaria() {
           </Modal>
         </>
       )}
+
+      {modalValorAlto}
     </>
   );
 }
