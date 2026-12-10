@@ -1032,7 +1032,10 @@ export default function StockToolsPage() {
       </header>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <nav aria-label="Formas de montar a lista">
+        <nav
+          className="rounded-2xl border border-gray-700 p-3 dark:bg-gray-800"
+          aria-label="Formas de montar a lista"
+        >
           <p className="mb-2 text-xs font-semibold tracking-wide text-gray-400 uppercase">
             Escolha uma forma
           </p>
