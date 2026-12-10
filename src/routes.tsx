@@ -28,6 +28,7 @@ import ChecklistAdmin from "./pages/admin/checklist";
 import Auditoria from "./pages/auditoria";
 import { TaskExportPage, AdminTaskExportPage } from "./pages/taskExport";
 import { AdminErpJsonUploadPage } from "./pages/admin/external";
+import StockToolsPage from "./pages/stockTools";
 export interface AppRoute {
   path: string;
   element: JSX.Element;
@@ -47,6 +48,11 @@ export const routes: AppRoute[] = [
   {
     path: "/avarias",
     element: <Layout pagina={<IndexAvarias />} />,
+    protected: true,
+  },
+  {
+    path: "/ferramentas-estoque",
+    element: <Layout pagina={<StockToolsPage />} />,
     protected: true,
   },
   {

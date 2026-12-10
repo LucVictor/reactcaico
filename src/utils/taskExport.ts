@@ -7,6 +7,7 @@ export interface TaskExportMeta {
   branchCode?: number | string;
   createdDate?: string;
   completed?: boolean;
+  missingCodes?: string[];
 }
 
 export interface TaskExportItem {
@@ -344,6 +345,103 @@ export function printTask(items: TaskExportItem[], meta: TaskExportMeta): void {
     </div>
     <div class="footer">
       <span>Documento gerado pelo sistema de conferência.</span>
+      <span>Página A4 • retrato</span>
+    </div>
+    <div class="sign">
+      <div>Conferente (nome ou assinatura)</div>
+      <div>Responsável pelo ajuste (nome ou assinatura)</div>
+      <div>Data: ____ / ____ / ________</div>
+    </div>
+  </div>
+  <script>window.onload = function(){ window.focus(); window.print(); }<\/script>
+</body>
+</html>`);
+  janela.document.close();
+  janela.focus();
+}
+
+/** Abre janela de impressão A4 com a listagem de estoque (modelo de task). */
+export function printStockListing(items: TaskExportItem[], meta: TaskExportMeta): void {
+  const rows = normalizeItems(items, true);
+  const janela = window.open("", "_blank");
+  if (!janela) return;
+
+  const missingHtml =
+    meta.missingCodes && meta.missingCodes.length > 0
+      ? `<div class="note"><strong>Não encontrados:</strong> ${escapeHtml(
+          meta.missingCodes.join(", "),
+        )}</div>`
+      : "";
+
+  const rowsHtml =
+    rows.length === 0
+      ? `<tr><td colspan="6" style="text-align:center;padding:16px;">Nenhum produto nesta listagem.</td></tr>`
+      : rows
+          .map(
+            (r, i) => `<tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(r.code)}</td>
+              <td class="prod">${escapeHtml(r.productName)}</td>
+              <td>${escapeHtml(r.quantitySystem)}</td>
+              <td>${escapeHtml(r.quantityReal)}</td>
+              <td>${escapeHtml(r.difference)}</td>
+            </tr>`,
+          )
+          .join("");
+
+  janela.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Listagem de Estoque - Ferramentas</title>
+<style>
+  @page { size: A4; margin: 12mm 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; padding: 0; }
+  .sheet { max-width: 190mm; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { font-size: 12px; color: #333; margin-bottom: 12px; }
+  .meta strong { color: #000; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #999; padding: 6px 4px; text-align: center; }
+  th { background: #eee; font-weight: bold; }
+  td.prod { text-align: left; }
+  tr:nth-child(even) td { background: #f7f7f7; }
+  .footer { margin-top: 14px; font-size: 11px; color: #333; display: flex; justify-content: space-between; }
+  .note { margin-top: 12px; font-size: 11px; color: #333; }
+  .note div + div { margin-top: 3px; }
+  .sign { margin-top: 28px; display: flex; gap: 24px; }
+  .sign div { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 11px; text-align: center; }
+  @media print {
+    .no-print { display: none; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>Listagem de Produtos — Ferramentas de Estoque</h1>
+    <div class="meta">
+      <strong>Total:</strong> ${rows.length} item(ns) &nbsp;•&nbsp;
+      <strong>Gerado em:</strong> ${escapeHtml(formatDateTimeNow())}
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:28px">#</th>
+        <th style="width:70px">Código</th>
+        <th>Produto</th>
+        <th style="width:75px">Estoque Atual</th>
+        <th style="width:75px">Estoque Físico</th>
+        <th style="width:60px">Diferença</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    ${missingHtml}
+    <div class="note">
+      <div>Campos em branco podem ser preenchidos manualmente após a impressão.</div>
+    </div>
+    <div class="footer">
+      <span>Documento gerado pelo sistema de estoque.</span>
       <span>Página A4 • retrato</span>
     </div>
     <div class="sign">

@@ -98,13 +98,13 @@ export default function Layout({ pagina }: paginaProps) {
   const navItems = [
     { label: "Vencimentos", path: "/vencimentos" },
     { label: "Avarias", path: "/avarias" },
+    { label: "Ferramentas", path: "/ferramentas-estoque" },
     { label: "Conferências", path: "/conferencias" },
     { label: "Recebimentos", path: "/recebimento" },
     { label: "Metas", path: "/metas" },
     { label: "Pontos", path: "/pontos" },
     { label: "Checklist", path: "/checklist" },
     { label: "Tarefas", path: "/tasks" },
-    { label: "Auditoria", path: "/auditoria" },
   ];
 
   return (
