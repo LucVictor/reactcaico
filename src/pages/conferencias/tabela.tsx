@@ -43,8 +43,10 @@ export interface ProdutoConferidoProps extends ApprovalInfo {
 
 export default function TabelaDinamica({
   produtos,
+  onAtualizar,
 }: {
   produtos: ProdutoConferidoProps[];
+  onAtualizar?: () => void;
 }) {
   const [pagina, setPagina] = useState(1);
   const [filtroCodigo, setFiltroCodigo] = useState("");
@@ -205,7 +207,10 @@ export default function TabelaDinamica({
 
       {/* Tabela */}
       <div className="overflow-x-auto">
-        <Table hoverable className="min-w-[720px] text-center text-sm sm:min-w-full">
+        <Table
+          hoverable
+          className="min-w-[720px] text-center text-sm sm:min-w-full"
+        >
           <TableHead>
             <TableRow>
               <TableHeadCell className="whitespace-nowrap">Data</TableHeadCell>
@@ -258,7 +263,7 @@ export default function TabelaDinamica({
                     {p.quantity_system ?? "-"}
                   </TableCell>
                   <TableCell
-                    className={`whitespace-nowrap font-semibold ${
+                    className={`font-semibold whitespace-nowrap ${
                       (p.diference ?? 0) < 0
                         ? "text-red-600 dark:text-red-400"
                         : "text-green-700 dark:text-green-400"
@@ -270,7 +275,7 @@ export default function TabelaDinamica({
                     <ApprovalStatusCell item={p} />
                   </TableCell>
                   <TableCell>
-                    <BotaoExcluir produto={p} />
+                    <BotaoExcluir produto={p} onAtualizar={onAtualizar} />
                   </TableCell>
                 </TableRow>
               ))
@@ -300,9 +305,10 @@ export default function TabelaDinamica({
 
 interface BotaoExcluirProps {
   produto: ProdutoConferidoProps;
+  onAtualizar?: () => void;
 }
 
-function BotaoExcluir({ produto }: BotaoExcluirProps) {
+function BotaoExcluir({ produto, onAtualizar }: BotaoExcluirProps) {
   const [openModal, setOpenModal] = useState(false);
 
   const handleClose = () => setOpenModal(false);
@@ -320,6 +326,7 @@ function BotaoExcluir({ produto }: BotaoExcluirProps) {
 
       alert("Produto deletado!");
       setOpenModal(false);
+      onAtualizar?.();
     } catch (err) {
       console.error(err);
       alert("Erro ao deletar o produto!");

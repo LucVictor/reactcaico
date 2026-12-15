@@ -115,7 +115,10 @@ export default function TableComponent() {
         <h2 className="text-center text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
           Listagem:
         </h2>
-        <TabelaDinamica produtos={[...produtosConferidos]} />
+        <TabelaDinamica
+          produtos={[...produtosConferidos]}
+          onAtualizar={fetchAll}
+        />
       </Card>
     </div>
   );

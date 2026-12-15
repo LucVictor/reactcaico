@@ -14,7 +14,7 @@ import {
   Select,
   Badge,
 } from "flowbite-react";
-import { HiTrendingUp, HiUser, HiClock } from "react-icons/hi";
+import { HiTrendingUp, HiUser, HiClock, HiLightningBolt } from "react-icons/hi";
 import { HiTrophy } from "react-icons/hi2";
 import { FaMedal } from "react-icons/fa";
 import api, { API_URL } from "../../api";
@@ -32,6 +32,44 @@ export interface PontosProps {
   time_stamp: string;
   name: string;
   product_code: string;
+  base_value?: number | null;
+  effort_factor?: number | null;
+  boost?: number | null;
+  streak_boost?: number | null;
+  rule_version?: string | null;
+}
+
+interface RankBoostUser {
+  user_id: number;
+  boost_atraso_atual: number;
+  boost_dias_atual: number;
+  multiplicador_atual: number;
+}
+
+const CATEGORIA_POR_ACAO: Record<string, string> = {
+  "Criar Conferência": "conferencia",
+  "Criar Vencimento": "vencimento",
+  "Editar Vencimento": "vencimento",
+  "Criar recebimento": "recebimento",
+  "Concluir Task": "task",
+  "Conferir produto na task": "task",
+  "Criar Avaria": "avaria",
+};
+
+const NOME_CATEGORIA: Record<string, string> = {
+  conferencia: "Conferência",
+  vencimento: "Vencimento",
+  recebimento: "Recebimento",
+  task: "Tarefa",
+  avaria: "Avaria",
+};
+
+const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+function getPointBoostMultiplier(p: PontosProps) {
+  const atraso = Number(p.boost ?? 0) || 0;
+  const dias = Number(p.streak_boost ?? 0) || 0;
+  return (1 + atraso / 100) * (1 + dias / 100);
 }
 
 const generateLast12Months = () => {
@@ -57,6 +95,10 @@ function PointsComponente() {
   const [filterMonth, setFilterMonth] = useState<string>(() =>
     dayjs().format("YYYY-MM"),
   );
+  const [boostAtual, setBoostAtual] = useState<RankBoostUser | null>(null);
+  const [boostLoading, setBoostLoading] = useState(true);
+  const [boostIndisponivel, setBoostIndisponivel] = useState(false);
+  const [pontosSemana, setPontosSemana] = useState<PontosProps[]>([]);
   const { user } = useAuthStore();
   const months = generateLast12Months();
 
@@ -75,6 +117,57 @@ function PointsComponente() {
   useEffect(() => {
     handlePoints();
   }, [selectedMonth]);
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function fetchBoost() {
+      if (!user) return;
+      setBoostLoading(true);
+      setBoostIndisponivel(false);
+      try {
+        const params: Record<string, number> = {};
+        if (user.local != null) params.local_id = user.local;
+        const response = await api.get("/rank/boost", { params });
+        const eu = (response.data?.usuarios ?? []).find(
+          (u: RankBoostUser) => u.user_id === user.id,
+        );
+        if (!ativo) return;
+        setBoostAtual(eu ?? null);
+        setBoostIndisponivel(!eu);
+      } catch (error) {
+        console.error("Erro ao buscar boost:", error);
+        if (!ativo) return;
+        setBoostAtual(null);
+        setBoostIndisponivel(true);
+      } finally {
+        if (ativo) setBoostLoading(false);
+      }
+    }
+
+    fetchBoost();
+    return () => {
+      ativo = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    let ativo = true;
+    const mesAtual = dayjs().format("YYYY-MM");
+
+    api
+      .get(`/rank/points/${mesAtual}`)
+      .then((response) => {
+        if (ativo) setPontosSemana(response.data);
+      })
+      .catch(() => {
+        if (ativo) setPontosSemana([]);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   /* ---------- DADOS DO USUÁRIO ---------- */
   const pontosDoUsuarioNoMes = useMemo(
@@ -115,6 +208,47 @@ function PointsComponente() {
       dayjs(p.time_stamp).isSame(filterMonth, "month"),
     );
   }, [pontosDoUsuarioHistorico, filterMonth]);
+
+  /* ---------- BOOST DA SEMANA ---------- */
+  const semanaAtual = useMemo(() => {
+    const hoje = dayjs();
+    const inicioSemana = hoje
+      .subtract((hoje.day() + 6) % 7, "day")
+      .startOf("day");
+    const pontosDoUsuario = pontosSemana.filter((p) => p.user_id === user?.id);
+
+    return DIAS_SEMANA.map((label, index) => {
+      const dia = inicioSemana.add(index, "day");
+      const pontosNoDia = pontosDoUsuario.filter((p) =>
+        dayjs(p.time_stamp).isSame(dia, "day"),
+      );
+      const categorias = Array.from(
+        new Set(
+          pontosNoDia
+            .map((p) => CATEGORIA_POR_ACAO[p.name])
+            .filter((c): c is string => Boolean(c)),
+        ),
+      );
+      const boostSeguinte =
+        categorias.length >= 3 ? Math.min(categorias.length * 2, 10) : 0;
+
+      return {
+        key: dia.format("YYYY-MM-DD"),
+        dia,
+        label,
+        isToday: dia.isSame(hoje, "day"),
+        isFuture: dia.isAfter(hoje, "day"),
+        categorias,
+        pontosNoDia: pontosNoDia.length,
+        boostSeguinte,
+      };
+    });
+  }, [pontosSemana, user?.id]);
+
+  const multiplicadorBoostAtual = boostAtual
+    ? (1 + (Number(boostAtual.boost_atraso_atual) || 0) / 100) *
+      (1 + (Number(boostAtual.boost_dias_atual) || 0) / 100)
+    : 1;
 
   /* ---------- RANKING GERAL ---------- */
   const ranking = useMemo(() => {
@@ -193,6 +327,134 @@ function PointsComponente() {
                   </p>
                 </div>
                 <HiTrendingUp className="h-14 w-14 opacity-30" />
+              </div>
+            </Card>
+
+            {/* Boost Atual */}
+            <Card className="overflow-visible p-5 shadow-lg">
+              <div className="mb-4 flex items-center gap-2">
+                <HiLightningBolt className="h-6 w-6 text-amber-500" />
+                <h3 className="text-lg font-bold text-gray-800 dark:text-white">
+                  Boost Atual
+                </h3>
+              </div>
+
+              {boostLoading ? (
+                <p className="py-4 text-center text-sm text-gray-500">
+                  Carregando boost...
+                </p>
+              ) : boostAtual ? (
+                <div>
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Boost total atual
+                      </p>
+                      <p className="text-4xl font-extrabold text-amber-500">
+                        ×
+                        {multiplicadorBoostAtual.toLocaleString("pt-BR", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      <Badge color="warning" size="sm">
+                        Atraso +{Number(boostAtual.boost_atraso_atual) || 0}%
+                      </Badge>
+                      <Badge color="success" size="sm">
+                        Dias +{Number(boostAtual.boost_dias_atual) || 0}%
+                      </Badge>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    Vale para os próximos pontos que você ganhar.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {boostIndisponivel && user?.admin
+                    ? "Administradores não participam do ranking e não recebem boost."
+                    : "Não foi possível carregar o boost atual."}
+                </p>
+              )}
+
+              <div className="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700">
+                <p className="text-sm font-semibold text-gray-800 dark:text-white">
+                  Boost da semana
+                </p>
+                <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
+                  Pontue em 3 categorias diferentes no dia para liberar o boost
+                  no dia seguinte.
+                </p>
+
+                <div className="grid grid-cols-7 gap-2">
+                  {semanaAtual.map((item) => {
+                    const categoriasTexto = item.categorias
+                      .map((c) => NOME_CATEGORIA[c] ?? c)
+                      .join(", ");
+                    const infoDia = item.isFuture
+                      ? "Dia ainda não chegou."
+                      : item.pontosNoDia === 0
+                        ? "Nenhum ponto neste dia."
+                        : `${item.categorias.length} categoria${
+                            item.categorias.length === 1 ? "" : "s"
+                          } pontuada${
+                            item.categorias.length === 1 ? "" : "s"
+                          }: ${categoriasTexto || "nenhuma"}. ${
+                            item.boostSeguinte > 0
+                              ? `Boost de ${item.boostSeguinte}% liberado para o dia seguinte.`
+                              : `Faltam ${
+                                  3 - item.categorias.length
+                                } categoria${
+                                  3 - item.categorias.length === 1 ? "" : "s"
+                                } para liberar o boost.`
+                          }`;
+
+                    return (
+                      <div
+                        key={item.key}
+                        className="flex flex-col items-center gap-1"
+                      >
+                        <button
+                          type="button"
+                          title={`${item.dia.format("DD/MM")}: ${infoDia}`}
+                          aria-label={`${item.dia.format("DD/MM")}: ${infoDia}`}
+                          className={`group relative flex h-9 w-full items-center justify-center rounded-lg border-b-4 text-[10px] font-bold transition-all focus:outline-none ${
+                            item.boostSeguinte > 0
+                              ? "border-emerald-700 bg-emerald-500 text-white"
+                              : item.isToday
+                                ? "border-amber-400 bg-gray-100 text-gray-500 ring-2 ring-amber-300 dark:bg-gray-700 dark:text-gray-300"
+                                : item.isFuture
+                                  ? "border-gray-200 bg-gray-50 text-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-600"
+                                  : "border-gray-300 bg-gray-200 text-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-500"
+                          }`}
+                        >
+                          {item.boostSeguinte > 0
+                            ? `+${item.boostSeguinte}%`
+                            : item.isToday
+                              ? "Hoje"
+                              : ""}
+                          <span className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-gray-900 p-3 text-left text-xs font-normal text-white shadow-xl group-hover:block group-focus:block">
+                            <span className="mb-1 block font-semibold capitalize">
+                              {item.dia.format("dddd, DD/MM")}
+                            </span>
+                            {infoDia}
+                          </span>
+                        </button>
+                        <span
+                          className={`text-[11px] ${
+                            item.isToday
+                              ? "font-bold text-amber-600 dark:text-amber-400"
+                              : "text-gray-500 dark:text-gray-400"
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </Card>
 
@@ -370,6 +632,9 @@ function PointsComponente() {
                         Produto
                       </TableHeadCell>
                       <TableHeadCell className="sticky top-0 bg-gray-50 text-xs font-semibold text-gray-600 uppercase dark:bg-gray-800">
+                        Boost
+                      </TableHeadCell>
+                      <TableHeadCell className="sticky top-0 bg-gray-50 text-xs font-semibold text-gray-600 uppercase dark:bg-gray-800">
                         Pontos
                       </TableHeadCell>
                     </TableHead>
@@ -380,28 +645,52 @@ function PointsComponente() {
                             dayjs(b.time_stamp).valueOf() -
                             dayjs(a.time_stamp).valueOf(),
                         )
-                        .map((p) => (
-                          <TableRow key={p.id}>
-                            <TableCell className="text-sm">
-                              {dayjs(p.time_stamp).format("DD/MM/YYYY HH:mm")}
-                            </TableCell>
-                            <TableCell className="text-sm font-medium">
-                              {p.name}
-                            </TableCell>
-                            <TableCell className="text-sm">
-                              {p.product_code}
-                            </TableCell>
-                            <TableCell>
-                              <Badge
-                                color="success"
-                                size="sm"
-                                className="font-bold"
+                        .map((p) => {
+                          const multiplicadorPonto = getPointBoostMultiplier(p);
+                          const boostAtraso = Number(p.boost ?? 0) || 0;
+                          const boostDias = Number(p.streak_boost ?? 0) || 0;
+                          const temBoost = multiplicadorPonto > 1.0001;
+                          const descricaoBoost = temBoost
+                            ? `Atraso ${boostAtraso}% + dias seguidos ${boostDias}%`
+                            : "Sem boost neste ponto";
+
+                          return (
+                            <TableRow key={p.id}>
+                              <TableCell className="text-sm">
+                                {dayjs(p.time_stamp).format("DD/MM/YYYY HH:mm")}
+                              </TableCell>
+                              <TableCell className="text-sm font-medium">
+                                {p.name}
+                              </TableCell>
+                              <TableCell className="text-sm">
+                                {p.product_code}
+                              </TableCell>
+                              <TableCell
+                                className={`text-sm font-bold whitespace-nowrap ${
+                                  temBoost
+                                    ? "text-amber-600 dark:text-amber-400"
+                                    : "text-gray-400"
+                                }`}
+                                title={descricaoBoost}
                               >
-                                +{p.value}
-                              </Badge>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                                ×
+                                {multiplicadorPonto.toLocaleString("pt-BR", {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </TableCell>
+                              <TableCell>
+                                <Badge
+                                  color="success"
+                                  size="sm"
+                                  className="font-bold"
+                                >
+                                  +{p.value}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                     </TableBody>
                   </Table>
                 </div>
