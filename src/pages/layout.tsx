@@ -214,6 +214,9 @@ export default function Layout({ pagina }: paginaProps) {
                 <DropdownItem onClick={() => navigate("/admin/rank")}>
                   Adm: Rank
                 </DropdownItem>
+                <DropdownItem onClick={() => navigate("/admin/rank/boost")}>
+                  Adm: Verificação de Boosts
+                </DropdownItem>
                 <DropdownItem onClick={() => navigate("/admin/rank/analise")}>
                   Adm: Rank Analise
                 </DropdownItem>

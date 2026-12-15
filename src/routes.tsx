@@ -18,6 +18,7 @@ import LogsPagina from "./pages/admin/logs";
 import PointsPagina from "./pages/admin/points";
 import type { JSX } from "react";
 import AdminPoints from "./pages/admin/rank";
+import AdminRankBoost from "./pages/admin/rank/boost";
 import AdminPointsAnalytics from "./pages/admin/points/analise";
 import AdminConferenciaAnalytics from "./pages/admin/conference";
 import CreateTargetConference from "./pages/admin/target";
@@ -173,6 +174,12 @@ export const routes: AppRoute[] = [
   {
     path: "/admin/rank",
     element: <Layout pagina={<AdminPoints />} />,
+    protected: true,
+    adminOnly: true,
+  },
+  {
+    path: "/admin/rank/boost",
+    element: <Layout pagina={<AdminRankBoost />} />,
     protected: true,
     adminOnly: true,
   },
