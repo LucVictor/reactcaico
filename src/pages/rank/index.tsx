@@ -66,6 +66,10 @@ const NOME_CATEGORIA: Record<string, string> = {
 
 const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
+function formatarPontos(valor: number) {
+  return (Number(valor) || 0).toFixed(1);
+}
+
 function getPointBoostMultiplier(p: PontosProps) {
   const atraso = Number(p.boost ?? 0) || 0;
   const dias = Number(p.streak_boost ?? 0) || 0;
@@ -323,7 +327,7 @@ function PointsComponente() {
                     Seus Pontos ({dayjs(selectedMonth).format("MMMM")})
                   </h3>
                   <p className="mt-1 text-5xl font-extrabold tracking-tight">
-                    {totalPontosDoMes}
+                    {totalPontosDoMes.toFixed(1)}
                   </p>
                 </div>
                 <HiTrendingUp className="h-14 w-14 opacity-30" />
@@ -488,7 +492,7 @@ function PointsComponente() {
                         </div>
                       </div>
                       <Badge color="success" size="sm" className="font-bold">
-                        +{p.value}
+                        +{formatarPontos(p.value)}
                       </Badge>
                     </div>
                   ))}
@@ -575,7 +579,7 @@ function PointsComponente() {
                                 />
                               </div>
                               <span className="text-xs font-bold text-gray-600 dark:text-gray-300">
-                                {rank.totalPoints} pts
+                                {formatarPontos(rank.totalPoints)} pts
                               </span>
                             </div>
                           </div>
@@ -685,7 +689,7 @@ function PointsComponente() {
                                   size="sm"
                                   className="font-bold"
                                 >
-                                  +{p.value}
+                                  +{formatarPontos(p.value)}
                                 </Badge>
                               </TableCell>
                             </TableRow>

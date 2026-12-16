@@ -637,6 +637,10 @@ export default function AdminRankBoost() {
                 ))}
               </Select>
             </div>
+            <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+              O filtro limita só a lista de operadores. O boost de atraso é
+              global e não muda com a filial.
+            </p>
           </div>
 
           <div className="flex items-end">
@@ -710,6 +714,9 @@ export default function AdminRankBoost() {
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
                     {usuariosVerificados.length} com pontos detalhados
+                    {filialSelecionada !== "todas"
+                      ? ` (Filial ${filialSelecionada})`
+                      : " (todas as filiais)"}
                   </p>
                 </div>
                 <HiUserGroup className="h-9 w-9 text-indigo-200 dark:text-indigo-700" />
@@ -793,10 +800,13 @@ export default function AdminRankBoost() {
                 </p>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Arredonda para 1 casa decimal e tem mínimo de 1,0 quando o
-                  resultado é maior que zero. Boost de atraso: 0 a 100%. Boost
-                  de dias: 0%, 6%, 8% ou 10% conforme as categorias pontuadas no
-                  dia anterior. Administradores não pontuam e não aparecem no
-                  ranking.
+                  resultado é maior que zero. Boost de atraso: 0 a 100%,
+                  calculado de forma global com todas as filiais juntas na
+                  sexta-feira; o líder global fica com 0% e o valor fica
+                  congelado até a próxima sexta. O filtro de filial não muda o
+                  boost de atraso. Boost de dias: 0%, 6%, 8% ou 10% conforme as
+                  categorias pontuadas no dia anterior. Administradores não
+                  pontuam e não aparecem no ranking.
                 </p>
               </div>
 

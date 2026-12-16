@@ -76,13 +76,13 @@ não mudar o boost a cada ponto, o valor semanal é guardado em uma tabela peque
 | Campo | Tipo | Observação |
 | --- | --- | --- |
 | `id` | `int` PK | |
-| `local_id` | `int` | Filial (mesmo código de `branch_code`) |
 | `reference_date` | `date` | Sexta-feira de referência da semana |
 | `user_id` | `int` FK `user.id` | Operador do grupo |
 | `boost` | `int` | 0–100 calculado naquela sexta |
 | `created_at` | `datetime` | |
 
-Índice único: `(local_id, reference_date, user_id)`.
+Índice único: `(reference_date, user_id)`. O grupo do boost de atraso é **global** (todas as
+filiais no mesmo cálculo).
 
 Regra de data: `reference_date` = sexta-feira mais recente até hoje
 (`hoje - timedelta(days=(hoje.weekday() - 4) % 7)`). Se essa sexta for anterior ao dia 1 do mês, o
@@ -134,8 +134,8 @@ STREAK_CATEGORIES = {
 | `effort_factor_for_cost(cost_total)` | custo total (usar `abs`) | 1,0 até 100; 1,25 de 100 a 999,99; 1,5 em 1000+ |
 | `is_admin_user(session, user_id)` | id do autor | `User.admin == 1`. Usuário não encontrado não bloqueia |
 | `streak_boost_for_user(session, user_id, now)` | autor e data | Conta as 5 categorias em `Point_Rank` do usuário no dia anterior (00:00–23:59). 0–2 = 0; 3 = 6; 4 = 8; 5 = 10. Olha o nome do ponto (`STREAK_CATEGORIES`) |
-| `weekly_boost_for_user(session, local_id, user_id, today)` | filial, autor, data | Acha a sexta de referência; se anterior ao dia 1 do mês, retorna 0. Lê ou cria `RankBoostSnapshot`. Retorna `boost` do autor e o snapshot |
-| `_compute_weekly_snapshot(session, local_id, ref_friday)` | filial e sexta | Busca `Point_Rank` do mês até o fim da sexta, na filial, de usuários não admin. `max_total`; `boost = round(100 * (max_total - seu_total) / max_total)` limitado a 0–100. `N == 1` → todos 0. Grava um snapshot por usuário ativo |
+| `weekly_boost_for_user(session, user_id, today)` | autor, data | Acha a sexta de referência; se anterior ao dia 1 do mês, retorna 0. Lê ou cria `RankBoostSnapshot`. Retorna `boost` do autor e o snapshot |
+| `_compute_weekly_snapshot(session, ref_friday)` | sexta | Busca `Point_Rank` do mês até o fim da sexta em todas as filiais, de usuários não admin. `max_total`; `boost = round(100 * (max_total - seu_total) / max_total)` limitado a 0–100. `N == 1` → todos 0. Grava um snapshot por usuário ativo |
 | `active_users(session, local_id, start, end)` | filial e período | Usuários distintos com ≥1 `Point_Rank` no período, excluindo `User.admin == 1` |
 | `award_point(session, *, name, base_value, product_code, local_id, user_id, action_id, days, effort_factor=1.0, now=None)` | dados do ponto | 1) sai se `user_id` vazio; 2) sai se autor admin; 3) sai se já existe `Point_Rank` com `name + action_id`; 4) sai se `Validation_Point_Rank(name, product_code, now, session, days, delete=False, local_id=local_id)` acusar duplicidade **na filial**; 5) calcula `boost` e `streak_boost`; 6) calcula e arredonda o valor final; 7) adiciona o `Point_Rank` ao session (sem commit) |
 | `round_point(value)` | float/Decimal | `Decimal(...).quantize(Decimal("0.1"), ROUND_HALF_UP)`; mínimo 1,0 se maior que 0 |
@@ -175,6 +175,7 @@ escolha na rota `summary`/`boost` só na próxima consulta, pois o snapshot da s
   streak já conta apenas pontos aprovados.
 - O snapshot semanal é criado com os totais até a sexta. Pontos ganhos no sábado a quinta não mudam o
   boost daquela semana; só entram no cálculo da próxima sexta.
+- O grupo do boost de atraso é global: soma os pontos de todas as filiais, sem filtro de `local_id`.
 
 ## 6. Integração na concessão
 

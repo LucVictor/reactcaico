@@ -18,7 +18,7 @@ funcionando; o ranking principal usa `GET /rank/summary` e a tela de detalhes/bo
 - **Filial:** `local_id` é o mesmo código de `branch_code` (ex.: `3`). No `/rank/summary`, se
   omitido, retorna todas as filiais; com valor, filtra aquela filial. No `/rank/boost`, o admin
   segue a mesma regra; para o usuário comum o `local_id` é ignorado e a filial vem do cadastro do
-  usuário.
+  usuário. O filtro de filial não muda o boost de atraso: ele é global (todas as filiais).
 - **Admin fora do ranking:** usuários com `admin == 1` não aparecem em nenhuma rota de rank, mesmo
   que tenham pontos antigos no banco.
 - **Ordenação:** as rotas novas ordenam por `local_id` e, dentro da filial, por `posicao` (1 =
@@ -314,8 +314,8 @@ Arredonda para 1 casa decimal (meio para cima) e tem mínimo 1,0 quando o result
 - **Anti-duplicidade por filial:** só o primeiro operador da filial pontua pela mesma ação/produto
   dentro da janela (ou no mesmo dia, no recebimento).
 - **Boost de atraso (0–100%):** `100 × (maior_total − seu_total) / maior_total`, calculado na
-  sexta-feira com os totais do mês e congelado por filial na semana. Zera na virada do mês. O líder
-  fica com 0.
+  sexta-feira com os totais do mês de todas as filiais (grupo global) e congelado na semana. Zera na
+  virada do mês. O líder global fica com 0. A posição no ranking continua por filial.
 - **Boost de dias (0–10%):** olha as 5 categorias pontuadas no dia anterior. 0–2 categorias = 0%;
   3 = 6%; 4 = 8%; 5 = 10%.
 - **Admin:** não aparece no ranking e não ganha ponto.

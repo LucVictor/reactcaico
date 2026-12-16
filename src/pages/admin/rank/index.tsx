@@ -395,7 +395,7 @@ export default function AdminPoints() {
                           {loja.name}
                         </p>
                         <p className="text-xl font-bold text-teal-600 dark:text-teal-400">
-                          {loja.totalPoints} pts
+                          {loja.totalPoints.toFixed(1)} pts
                         </p>
                       </div>
                     </div>
@@ -479,7 +479,7 @@ export default function AdminPoints() {
                           {rank.name}
                         </p>
                         <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
-                          {rank.totalPoints} pts
+                          {rank.totalPoints.toFixed(1)} pts
                         </p>
                       </div>
                     </div>
@@ -608,7 +608,7 @@ export default function AdminPoints() {
                           {user.name}
                         </p>
                         <p className="text-xl font-bold text-teal-600 dark:text-teal-400">
-                          {user.totalPoints} pts
+                          {user.totalPoints.toFixed(1)} pts
                         </p>
                       </div>
                     </div>

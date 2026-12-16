@@ -102,8 +102,9 @@ ponto (2,0x). Quem está mais atrás recebe mais; o líder recebe 0.
 
 `boost_atraso = 100 × (maior_total - seu_total) / maior_total` → arredondar para inteiro, limitar a 0–100
 
-- `maior_total` e `seu_total` = soma de `Point_Rank.value` do mês na mesma filial (`local_id`), só de
-  usuários ativos do grupo (admin fora).
+- **Grupo global:** o boost de atraso vale para todas as filiais juntas, não por filial.
+- `maior_total` e `seu_total` = soma de `Point_Rank.value` do mês de todas as filiais, só de
+  usuários ativos do grupo global (admin fora).
 - Quem lidera tem boost 0. Quem tem metade dos pontos do líder tem boost 50 (ganha 1,5x).
 - Vale para os pontos ganhos **depois** do cálculo, até o próximo cálculo. O passado não muda.
 - O boost zera na virada do mês e é recalculado na primeira sexta-feira.
@@ -160,6 +161,7 @@ registro (com zeros se não tiver ponto no mês), sempre com o bloco da semana v
 > (ver `docs/rank/rank_v1_execucao.md`, Passo 8). Cada usuário recebe um bloco `semana` com
 > `vigente`, `inicio`, `fim`, `sexta_referencia`, `boost_atraso`, `congelado_em`, `pontos_semana`
 > e `total_semana`. Para o usuário comum, `local_id` é ignorado e vale a filial do cadastro.
+> O boost de atraso é global (todas as filiais no mesmo grupo); a posição continua por filial.
 
 - `month`: `AAAA-MM`; se vazio, usa o mês atual.
 - `local_id`: filial (mesmo código de `branch_code`); se vazio, devolve todas as filiais.
@@ -265,7 +267,7 @@ Sem boost:
 | Recebimento | 10 | 1,0 | 10,0 |
 | Vencimento | 5 | 1,0 | 5,0 |
 
-Boost de atraso (filial com 4 usuários ativos no mês, `N = 4`):
+Boost de atraso (grupo global com 4 usuários ativos no mês, `N = 4`):
 
 | Operador | Total no mês | boost_atraso | Multiplicador | Avaria de R$ 1.500 (base 7,5) |
 | --- | :---: | :---: | :---: | :---: |
@@ -318,7 +320,7 @@ decrescentes; scorecard de 5 fatores; prazo em task. Entram depois, se o piloto 
   para pontos futuros; guardar ponto só aumenta a diferença.
 - **Líder desmotivado:** o boost de atraso é temporário e cai quando a diferença diminui. Se o piloto
   mostrar desânimo no topo, reduzir o teto de 100 para 50 e comparar os cenários.
-- **Filial pequena:** com 1 ativo o boost é 0; com 2 ativos quem está atrás já recebe.
+- **Grupo global pequeno:** com 1 ativo no mês o boost é 0; com 2 ativos quem está atrás já recebe. Como o grupo é global, operadores de filiais diferentes competem pelo mesmo líder no boost de atraso.
 - **Caça às 3 categorias baratas:** o boost de dias pode levar a lançar itens simples só para cumprir
   categoria. Vencimento e task contam como uma categoria cada, mesmo com dois nomes. Medir no piloto.
 - **Anti-duplicidade por filial:** dois operadores no mesmo produto/filial na janela só geram um
