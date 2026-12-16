@@ -60,7 +60,7 @@ Não muda: `pointValidation.py` (já filtra por `local_id`), `app/models/user.py
 | `base_value` | `float \| None` | `None` | Valor base da ação (2, 3, 5, 10, 1). No histórico, copiar `value` |
 | `effort_factor` | `float` | `1.0` | 1,0 / 1,25 / 1,5 |
 | `boost` | `int` | `0` | Boost de atraso aplicado, 0–100 |
-| `streak_boost` | `int` | `0` | Boost de dias aplicado, 0, 6, 8 ou 10 |
+| `streak_boost` | `int` | `0` | Boost de dias aplicado, 0, 18, 24 ou 30 |
 | `rule_version` | `str` | `"v1.2"` | Versão da regra gravada no ponto |
 
 `value` continua sendo o **ponto final** creditado. Opcional: usar `"v1.0"` para pontos antigos no

@@ -91,7 +91,7 @@ de cada filial.
     que define a ordem do ranking.**
   - `total_sem_boost`: soma de `base × fator` dos pontos do mês, sem os boosts. Use para comparar.
   - `boost_atual`: boost de atraso vigente, inteiro de 0 a 100 (percentual).
-  - `boost_dias_atual`: boost de dias seguidos, inteiro 0, 6, 8 ou 10 (percentual).
+  - `boost_dias_atual`: boost de dias seguidos, inteiro 0, 18, 24 ou 30 (percentual).
   - `multiplicador_atual`: `(1 + boost_atual/100) × (1 + boost_dias_atual/100)`, arredondado com 4
     casas. Exibir como "×1,38".
   - `categorias_ontem`: inteiro de 0 a 5, quantas das 5 categorias o usuário pontuou no dia anterior.
@@ -237,7 +237,7 @@ e o texto do cálculo. Também devolve a descrição fixa das 7 regras de pontua
 - `fator_esforco`: 1,0 / 1,25 / 1,5.
 - `ponto_original_sem_boost`: `base × fator`, arredondado em 2 casas.
 - `boost_atraso_pct`: boost de atraso gravado no ponto (0–100).
-- `boost_dias_pct`: boost de dias gravado no ponto (0, 6, 8 ou 10).
+- `boost_dias_pct`: boost de dias gravado no ponto (0, 18, 24 ou 30).
 - `ponto_final`: valor que entrou em `total`.
 - `descricao_boost`: texto pronto dos boosts aplicados. Em ponto legado: `"Sem boost (legado)"`.
 - `calculo`: conta completa em texto, pronta para exibir. Em ponto legado, mostra o valor e
@@ -313,11 +313,11 @@ Arredonda para 1 casa decimal (meio para cima) e tem mínimo 1,0 quando o result
 
 - **Anti-duplicidade por filial:** só o primeiro operador da filial pontua pela mesma ação/produto
   dentro da janela (ou no mesmo dia, no recebimento).
-- **Boost de atraso (0–100%):** `100 × (maior_total − seu_total) / maior_total`, calculado na
-  sexta-feira com os totais do mês de todas as filiais (grupo global) e congelado na semana. Zera na
-  virada do mês. O líder global fica com 0. A posição no ranking continua por filial.
-- **Boost de dias (0–10%):** olha as 5 categorias pontuadas no dia anterior. 0–2 categorias = 0%;
-  3 = 6%; 4 = 8%; 5 = 10%.
+- **Boost de atraso (0–100%):** `100 × (maior_total − seu_total) / maior_total`, recalculado com
+  os totais atuais do mês de todas as filiais (grupo global). Dinâmico: acompanha o ranking atual.
+  Zera na virada do mês. O líder global fica com 0. A posição no ranking continua por filial.
+- **Boost de dias (0–30%):** olha as 5 categorias pontuadas no dia anterior. Cada categoria vale
+  6%: 0–2 = 0%; 3 = 18%; 4 = 24%; 5 = 30%.
 - **Admin:** não aparece no ranking e não ganha ponto.
 
 ## 7. Fetch e tipos (TypeScript)

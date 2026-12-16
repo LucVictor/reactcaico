@@ -233,8 +233,7 @@ function PointsComponente() {
             .filter((c): c is string => Boolean(c)),
         ),
       );
-      const boostSeguinte =
-        categorias.length >= 3 ? Math.min(categorias.length * 2, 10) : 0;
+      const boostSeguinte = categorias.length >= 3 ? categorias.length * 6 : 0;
 
       return {
         key: dia.format("YYYY-MM-DD"),

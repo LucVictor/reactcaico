@@ -216,8 +216,8 @@ function verificarPonto(ponto: RankPointRead): PontoVerificado {
   if (!Number.isInteger(atraso) || atraso < 0 || atraso > 100) {
     motivos.push(`Boost de atraso fora de 0–100% (${numero(atraso)}%).`);
   }
-  if (![0, 6, 8, 10].includes(dias)) {
-    motivos.push(`Boost de dias fora de 0, 6, 8 ou 10% (${numero(dias)}%).`);
+  if (![0, 18, 24, 30].includes(dias)) {
+    motivos.push(`Boost de dias fora de 0, 18, 24 ou 30% (${numero(dias)}%).`);
   }
 
   const originalCalculado = arredondar(base * fator, 2);
@@ -294,9 +294,9 @@ function verificarUsuario(usuario: RankBoostUser): VerificacaoUsuario {
       `Boost de atraso atual fora de 0–100% (${numero(boostAtraso)}%).`,
     );
   }
-  if (![0, 6, 8, 10].includes(boostDias)) {
+  if (![0, 18, 24, 30].includes(boostDias)) {
     motivos.push(
-      `Boost de dias atual fora de 0, 6, 8 ou 10% (${numero(boostDias)}%).`,
+      `Boost de dias atual fora de 0, 18, 24 ou 30% (${numero(boostDias)}%).`,
     );
   }
 
@@ -307,8 +307,7 @@ function verificarUsuario(usuario: RankBoostUser): VerificacaoUsuario {
       listaVazia || usuario.categorias_ontem.length === categorias.length;
 
     if (reconheceuAlguma) {
-      const esperado =
-        categorias.length >= 3 ? Math.min(categorias.length * 2, 10) : 0;
+      const esperado = categorias.length >= 3 ? categorias.length * 6 : 0;
       if (esperado !== boostDias) {
         motivos.push(
           `Boost de dias (${numero(boostDias)}%) não corresponde às ${categorias.length} categoria(s) de ontem (esperado ${numero(esperado)}%).`,
@@ -317,11 +316,8 @@ function verificarUsuario(usuario: RankBoostUser): VerificacaoUsuario {
     }
   }
 
-  if (usuario.semana && Number(usuario.semana.boost_atraso) !== boostAtraso) {
-    motivos.push(
-      `Boost de atraso atual (${numero(boostAtraso)}%) difere do congelado na semana (${numero(usuario.semana.boost_atraso)}%).`,
-    );
-  }
+  // Boost de atraso é dinâmico (recalculado com os totais atuais do mês),
+  // então pode diferir do valor congelado na semana. Não é divergência.
 
   const status: StatusUsuario =
     pontosOriginais.length === 0
@@ -801,11 +797,11 @@ export default function AdminRankBoost() {
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Arredonda para 1 casa decimal e tem mínimo de 1,0 quando o
                   resultado é maior que zero. Boost de atraso: 0 a 100%,
-                  calculado de forma global com todas as filiais juntas na
-                  sexta-feira; o líder global fica com 0% e o valor fica
-                  congelado até a próxima sexta. O filtro de filial não muda o
-                  boost de atraso. Boost de dias: 0%, 6%, 8% ou 10% conforme as
-                  categorias pontuadas no dia anterior. Administradores não
+                  calculado de forma global com todas as filiais juntas, com
+                  base nos totais atuais do mês (dinâmico); o líder global fica
+                  com 0%. O filtro de filial não muda o boost de atraso. Boost
+                  de dias: 0%, 18%, 24% ou 30% conforme as categorias pontuadas
+                  no dia anterior (6% por categoria). Administradores não
                   pontuam e não aparecem no ranking.
                 </p>
               </div>

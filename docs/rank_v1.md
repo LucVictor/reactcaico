@@ -23,7 +23,7 @@ sem job.
 - Arredondar a 1 casa decimal.
 - Mínimo 1,0 quando o resultado for maior que 0.
 - `boost_atraso`: 0 a 100. Bônus para quem está atrás no ranking do mês.
-- `boost_dias`: 0, 6, 8 ou 10. Bônus para quem manteve 3 ou mais categorias de ponto no dia anterior.
+- `boost_dias`: 0, 18, 24 ou 30. Bônus para quem manteve 3 ou mais categorias de ponto no dia anterior (6% por categoria).
 
 ## 3. Valores base (não mudam)
 
@@ -106,12 +106,13 @@ ponto (2,0x). Quem está mais atrás recebe mais; o líder recebe 0.
 - `maior_total` e `seu_total` = soma de `Point_Rank.value` do mês de todas as filiais, só de
   usuários ativos do grupo global (admin fora).
 - Quem lidera tem boost 0. Quem tem metade dos pontos do líder tem boost 50 (ganha 1,5x).
-- Vale para os pontos ganhos **depois** do cálculo, até o próximo cálculo. O passado não muda.
-- O boost zera na virada do mês e é recalculado na primeira sexta-feira.
+- O boost é **recalculado a cada ponto** com base nos totais atuais do mês (dinâmico). Quem tem
+  menos pontos recebe mais, em tempo real; não fica congelado na sexta.
+- O boost zera na virada do mês.
 - O boost é gravado em cada ponto (`Point_Rank.boost`), então o valor final de cada ponto fica
   reproduzível.
 
-## 9. Boost de dias seguidos (0 a 10%)
+## 9. Boost de dias seguidos (0 a 30%)
 
 Olha o dia anterior (`D-1`) e conta quantas das 5 categorias de ponto o usuário teve nesse dia:
 
@@ -125,12 +126,12 @@ Olha o dia anterior (`D-1`) e conta quantas das 5 categorias de ponto o usuário
 
 - **0 a 2 categorias ontem = 0%. Sem boost.** O boost é perdido quando o dia anterior não teve 3 ou
   mais categorias descritas.
-- **3 categorias = 6%. 4 categorias = 8%. 5 categorias = 10%.** Teto de 10%.
+- **Cada categoria vale 6%. 3 categorias = 18%. 4 categorias = 24%. 5 categorias = 30%.** Teto de 30%.
 - Vale só para os pontos do dia atual. Não acumula: cada dia olha apenas o dia anterior.
 - Só conta ponto já criado. Nos fluxos com aprovação, só conta ponto `approved`. Admin não conta.
 - Um ponto novo do dia não conta para o próprio dia; só para o dia seguinte.
 - Cálculo na concessão, consultando `Point_Rank` do usuário no dia anterior (00:00 até 23:59).
-  Grava `streak_boost` no ponto criado com o valor 0, 6, 8 ou 10.
+  Grava `streak_boost` no ponto criado com o valor 0, 18, 24 ou 30.
 
 ## 10. Gates (se falhar, não cria `Point_Rank`)
 
@@ -225,7 +226,7 @@ Resposta (exemplo):
 Campos:
 
 - **Usuário:** `boost_atraso_atual` = boost 0–100 vigente (última sexta-feira); `boost_dias_atual` =
-  0, 6, 8 ou 10 pelas categorias de ontem; `categorias_ontem` = quais das 5 categorias contaram;
+  0, 18, 24 ou 30 pelas categorias de ontem; `categorias_ontem` = quais das 5 categorias contaram;
   `multiplicador_atual` = `1 + boost_atraso_atual / 100`; `multiplicador_dias_atual` =
   `1 + boost_dias_atual / 100`; `total` = soma de `Point_Rank.value` no mês; `total_sem_boost` = soma
   de `ponto_original_sem_boost` (sem os dois boosts).
@@ -289,7 +290,7 @@ Só 5 colunas em `Point_Rank`, todas com padrão para o histórico não quebrar:
 - `base_value` (padrão = `value`)
 - `effort_factor` (padrão 1,0)
 - `boost` (padrão 0, inteiro 0–100)
-- `streak_boost` (padrão 0, inteiro 0, 6, 8 ou 10)
+- `streak_boost` (padrão 0, inteiro 0, 18, 24 ou 30)
 - `rule_version` (padrão `"v1.2"`)
 
 ## 15. Cruzamento com o sistema

@@ -1,6 +1,6 @@
 # Execução do Rank Simples e Justo v1 (v1.2) — registro por passo
 
-> **Status geral:** passos 0 a 5, 8 e 9 concluídos (código). Passo 6 (testes) e passo 7 (piloto) pendentes.
+> **Status geral:** passos 0 a 5, 8, 9 e 10 concluídos (código). Passo 6 (testes) e passo 7 (piloto) pendentes.
 > Este arquivo divide `docs/rank/rank_v1_implementacao.md` em passos e serve de diário de execução.
 > Regra: um passo só muda para `Concluído` quando a verificação do passo passar.
 
@@ -44,6 +44,7 @@
 | 7 | Piloto por filial (opcional) | 6 | Pulado |
 | 8 | Boost próprio para usuário comum | 5 | Concluído |
 | 9 | Boost de atraso global | 2, 8 | Concluído |
+| 10 | Ajuste boost dias e boost atraso dinâmico | 9 | Concluído |
 
 ---
 
@@ -249,6 +250,43 @@
   - A posição no ranking continua por filial; só o boost de atraso é global.
 - **Decisões tomadas:** a pedido do usuário, o boost de atraso passou a ser global.
 - **Verificação:** `compileall` OK; teste temporário em SQLite (removido depois) com dois usuários de filiais diferentes (filial 1 com 100 pontos na sexta 11/12, filial 3 com 0) passou: usuário da filial 1 com boost 0 e usuário da filial 3 com boost 100; 2 snapshots globais criados para 11/12; tabela sem `local_id`. Não testado via HTTP real.
+- **Data / responsável:** 16/12/2026
+
+---
+
+## Passo 10 — Ajuste do boost de dias e boost de atraso dinâmico
+
+**Status:** Concluído (16/12/2026)
+
+- **Objetivo:** aumentar o boost de dias para até 30% (6% por categoria) e tornar o boost de atraso dinâmico, recalculado com os totais atuais do mês.
+- **Arquivos:**
+  - Alterado: `app/routers/rank/rank_rules.py` (`streak_boost_for_count`, `weekly_boost_for_user`, novo `_dynamic_atraso_boost`).
+  - Documentação: `docs/rank/rank_v1.md`, `docs/rank/rank_v1_rotas_frontend.md`, `README.md`.
+- **O que foi feito:**
+  - `streak_boost_for_count`: 3 categorias = 18%, 4 = 24%, 5 = 30% (6% por categoria).
+  - `_dynamic_atraso_boost`: calcula o boost com os totais atuais do mês (grupo global), em vez de usar o snapshot congelado. `weekly_boost_for_user` passou a retornar esse valor, mantendo o snapshot para `congelado_em` e `pontos_semana`.
+- **Limitações / riscos:**
+  - O snapshot semanal continua sendo criado sob demanda para `congelado_em`; seu `boost` não é mais usado.
+  - A cada ponto, o boost pode variar conforme o ranking atual.
+- **Verificação:** `compileall` OK; teste em SQLite confirmou dinâmico (A 100 pts → 0; B 0 pts → 100; após B ganhar 200 pts, A → 50 e B → 0) e streak counts [0,0,0,18,24,30].
+- **Data / responsável:** 16/12/2026
+
+---
+
+## Passo 11 — Atualização da documentação OpenAPI (`/docs`)
+
+**Status:** Concluído (16/12/2026)
+
+- **Objetivo:** refletir no Swagger/OpenAPI as alterações do rank (boost global, boost de dias 6% por categoria até 30%, boost de atraso dinâmico, regra de estoque 2 pontos, acesso de usuário comum ao `/rank/boost`).
+- **Arquivos:**
+  - Alterados: `app/routers/rank/get_rank.py`, `app/routers/rank/get_rank_boost.py`, `app/routers/rank/get_rank_summary.py`.
+- **O que foi feito:**
+  - Adicionados `summary` e `description` aos endpoints de `get_rank.py`.
+  - Atualizada a `description` de `/rank/boost` para citar boost global dinâmico, boost de dias 6% por categoria e regra de estoque (2 pontos).
+  - Atualizados os docstrings de `/rank/boost` e `/rank/summary`.
+- **Limitações / riscos:**
+  - Não validado via HTTP (sem banco PostgreSQL ativo); apenas compilação.
+- **Verificação:** `compileall` OK.
 - **Data / responsável:** 16/12/2026
 
 ---
