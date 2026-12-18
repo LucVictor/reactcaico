@@ -219,10 +219,10 @@ export default function TabelaDinamica({
               </TableHeadCell>
               <TableHeadCell>Produto</TableHeadCell>
               <TableHeadCell className="whitespace-nowrap">
-                Qtd. Físico
+                Qtd. Sistema
               </TableHeadCell>
               <TableHeadCell className="whitespace-nowrap">
-                Qtd. Sistema
+                Qtd. Físico
               </TableHeadCell>
               <TableHeadCell className="whitespace-nowrap">
                 Diferença
@@ -257,10 +257,10 @@ export default function TabelaDinamica({
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {p.quantity_real ?? "-"}
+                    {p.quantity_system ?? "-"}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {p.quantity_system ?? "-"}
+                    {p.quantity_real ?? "-"}
                   </TableCell>
                   <TableCell
                     className={`font-semibold whitespace-nowrap ${

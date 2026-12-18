@@ -100,6 +100,7 @@ export default function Layout({ pagina }: paginaProps) {
     { label: "Avarias", path: "/avarias" },
     { label: "Ferramentas", path: "/ferramentas-estoque" },
     { label: "Conferências", path: "/conferencias" },
+    { label: "Ocorrências", path: "/ocorrencias" },
     { label: "Recebimentos", path: "/recebimento" },
     { label: "Metas", path: "/metas" },
     { label: "Pontos", path: "/pontos" },

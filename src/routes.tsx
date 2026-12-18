@@ -30,6 +30,7 @@ import Auditoria from "./pages/auditoria";
 import { TaskExportPage, AdminTaskExportPage } from "./pages/taskExport";
 import { AdminErpJsonUploadPage } from "./pages/admin/external";
 import StockToolsPage from "./pages/stockTools";
+import OcorrenciasPage from "./pages/ocorrencias";
 export interface AppRoute {
   path: string;
   element: JSX.Element;
@@ -59,6 +60,11 @@ export const routes: AppRoute[] = [
   {
     path: "/conferencias",
     element: <Layout pagina={<IndexConferencias />} />,
+    protected: true,
+  },
+  {
+    path: "/ocorrencias",
+    element: <Layout pagina={<OcorrenciasPage />} />,
     protected: true,
   },
   {

@@ -239,10 +239,10 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
             </TableHeadCell>
             <TableHeadCell className="w-[35%] text-center">Nome</TableHeadCell>
             <TableHeadCell className="w-[15%] text-center">
-              Qtd. Físico
+              Qtd. Sistema
             </TableHeadCell>
             <TableHeadCell className="w-[15%] text-center">
-              Qtd. Sistema
+              Qtd. Físico
             </TableHeadCell>
             <TableHeadCell className="w-[20%] text-center">Ações</TableHeadCell>
           </TableHead>
@@ -269,7 +269,7 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
                     inputMode="numeric"
                     placeholder="Ex: 1000,500"
                     onChange={(e) =>
-                      handleQuantityChange(e, linha.id, "quantity_real")
+                      handleQuantityChange(e, linha.id, "quantity_system")
                     }
                     onBlur={handleQuantityBlur}
                   />
@@ -280,7 +280,7 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
                     inputMode="numeric"
                     placeholder="Ex: 1000,500"
                     onChange={(e) =>
-                      handleQuantityChange(e, linha.id, "quantity_system")
+                      handleQuantityChange(e, linha.id, "quantity_real")
                     }
                     onBlur={handleQuantityBlur}
                   />
@@ -308,10 +308,10 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
                   Totais da Conferência:
                 </TableCell>
                 <TableCell className="text-center text-blue-600 dark:text-blue-400">
-                  {totalReal.toFixed(3).replace(".", ",")}
+                  {totalSistema.toFixed(3).replace(".", ",")}
                 </TableCell>
                 <TableCell className="text-center text-blue-600 dark:text-blue-400">
-                  {totalSistema.toFixed(3).replace(".", ",")}
+                  {totalReal.toFixed(3).replace(".", ",")}
                 </TableCell>
                 <TableCell></TableCell>
               </TableRow>
