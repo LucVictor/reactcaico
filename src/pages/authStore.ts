@@ -74,12 +74,25 @@ async function buscarPerfil(
   }
 }
 
+// Lê a sessão antes do primeiro render. Sem isso, no F5 o ProtectedRoute vê
+// isAuthenticated=false e redireciona para /login.
+function sessaoSalva() {
+  const semSessao = { user: null, token: null, isAuthenticated: false };
+  const token = localStorage.getItem("token");
+  if (!token) return semSessao;
+  try {
+    const decoded = jwtDecode<TokenPayload>(token);
+    if (decoded.exp < Date.now() / 1000) return semSessao;
+    return { user: usuarioDoToken(decoded), token, isAuthenticated: true };
+  } catch {
+    return semSessao;
+  }
+}
+
 let perfilEmAndamento: Promise<void> | null = null;
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  token: null,
-  isAuthenticated: false,
+  ...sessaoSalva(),
 
   setUserFromToken: (token) => {
     try {
@@ -204,11 +217,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         localStorage.removeItem("token");
         set({ user: null, token: null, isAuthenticated: false });
       } else {
-        set({
-          user: usuarioDoToken(decoded),
-          token,
-          isAuthenticated: true,
-        });
+        // Mantém o perfil já carregado (nome, filial, foto) na mesma sessão.
+        if (get().token !== token || !get().user) {
+          set({
+            user: usuarioDoToken(decoded),
+            token,
+            isAuthenticated: true,
+          });
+        }
         void get().loadProfile();
       }
     } catch {
