@@ -27,6 +27,7 @@ import { FaMedal } from "react-icons/fa";
 import axios from "axios";
 import api, { API_URL } from "../../api";
 import { useAuthStore } from "../authStore";
+import avatarPadrao from "../../static/uknow_user.jpg";
 
 dayjs.locale("pt-br");
 
@@ -245,10 +246,8 @@ function PointsComponente() {
     (async () => {
       const token = localStorage.getItem("token");
       const url = `${API_URL.replace(/\/$/, "")}/rank/anonimizado`;
-      const params: { month: string; local_id?: number } = {
-        month: selectedMonth,
-      };
-      if (user?.local) params.local_id = user.local;
+      // Sem local_id: ranking com todas as filiais.
+      const params = { month: selectedMonth };
       try {
         let data: unknown;
         try {
@@ -279,7 +278,7 @@ function PointsComponente() {
     return () => {
       ativo = false;
     };
-  }, [selectedMonth, user?.local]);
+  }, [selectedMonth]);
 
   useEffect(() => {
     let ativo = true;
@@ -423,10 +422,9 @@ function PointsComponente() {
           total: Number(r.total) || 0,
           souEu: Boolean(r.sou_eu),
         }))
-        .sort(
-          (a, b) =>
-            (a.localId ?? 0) - (b.localId ?? 0) || a.posicao - b.posicao,
-        ),
+        // A API numera por filial; aqui a posição é geral, por total.
+        .sort((a, b) => b.total - a.total)
+        .map((r, i) => ({ ...r, posicao: i + 1 })),
     [rankingAnonimo],
   );
 
@@ -677,7 +675,7 @@ function PointsComponente() {
                 </div>
               ) : ranking.length > 0 ? (
                 <div className="space-y-4">
-                  {ranking.slice(0, 10).map((rank, index) => {
+                  {ranking.map((rank, index) => {
                     const isUser = rank.souEu;
                     const medal = getMedalIcon(rank.posicao);
                     const percentage = (rank.total / maxPoints) * 100;
@@ -699,6 +697,11 @@ function PointsComponente() {
                               #{rank.posicao}
                             </span>
                           )}
+                          <img
+                            src={avatarPadrao}
+                            alt=""
+                            className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-gray-200 dark:ring-gray-600"
+                          />
                           <div className="flex-1">
                             <p className="text-sm font-semibold text-gray-800 dark:text-white">
                               {isUser ? "Você" : rank.nome}
