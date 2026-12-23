@@ -12,7 +12,6 @@ import {
   TableBody,
   TableCell,
   TableRow,
-  Avatar,
   Select,
   Badge,
   Label,
@@ -27,8 +26,6 @@ import { HiTrophy } from "react-icons/hi2";
 import { FaMedal } from "react-icons/fa";
 import api from "../../api";
 import { useAuthStore } from "../authStore";
-import avatar from "../../static/user.png";
-import { useProtectedUrl } from "../../components/ProtectedImage";
 
 dayjs.locale("pt-br");
 
@@ -46,6 +43,14 @@ export interface PontosProps {
   boost?: number | null;
   streak_boost?: number | null;
   rule_version?: string | null;
+}
+
+interface RankAnonimizado {
+  posicao: number;
+  nome: string;
+  local_id?: number | null;
+  total: number;
+  sou_eu?: boolean;
 }
 
 interface RankBoostUser {
@@ -122,8 +127,12 @@ function PointsComponente() {
   const [boostLoading, setBoostLoading] = useState(true);
   const [boostIndisponivel, setBoostIndisponivel] = useState(false);
   const [pontosSemana, setPontosSemana] = useState<PontosProps[]>([]);
+  const [rankingAnonimo, setRankingAnonimo] = useState<RankAnonimizado[]>(
+    [],
+  );
+  const [rankingLoading, setRankingLoading] = useState(false);
+  const [rankingErro, setRankingErro] = useState(false);
   const { user } = useAuthStore();
-  const avatarUrl = useProtectedUrl(user?.profile_photo);
   const months = generateLast12Months();
 
   // Contestações de ranking
@@ -210,6 +219,39 @@ function PointsComponente() {
 
   useEffect(() => {
     handlePoints();
+  }, [selectedMonth]);
+
+  useEffect(() => {
+    let ativo = true;
+    setRankingLoading(true);
+    setRankingErro(false);
+
+    api
+      .get("/rank/anonimizado", { params: { month: selectedMonth } })
+      .then((response) => {
+        if (!ativo) return;
+        const data = response.data;
+        const lista = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.ranking)
+            ? data.ranking
+            : Array.isArray(data?.resultados)
+              ? data.resultados
+              : [];
+        setRankingAnonimo(lista);
+      })
+      .catch(() => {
+        if (!ativo) return;
+        setRankingAnonimo([]);
+        setRankingErro(true);
+      })
+      .finally(() => {
+        if (ativo) setRankingLoading(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
   }, [selectedMonth]);
 
   useEffect(() => {
@@ -344,39 +386,20 @@ function PointsComponente() {
     : 1;
 
   /* ---------- RANKING GERAL ---------- */
-  const ranking = useMemo(() => {
-    const grouped = pontos
-      .filter((p) => dayjs(p.time_stamp).isSame(selectedMonth, "month"))
-      .reduce(
-        (
-          acc: {
-            [key: number]: {
-              user_id: number;
-              name: string;
-              totalPoints: number;
-            };
-          },
-          p,
-        ) => {
-          if (!acc[p.user_id]) {
-            acc[p.user_id] = {
-              user_id: p.user_id,
-              name: `Usuário ${p.user_id}`,
-              totalPoints: 0,
-            };
-          }
-          acc[p.user_id].totalPoints += Number(p.value) || 0;
-          return acc;
-        },
-        {},
-      );
+  const ranking = useMemo(
+    () =>
+      [...rankingAnonimo]
+        .map((r) => ({
+          posicao: Number(r.posicao) || 0,
+          nome: r.nome || "Usuário desconhecido",
+          total: Number(r.total) || 0,
+          souEu: Boolean(r.sou_eu),
+        }))
+        .sort((a, b) => a.posicao - b.posicao),
+    [rankingAnonimo],
+  );
 
-    return Object.values(grouped)
-      .sort((a, b) => b.totalPoints - a.totalPoints)
-      .map((r, idx) => ({ ...r, position: idx + 1 }));
-  }, [pontos, selectedMonth]);
-
-  const maxPoints = Math.max(...ranking.map((r) => r.totalPoints), 1);
+  const maxPoints = Math.max(...ranking.map((r) => r.total), 1);
 
   const getMedalIcon = (position: number) => {
     if (position === 1) return <FaMedal className="h-5 w-5 text-yellow-500" />;
@@ -617,16 +640,20 @@ function PointsComponente() {
                 </Select>
               </div>
 
-              {ranking.length > 0 ? (
+              {rankingLoading ? (
+                <div className="flex justify-center py-8">
+                  <Spinner size="lg" />
+                </div>
+              ) : ranking.length > 0 ? (
                 <div className="space-y-4">
                   {ranking.slice(0, 10).map((rank) => {
-                    const isUser = rank.user_id === user?.id;
-                    const medal = getMedalIcon(rank.position);
-                    const percentage = (rank.totalPoints / maxPoints) * 100;
+                    const isUser = rank.souEu;
+                    const medal = getMedalIcon(rank.posicao);
+                    const percentage = (rank.total / maxPoints) * 100;
 
                     return (
                       <div
-                        key={rank.user_id}
+                        key={`${rank.posicao}-${rank.nome}`}
                         className={`flex items-center gap-3 rounded-xl p-3 transition-all ${
                           isUser
                             ? "bg-gradient-to-r from-emerald-50 to-teal-50 ring-2 ring-emerald-400 dark:from-emerald-900 dark:to-teal-900"
@@ -638,18 +665,12 @@ function PointsComponente() {
                             medal
                           ) : (
                             <span className="w-5 text-center text-sm font-bold text-gray-500">
-                              #{rank.position}
+                              #{rank.posicao}
                             </span>
                           )}
-                          <Avatar
-                            img={isUser && avatarUrl ? avatarUrl : avatar}
-                            rounded
-                            size="sm"
-                            className="ring-2 ring-gray-300 dark:ring-gray-600"
-                          />
                           <div className="flex-1">
                             <p className="text-sm font-semibold text-gray-800 dark:text-white">
-                              {isUser ? "Você" : `Usuário Desconhecido`}
+                              {isUser ? "Você" : rank.nome}
                             </p>
                             <div className="flex items-center gap-2">
                               <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-600">
@@ -664,7 +685,7 @@ function PointsComponente() {
                                 />
                               </div>
                               <span className="text-xs font-bold text-gray-600 dark:text-gray-300">
-                                {formatarPontos(rank.totalPoints)} pts
+                                {formatarPontos(rank.total)} pts
                               </span>
                             </div>
                           </div>
@@ -675,7 +696,9 @@ function PointsComponente() {
                 </div>
               ) : (
                 <p className="py-8 text-center text-sm text-gray-500">
-                  Nenhum ponto registrado neste mês.
+                  {rankingErro
+                    ? "Não foi possível carregar o ranking deste mês."
+                    : "Nenhum ponto registrado neste mês."}
                 </p>
               )}
             </Card>

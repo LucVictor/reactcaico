@@ -245,7 +245,19 @@ Agrupa `Point_Rank` por `user_id` no mês, exclui admin e devolve por operador: 
 padrão 150), `posicao`, `total_sem_boost`, `boost_atual` e `boost_dias_atual`. Também devolve
 `usuarios_ativos` (o `N` do mês). Ordena por `total`.
 
-### 12.3 Rotas que continuam iguais
+### 12.3 Contestação e correção de pontos (LGPD, art. 20) — P4-T6
+
+- `POST /rank/contestacoes`: usuário comum pede revisão humana de um ponto próprio
+  (`point_id`) ou do mês (`month`), com `reason`. Resposta `201` (`status: "pendente"`).
+- `GET /rank/contestacoes` e `GET /rank/contestacoes/{id}`: o usuário vê as próprias;
+  admin vê todas com filtros `status`, `user_id`, `month`, `limit`/`offset`.
+- `PATCH /rank/contestacoes/{id}/revisao` (admin): `status` `aceita`/`recusada`,
+  `review_note` e `corrigir_pontos` opcional (0–1000, só aceita e com `point_id`).
+- `PATCH /rank/points/{point_id}/valor` (admin): corrige diretamente o valor do ponto com
+  `reason`. As duas correções gravam `log` e o antes/depois fica na contestação quando houver.
+- Retenção: contestações seguem o prazo do ranking (2 anos).
+
+### 12.4 Rotas que continuam iguais
 
 - `GET /rank/`: lista os `Point_Rank` crus, com filtros `user`, `date1` e `date2`. Passa a devolver
   `base_value`, `effort_factor`, `boost`, `streak_boost` e `rule_version`.

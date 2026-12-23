@@ -11,8 +11,8 @@ funcionando; o ranking principal usa `GET /rank/summary` e a tela de detalhes/bo
   `POST /auth/login`. Sem token ou token inválido: 401/403.
 - **Admin:** `GET /rank/summary` é **somente admin** (`admin` inteiro no token, `1` = admin); usuário
   comum recebe `403`. `GET /rank/boost`, `GET /rank/` e `GET /rank/points/{AAAA-MM}` aceitam
-  qualquer usuário logado. No `/rank/boost`, o admin vê todos os usuários; o usuário comum vê
-  somente o próprio registro.
+  qualquer usuário logado, mas o usuário comum vê **somente os próprios registros**; o admin vê
+  todos os usuários.
 - **Mês:** parâmetro `month` no formato `AAAA-MM`. Se omitido, as rotas novas usam o mês atual. Mês
   inválido: `400` com `detail: "Formato inválido. Use AAAA-MM (ex: 2025-10)."`.
 - **Filial:** `local_id` é o mesmo código de `branch_code` (ex.: `3`). No `/rank/summary`, se
@@ -31,8 +31,9 @@ funcionando; o ranking principal usa `GET /rank/summary` e a tela de detalhes/bo
 | --- | --- | --- | --- |
 | `GET` | `/rank/summary?month=AAAA-MM&local_id=` | Admin | Ranking do mês: posição, total, boosts atuais, meta e total por ação |
 | `GET` | `/rank/boost?month=AAAA-MM&local_id=` | Logado (admin vê todos; comum vê só o próprio) | Boost atual, bloco da semana e lista de pontos com o cálculo |
-| `GET` | `/rank/?date1=&date2=&user=` | Logado | Lista bruta de pontos (filtros opcionais) |
-| `GET` | `/rank/points/{AAAA-MM}` | Logado | Lista bruta de pontos de um mês |
+| `GET` | `/rank/?date1=&date2=&user=` | Logado (admin vê todos; comum vê só os próprios) | Lista bruta de pontos (filtros opcionais; `user` só admin) |
+| `GET` | `/rank/points/{AAAA-MM}` | Logado (admin vê todos; comum vê só os próprios) | Lista bruta de pontos de um mês |
+| `GET` | `/rank/anonimizado?month=AAAA-MM&local_id=` | Pública (token opcional) | Ranking do mês com posição e nomes anonimizados (LGPD) |
 
 ## 3. `GET /rank/summary`
 
@@ -249,6 +250,35 @@ Pontos criados antes da v1.2 têm `base_value` nulo no banco e chegam como `regr
 `ponto_base` = valor do ponto, `fator_esforco: 1.0`, boosts `0`. Eles somam em `total` normalmente e
 não mudam de valor. Na interface, trate `regra !== "v1.2"` como "regra antiga, sem boost".
 
+## 4.1. `GET /rank/anonimizado`
+
+Ranking do mês por filial para exibir no frontend sem identificar os colegas. É pública: funciona
+sem token e também aceita `Authorization: Bearer <access_token>`.
+
+- Sem token: todos os `nome` vêm como `Usuário desconhecido`.
+- Com token válido: só o registro do usuário solicitante traz o nome real (e `sou_eu: true`); os
+  demais continuam `Usuário desconhecido`.
+- Admins ficam fora; a ordem é a mesma de `GET /rank/summary`. Não expõe `user_id`, e-mail,
+  boosts, categorias nem `por_acao`.
+- Query params: `month` (opcional, `AAAA-MM`, padrão mês atual) e `local_id` (opcional).
+
+```json
+{
+  "month": "2026-12",
+  "local_id": 3,
+  "branch_code": 3,
+  "usuarios_ativos": 4,
+  "calculado_em": "2026-12-11T18:00:00",
+  "usuarios": [
+    { "posicao": 1, "nome": "Usuário desconhecido", "local_id": 3, "total": 120.5, "sou_eu": false },
+    { "posicao": 2, "nome": "Ana", "local_id": 3, "total": 91.4, "sou_eu": true },
+    { "posicao": 3, "nome": "Usuário desconhecido", "local_id": 3, "total": 40.0, "sou_eu": false }
+  ]
+}
+```
+
+Use `sou_eu` para destacar a linha do usuário atual. Com token, o seu `nome` já vem preenchido.
+
 ## 5. `GET /rank/` e `GET /rank/points/{AAAA-MM}` (rotas antigas)
 
 Continuam devolvendo a lista crua de `Point_Rank`, agora com os campos novos, e excluem admins.
@@ -260,13 +290,14 @@ Query params opcionais:
 - `date1`, `date2`: `AAAA-MM-DD` (ISO). Se os dois forem enviados, filtra `time_stamp` entre o início
   de `date1` e 23:59:59 de `date2`. Data inválida: `400`. Enviar só um deles não aplica filtro de
   data.
-- `user`: id do usuário.
+- `user`: id do usuário (para usuário comum é ignorado; ele recebe só os próprios pontos).
 
 Sem pontos: `404` (`"Points not found"`).
 
 ### `GET /rank/points/{AAAA-MM}`
 
-Lista os pontos do mês informado (ex.: `/rank/points/2026-12`). Mês inválido: `400`. Sem pontos:
+Lista os pontos do mês informado (ex.: `/rank/points/2026-12`). Para usuário comum, retorna só os
+pontos do próprio `user_id`; admin vê todos. Mês inválido: `400`. Sem pontos:
 `404` (`"Nenhum registro encontrado para esse mês."`).
 
 ### Item retornado (`Point_RankRead`)
