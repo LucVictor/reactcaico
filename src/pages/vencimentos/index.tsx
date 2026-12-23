@@ -136,7 +136,9 @@ function TableComponent() {
                       {produto.product_code}
                     </TableCell>
                     <TableCell className="max-w-[340px] font-medium text-gray-900 dark:text-white">
-                      <span className="break-words">{produto.product_name}</span>
+                      <span className="break-words">
+                        {produto.product_name}
+                      </span>
                     </TableCell>
                     <TableCell className="font-medium whitespace-nowrap text-gray-900 dark:text-white">
                       {produto.quantity}
@@ -217,7 +219,12 @@ function BotaoEditar({ produto, onAtualizar }: BotaoEditarProps) {
 
   return (
     <div>
-      <Button color="green" size="xs" outline onClick={() => setOpenModal(true)}>
+      <Button
+        color="green"
+        size="xs"
+        outline
+        onClick={() => setOpenModal(true)}
+      >
         Editar
       </Button>
       <Modal show={openModal} onClose={handleClose}>

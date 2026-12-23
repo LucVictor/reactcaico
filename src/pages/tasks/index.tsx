@@ -466,70 +466,70 @@ export default function Tasks() {
                 )}
               </div>
               <div className="overflow-x-auto">
-              <Table hoverable className="min-w-[560px] text-center">
-                <TableHead>
-                  <TableRow>
-                    <TableHeadCell>Código</TableHeadCell>
-                    <TableHeadCell>Produto</TableHeadCell>
-                    <TableHeadCell>Qtd Sistema</TableHeadCell>
-                    <TableHeadCell>Qtd Real</TableHeadCell>
-                    <TableHeadCell>Diferença</TableHeadCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {items.map((item) => (
-                    <TableRow
-                      key={item.id}
-                      className="bg-white dark:bg-gray-800"
-                    >
-                      <TableCell>{item.code || "—"}</TableCell>
-                      <TableCell>{item.product_name}</TableCell>
-                      <TableCell>
-                        {selectedTask?.completed ? (
-                          (item.quantity_system ?? "—")
-                        ) : (
-                          <TextInput
-                            type="number"
-                            value={item.quantity_system ?? ""}
-                            onChange={(e) =>
-                              handleChangeItem(
-                                item.id,
-                                "quantity_system",
-                                Number(e.target.value),
-                              )
-                            }
-                          />
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {selectedTask?.completed ? (
-                          (item.quantity_real ?? "—")
-                        ) : (
-                          <TextInput
-                            type="number"
-                            value={item.quantity_real ?? ""}
-                            onChange={(e) =>
-                              handleChangeItem(
-                                item.id,
-                                "quantity_real",
-                                Number(e.target.value),
-                              )
-                            }
-                          />
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {item.difference !== null &&
-                        item.difference !== undefined
-                          ? (Number(item.difference) || 0).toLocaleString(
-                              "pt-BR",
-                            )
-                          : "—"}
-                      </TableCell>
+                <Table hoverable className="min-w-[560px] text-center">
+                  <TableHead>
+                    <TableRow>
+                      <TableHeadCell>Código</TableHeadCell>
+                      <TableHeadCell>Produto</TableHeadCell>
+                      <TableHeadCell>Qtd Sistema</TableHeadCell>
+                      <TableHeadCell>Qtd Real</TableHeadCell>
+                      <TableHeadCell>Diferença</TableHeadCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHead>
+                  <TableBody>
+                    {items.map((item) => (
+                      <TableRow
+                        key={item.id}
+                        className="bg-white dark:bg-gray-800"
+                      >
+                        <TableCell>{item.code || "—"}</TableCell>
+                        <TableCell>{item.product_name}</TableCell>
+                        <TableCell>
+                          {selectedTask?.completed ? (
+                            (item.quantity_system ?? "—")
+                          ) : (
+                            <TextInput
+                              type="number"
+                              value={item.quantity_system ?? ""}
+                              onChange={(e) =>
+                                handleChangeItem(
+                                  item.id,
+                                  "quantity_system",
+                                  Number(e.target.value),
+                                )
+                              }
+                            />
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {selectedTask?.completed ? (
+                            (item.quantity_real ?? "—")
+                          ) : (
+                            <TextInput
+                              type="number"
+                              value={item.quantity_real ?? ""}
+                              onChange={(e) =>
+                                handleChangeItem(
+                                  item.id,
+                                  "quantity_real",
+                                  Number(e.target.value),
+                                )
+                              }
+                            />
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {item.difference !== null &&
+                          item.difference !== undefined
+                            ? (Number(item.difference) || 0).toLocaleString(
+                                "pt-BR",
+                              )
+                            : "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
             </>
           )}

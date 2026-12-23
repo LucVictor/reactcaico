@@ -33,7 +33,9 @@ const STATUS_META: Record<
 const SECONDARY_BUTTON = "btn-outline-contrast";
 
 const formatarDecisao = (item: ApprovalInfo) => {
-  const quem = item.approved_by ? `Reprovado por ${item.approved_by}` : "Reprovado";
+  const quem = item.approved_by
+    ? `Reprovado por ${item.approved_by}`
+    : "Reprovado";
   if (!item.approved_at) return quem;
   return `${quem} em ${dayjs(item.approved_at).format("DD/MM/YYYY HH:mm")}`;
 };
@@ -54,7 +56,8 @@ export function RejectionNote({
   item: ApprovalInfo;
   className?: string;
 }) {
-  if (item.approval_status !== "rejected" || !item.rejection_reason) return null;
+  if (item.approval_status !== "rejected" || !item.rejection_reason)
+    return null;
 
   return (
     <p
@@ -95,7 +98,7 @@ export function ApprovalStatusCell({ item }: { item: ApprovalInfo }) {
       <Modal show={open} onClose={() => setOpen(false)} size="md">
         <ModalHeader>Motivo da reprovação</ModalHeader>
         <ModalBody>
-          <p className="whitespace-pre-line break-words text-sm text-gray-800 dark:text-gray-100">
+          <p className="text-sm break-words whitespace-pre-line text-gray-800 dark:text-gray-100">
             {item.rejection_reason?.trim() || "Nenhum motivo informado."}
           </p>
           <p className="mt-4 text-xs text-gray-600 dark:text-gray-300">

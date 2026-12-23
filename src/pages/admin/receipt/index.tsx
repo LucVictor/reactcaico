@@ -27,9 +27,12 @@ import api from "../../../api";
 import { useAuthStore } from "../../authStore";
 import ReceiptPhotoGallery from "../../recebimento/photoGallery";
 import {
+  ProtectedImage,
+  openProtectedFile,
+} from "../../../components/ProtectedImage";
+import {
   formatQuantity,
   getApiError,
-  photoUrl,
   type AdminNewProductItem,
   type AdminReceiptSummary,
   type LocalOption,
@@ -137,7 +140,7 @@ export default function AdminReceipt() {
     };
   }, []);
 
-  const isAdmin = user?.admin === 1;
+  const isAdmin = Boolean(user?.admin);
 
   /* ============================================================
      Cadastros auxiliares
@@ -153,7 +156,7 @@ export default function AdminReceipt() {
       );
 
     api
-      .get<UserOption[]>("/admin/users")
+      .get<UserOption[]>("/admin/users", { params: { limit: 500 } })
       .then((res) => setUsers(Array.isArray(res.data) ? res.data : []))
       .catch((err) =>
         showFeedback("error", getApiError(err, "Erro ao carregar usuários.")),
@@ -1203,18 +1206,21 @@ export default function AdminReceipt() {
                             <p className="mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">
                               Nota fiscal
                             </p>
-                            <a
-                              href={photoUrl(item.invoice_photo) ?? "#"}
-                              target="_blank"
-                              rel="noreferrer"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void openProtectedFile(
+                                  item.invoice_photo as string,
+                                ).catch(() => undefined)
+                              }
                               className="block w-fit overflow-hidden rounded-lg ring-1 ring-gray-300 transition hover:ring-blue-500 dark:ring-gray-600"
                             >
-                              <img
-                                src={photoUrl(item.invoice_photo) ?? ""}
+                              <ProtectedImage
+                                path={item.invoice_photo}
                                 alt="Nota fiscal"
                                 className="h-20 w-20 object-cover"
                               />
-                            </a>
+                            </button>
                           </div>
                         ) : (
                           <div>

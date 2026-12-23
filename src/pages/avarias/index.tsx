@@ -1,7 +1,7 @@
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import { RelatorioAvarias } from "./relatorio";
 import { useLocalDeEstoque } from "../localEstoque";
-const API_URL = import.meta.env.VITE_API_URL;
+import { ProtectedImage } from "../../components/ProtectedImage";
 import {
   Table,
   TableBody,
@@ -325,8 +325,8 @@ function TableComponent() {
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {photos.map((photo) => (
                     <div key={photo.id} className="relative">
-                      <img
-                        src={`${API_URL}${photo.url}`}
+                      <ProtectedImage
+                        path={photo.url}
                         alt={photo.filename}
                         className="h-32 w-full rounded object-cover sm:h-40"
                       />

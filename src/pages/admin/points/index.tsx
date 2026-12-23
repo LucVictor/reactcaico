@@ -78,7 +78,7 @@ const PointsPagina: React.FC = () => {
 
       const [pointsRes, usersRes] = await Promise.all([
         api.get(`/rank/${query}`),
-        api.get(`/admin/users`),
+        api.get("/admin/users", { params: { limit: 500 } }),
       ]);
 
       const fetchedPoints: Point[] = pointsRes.data || [];

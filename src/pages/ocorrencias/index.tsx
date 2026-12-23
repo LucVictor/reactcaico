@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -41,6 +42,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Square,
   Volume2,
   X,
   type LucideIcon,
@@ -49,7 +51,12 @@ import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import api from "../../api";
 import { useAuthStore } from "../authStore";
-import { getApiError, photoUrl } from "../recebimento/types";
+import { getApiError } from "../recebimento/types";
+import {
+  ProtectedImage,
+  openProtectedFile,
+  useProtectedUrl,
+} from "../../components/ProtectedImage";
 
 dayjs.locale("pt-br");
 
@@ -134,6 +141,11 @@ const extensao = (nome: string) => {
 const formatarDataHora = (valor?: string | null) =>
   valor ? dayjs(valor).format("DD/MM/YYYY HH:mm") : "—";
 
+const formatarDuracao = (segundos: number) =>
+  `${String(Math.floor(segundos / 60)).padStart(2, "0")}:${String(
+    segundos % 60,
+  ).padStart(2, "0")}`;
+
 const corStatus = (status: string) => {
   if (status === "ok") return "success";
   if (status === "erro") return "failure";
@@ -186,8 +198,59 @@ function NovaOcorrenciaModal({
   const [audioKey, setAudioKey] = useState(0);
   const [enviando, setEnviando] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [gravando, setGravando] = useState(false);
+  const [segundosGravacao, setSegundosGravacao] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const descartarRef = useRef(false);
+
+  const encerrarMic = () => {
+    streamRef.current?.getTracks().forEach((faixa) => faixa.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+  };
+
+  const descartarGravacao = () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      descartarRef.current = true;
+      recorder.stop();
+    }
+    encerrarMic();
+  };
+
+  useEffect(() => {
+    if (!gravando) return;
+    const id = window.setInterval(
+      () => setSegundosGravacao((s) => s + 1),
+      1000,
+    );
+    return () => window.clearInterval(id);
+  }, [gravando]);
+
+  useEffect(
+    () => () => {
+      descartarRef.current = true;
+      const recorder = recorderRef.current;
+      if (recorder && recorder.state !== "inactive") {
+        try {
+          recorder.stop();
+        } catch {
+          /* ignore */
+        }
+      }
+      streamRef.current?.getTracks().forEach((faixa) => faixa.stop());
+      streamRef.current = null;
+      recorderRef.current = null;
+    },
+    [],
+  );
 
   const limpar = () => {
+    descartarGravacao();
+    setGravando(false);
+    setSegundosGravacao(0);
     setDescricao("");
     setLocalFisico("");
     setCodigosTexto("");
@@ -247,7 +310,104 @@ function NovaOcorrenciaModal({
       return;
     }
     setFeedback(null);
+    descartarGravacao();
+    setGravando(false);
     setAudio(arquivo);
+  };
+
+  const iniciarGravacao = async () => {
+    setFeedback(null);
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setFeedback({
+        type: "error",
+        text: "Seu navegador não permite gravar áudio. Anexe um arquivo de áudio.",
+      });
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const opcoes = ["audio/webm", "audio/mp4", "audio/ogg"];
+      const mime = opcoes.find(
+        (tipo) =>
+          typeof MediaRecorder.isTypeSupported === "function" &&
+          MediaRecorder.isTypeSupported(tipo),
+      );
+      const recorder = mime
+        ? new MediaRecorder(stream, { mimeType: mime })
+        : new MediaRecorder(stream);
+
+      chunksRef.current = [];
+      descartarRef.current = false;
+
+      recorder.ondataavailable = (evento) => {
+        if (evento.data.size > 0) chunksRef.current.push(evento.data);
+      };
+
+      recorder.onstop = () => {
+        stream.getTracks().forEach((faixa) => faixa.stop());
+        if (streamRef.current === stream) streamRef.current = null;
+        if (recorderRef.current === recorder) recorderRef.current = null;
+        setGravando(false);
+        const pedacos = chunksRef.current;
+        chunksRef.current = [];
+        if (descartarRef.current) {
+          descartarRef.current = false;
+          return;
+        }
+        const tipo = recorder.mimeType || mime || "audio/webm";
+        const extensaoGravacao = tipo.includes("mp4")
+          ? "m4a"
+          : tipo.includes("ogg")
+            ? "ogg"
+            : "webm";
+        if (pedacos.length === 0) {
+          setFeedback({
+            type: "error",
+            text: "Não foi possível capturar o áudio. Tente gravar de novo.",
+          });
+          return;
+        }
+        const arquivo = new File(
+          pedacos,
+          `gravacao-${dayjs().format("YYYYMMDD-HHmmss")}.${extensaoGravacao}`,
+          { type: tipo },
+        );
+        if (arquivo.size > MAX_AUDIO_BYTES) {
+          setFeedback({
+            type: "error",
+            text: "O áudio deve ter no máximo 25 MB.",
+          });
+          return;
+        }
+        setAudio(arquivo);
+        setAudioKey((k) => k + 1);
+      };
+
+      streamRef.current = stream;
+      recorderRef.current = recorder;
+      setAudio(null);
+      setAudioKey((k) => k + 1);
+      setSegundosGravacao(0);
+      recorder.start();
+      setGravando(true);
+    } catch {
+      setGravando(false);
+      encerrarMic();
+      setFeedback({
+        type: "error",
+        text: "Não foi possível usar o microfone. Verifique a permissão de áudio do navegador.",
+      });
+    }
+  };
+
+  const pararGravacao = () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+    }
   };
 
   const enviar = async () => {
@@ -381,17 +541,54 @@ function NovaOcorrenciaModal({
               <Label htmlFor="occ-audio" className="text-white">
                 Áudio (opcional)
               </Label>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                {gravando ? (
+                  <>
+                    <Button
+                      size="sm"
+                      color="failure"
+                      onClick={pararGravacao}
+                      disabled={enviando}
+                    >
+                      <Square className="mr-1 h-3.5 w-3.5" />
+                      Parar gravação
+                    </Button>
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-red-300">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
+                      {formatarDuracao(segundosGravacao)}
+                    </span>
+                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    color="blue"
+                    onClick={iniciarGravacao}
+                    disabled={enviando}
+                  >
+                    <Mic className="mr-1 h-3.5 w-3.5" />
+                    Gravar áudio
+                  </Button>
+                )}
+              </div>
               <TextInput
                 key={audioKey}
                 id="occ-audio"
                 type="file"
                 accept=".m4a,.mp3,.ogg,.wav,.webm,.mp4,.aac,audio/*"
                 className="mt-1"
+                disabled={gravando || enviando}
                 onChange={(e) => selecionarAudio(e.target.files?.[0] ?? null)}
               />
               <p className="mt-1 text-xs text-gray-400">
-                M4A, MP3, OGG, WAV, WEBM, MP4 ou AAC. Até 25 MB.
+                Grave pelo microfone ou anexe M4A, MP3, OGG, WAV, WEBM, MP4 ou
+                AAC. Até 25 MB.
               </p>
+              {gravando && (
+                <p className="mt-1 text-xs text-red-300">
+                  Gravando pelo microfone... Clique em "Parar gravação" ao
+                  terminar.
+                </p>
+              )}
               {audio && (
                 <p className="mt-1 text-xs text-blue-300">{audio.name}</p>
               )}
@@ -483,7 +680,7 @@ function DetalheModal({
     carregar(ocorrenciaId);
   }, [ocorrenciaId, carregar]);
 
-  const audioSrc = detalhe ? photoUrl(detalhe.audio_url) : null;
+  const audioSrc = useProtectedUrl(detalhe?.audio_url);
 
   return (
     <Modal
@@ -575,24 +772,26 @@ function DetalheModal({
                 <p className="text-sm text-gray-400">Nenhuma foto anexada.</p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {detalhe.photos.map((foto) => {
-                    const src = photoUrl(foto.url);
-                    return src ? (
-                      <a
+                  {detalhe.photos.map((foto) =>
+                    foto.url ? (
+                      <button
                         key={foto.id}
-                        href={src}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded-lg border border-gray-700"
+                        type="button"
+                        onClick={() =>
+                          void openProtectedFile(foto.url as string).catch(
+                            () => undefined,
+                          )
+                        }
+                        className="block overflow-hidden rounded-lg border border-gray-700 text-left"
                       >
-                        <img
-                          src={src}
+                        <ProtectedImage
+                          path={foto.url}
                           alt={foto.filename}
                           className="h-32 w-full object-cover sm:h-40"
                         />
-                      </a>
-                    ) : null;
-                  })}
+                      </button>
+                    ) : null,
+                  )}
                 </div>
               )}
             </div>
@@ -610,9 +809,16 @@ function DetalheModal({
                 </Badge>
               </p>
 
-              {audioSrc ? (
+              {audioSrc || detalhe.transcription_status !== "sem_audio" ? (
                 <div className="space-y-2 rounded-lg border border-gray-700 bg-gray-900/40 p-3">
-                  <audio controls src={audioSrc} className="w-full" />
+                  {audioSrc && (
+                    <audio controls src={audioSrc} className="w-full" />
+                  )}
+                  {!audioSrc && detalhe.transcription_status === "ok" && (
+                    <p className="text-xs text-gray-400">
+                      O áudio original foi removido após a transcrição.
+                    </p>
+                  )}
                   {detalhe.transcription_status === "pendente" && (
                     <p className="text-sm text-amber-300">
                       A transcrição ainda está em andamento. Feche e abra de
@@ -669,7 +875,7 @@ function DetalheModal({
 ============================================================ */
 export default function OcorrenciasPage() {
   const user = useAuthStore((state) => state.user);
-  const isAdmin = user?.admin === 1;
+  const isAdmin = Boolean(user?.admin);
 
   const [filtros, setFiltros] = useState<Filtros>(criarFiltrosPadrao);
   const [aplicados, setAplicados] = useState<Filtros>(criarFiltrosPadrao);
@@ -691,7 +897,7 @@ export default function OcorrenciasPage() {
 
     if (isAdmin) {
       api
-        .get<UserOption[]>("/admin/users")
+        .get<UserOption[]>("/admin/users", { params: { limit: 500 } })
         .then((res) => setUsuarios(Array.isArray(res.data) ? res.data : []))
         .catch((err) => console.error("Erro ao carregar usuários:", err));
     }
@@ -926,7 +1132,7 @@ export default function OcorrenciasPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {ocorrenciasPagina.map((ocorrencia) => {
               const primeiraFoto = ocorrencia.photos[0];
-              const fotoSrc = primeiraFoto ? photoUrl(primeiraFoto.url) : null;
+              const fotoSrc = primeiraFoto?.url ?? null;
               return (
                 <Card
                   key={ocorrencia.id}
@@ -956,9 +1162,9 @@ export default function OcorrenciasPage() {
                         {ocorrencia.description || "Sem descrição escrita."}
                       </p>
                     </div>
-                    {fotoSrc && (
-                      <img
-                        src={fotoSrc}
+                    {fotoSrc && primeiraFoto && (
+                      <ProtectedImage
+                        path={fotoSrc}
                         alt={primeiraFoto.filename}
                         className="h-16 w-16 shrink-0 rounded-lg border border-gray-700 object-cover"
                       />
@@ -978,7 +1184,8 @@ export default function OcorrenciasPage() {
                       <ImageIcon className="h-3.5 w-3.5 text-blue-300" />
                       {ocorrencia.photos.length} foto(s)
                     </span>
-                    {ocorrencia.audio_url && (
+                    {(ocorrencia.audio_url ||
+                      ocorrencia.transcription_status !== "sem_audio") && (
                       <span className="inline-flex items-center gap-1">
                         <Mic className="h-3.5 w-3.5 text-blue-300" />
                         {STATUS_TRANSCRICAO[ocorrencia.transcription_status] ??

@@ -13,7 +13,6 @@ import {
   TableBody,
   TableCell,
   TableRow,
-  Avatar,
   Badge,
   Button,
   Modal,
@@ -33,7 +32,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-import api, { API_URL } from "../../../api";
+import api from "../../../api";
+import { ProtectedAvatar } from "../../../components/ProtectedImage";
 import avatar from "../../../static/user.png";
 
 const META_SEMANAL = 150;
@@ -164,7 +164,7 @@ export default function AdminConferenciaAnalytics() {
          */
 
         const [uRes, mRes] = await Promise.all([
-          api.get("/admin/users"),
+          api.get("/admin/users", { params: { limit: 500 } }),
           api.get(`/target/conference/${selectedMonth}`),
         ]);
 
@@ -498,73 +498,74 @@ export default function AdminConferenciaAnalytics() {
             )}
 
             <div className="overflow-x-auto">
-            <Table hoverable striped className="min-w-[560px]">
-              <TableHead>
-                <TableHeadCell>Usuário</TableHeadCell>
+              <Table hoverable striped className="min-w-[560px]">
+                <TableHead>
+                  <TableHeadCell>Usuário</TableHeadCell>
 
-                <TableHeadCell className="text-center">
-                  Total do Mês
-                </TableHeadCell>
+                  <TableHeadCell className="text-center">
+                    Total do Mês
+                  </TableHeadCell>
 
-                <TableHeadCell className="text-center">
-                  Meta Semanal
-                </TableHeadCell>
+                  <TableHeadCell className="text-center">
+                    Meta Semanal
+                  </TableHeadCell>
 
-                <TableHeadCell className="text-center">
-                  Semanas com Meta
-                </TableHeadCell>
+                  <TableHeadCell className="text-center">
+                    Semanas com Meta
+                  </TableHeadCell>
 
-                <TableHeadCell className="text-center">
-                  Status da Meta
-                </TableHeadCell>
-              </TableHead>
+                  <TableHeadCell className="text-center">
+                    Status da Meta
+                  </TableHeadCell>
+                </TableHead>
 
-              <TableBody>
-                {analytics.map((a) => (
-                  <TableRow
-                    key={a.username}
-                    className="cursor-pointer"
-                    onClick={() => {
-                      const user = users.find((u) => u.name === a.username);
+                <TableBody>
+                  {analytics.map((a) => (
+                    <TableRow
+                      key={a.username}
+                      className="cursor-pointer"
+                      onClick={() => {
+                        const user = users.find((u) => u.name === a.username);
 
-                      if (user) {
-                        openUserModal(user);
-                      }
-                    }}
-                  >
-                    <TableCell className="flex items-center gap-3">
-                      <Avatar
-                        img={a.avatar ? `${API_URL}/${a.avatar}` : avatar}
-                        rounded
-                        size="sm"
-                      />
+                        if (user) {
+                          openUserModal(user);
+                        }
+                      }}
+                    >
+                      <TableCell className="flex items-center gap-3">
+                        <ProtectedAvatar
+                          path={a.avatar}
+                          fallback={avatar}
+                          rounded
+                          size="sm"
+                        />
 
-                      {a.name}
-                    </TableCell>
+                        {a.name}
+                      </TableCell>
 
-                    <TableCell className="text-center font-semibold">
-                      {a.total}
-                    </TableCell>
+                      <TableCell className="text-center font-semibold">
+                        {a.total}
+                      </TableCell>
 
-                    <TableCell className="text-center">
-                      {a.metaSemanal}
-                    </TableCell>
+                      <TableCell className="text-center">
+                        {a.metaSemanal}
+                      </TableCell>
 
-                    <TableCell className="text-center">
-                      {a.semanasBatidas}/{semanasDoMes.length}
-                    </TableCell>
+                      <TableCell className="text-center">
+                        {a.semanasBatidas}/{semanasDoMes.length}
+                      </TableCell>
 
-                    <TableCell className="text-center">
-                      {a.dentroMeta ? (
-                        <Badge color="success">Dentro da meta</Badge>
-                      ) : (
-                        <Badge color="failure">Abaixo da meta</Badge>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                      <TableCell className="text-center">
+                        {a.dentroMeta ? (
+                          <Badge color="success">Dentro da meta</Badge>
+                        ) : (
+                          <Badge color="failure">Abaixo da meta</Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           </>
         )}

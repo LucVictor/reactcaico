@@ -1,6 +1,6 @@
 // src/api.ts
 import axios from "axios";
-import { useAuthStore } from "../src/pages/authStore";
+import { useAuthStore } from "./pages/authStore";
 export const API_URL = import.meta.env.VITE_API_URL;
 
 const api = axios.create({

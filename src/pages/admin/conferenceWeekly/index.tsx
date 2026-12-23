@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  Avatar,
   Badge,
   Button,
   Label,
@@ -22,8 +21,9 @@ import {
 } from "flowbite-react";
 import { HiRefresh } from "react-icons/hi";
 
-import api, { API_URL } from "../../../api";
+import api from "../../../api";
 import avatarFallback from "../../../static/user.png";
+import { ProtectedAvatar } from "../../../components/ProtectedImage";
 import {
   META_SEMANAL_PADRAO,
   WeeklyConferenceProgress,
@@ -51,12 +51,6 @@ interface AdminUser {
 
 type Aba = "consolidado" | "usuarios";
 type Ordenacao = "total" | "nome" | "meta";
-
-function urlFoto(profilePhoto?: string | null) {
-  if (!profilePhoto) return avatarFallback;
-  if (/^https?:\/\//i.test(profilePhoto)) return profilePhoto;
-  return `${API_URL.replace(/\/$/, "")}/${profilePhoto.replace(/^\//, "")}`;
-}
 
 function StatCard({
   label,
@@ -137,7 +131,7 @@ export default function AdminWeeklyConference() {
     let ativo = true;
 
     api
-      .get<AdminUser[]>("/admin/users")
+      .get<AdminUser[]>("/admin/users", { params: { limit: 500 } })
       .then(({ data: usuarios }) => {
         if (ativo) setUsuariosAdmin(usuarios ?? []);
       })
@@ -153,9 +147,7 @@ export default function AdminWeeklyConference() {
 
   const usuariosOrdenados = useMemo(
     () =>
-      [...usuariosAdmin].sort((a, b) =>
-        a.name.localeCompare(b.name, "pt-BR"),
-      ),
+      [...usuariosAdmin].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
     [usuariosAdmin],
   );
 
@@ -175,7 +167,9 @@ export default function AdminWeeklyConference() {
       const valor = Number.parseInt(metaInput, 10);
 
       if (!Number.isFinite(valor) || valor < 1) {
-        setErro("Informe uma meta semanal válida (inteiro maior ou igual a 1).");
+        setErro(
+          "Informe uma meta semanal válida (inteiro maior ou igual a 1).",
+        );
         return false;
       }
 
@@ -216,11 +210,10 @@ export default function AdminWeeklyConference() {
 
     const carregar = async () => {
       try {
-        const { data: resposta } =
-          await api.get<AdminWeeklyConferenceResponse>(
-            `/target/admin/conference/weekly/${mes}`,
-            { params, signal: controller.signal },
-          );
+        const { data: resposta } = await api.get<AdminWeeklyConferenceResponse>(
+          `/target/admin/conference/weekly/${mes}`,
+          { params, signal: controller.signal },
+        );
 
         if (ativo) setData(resposta);
       } catch (err) {
@@ -271,8 +264,7 @@ export default function AdminWeeklyConference() {
         }
         if (ordenacao === "meta") {
           return (
-            b.resumo.semanas_com_meta_batida -
-            a.resumo.semanas_com_meta_batida
+            b.resumo.semanas_com_meta_batida - a.resumo.semanas_com_meta_batida
           );
         }
         return b.resumo.total_mes - a.resumo.total_mes;
@@ -448,8 +440,7 @@ export default function AdminWeeklyConference() {
               )}/${formatarNumero(consolidado.total_semanas)}`}
               hint={`${consolidado.progresso_percentual}% do período`}
               tone={
-                consolidado.semanas_com_meta_batida >=
-                consolidado.total_semanas
+                consolidado.semanas_com_meta_batida >= consolidado.total_semanas
                   ? "green"
                   : "yellow"
               }
@@ -462,10 +453,7 @@ export default function AdminWeeklyConference() {
             />
           </div>
 
-          <WeeklyConferenceProgress
-            resumo={consolidado}
-            loading={loading}
-          />
+          <WeeklyConferenceProgress resumo={consolidado} loading={loading} />
 
           {/* ============================ Abas ============================ */}
           <div className="flex flex-wrap gap-2 border-b border-gray-200 dark:border-gray-700">
@@ -542,9 +530,7 @@ export default function AdminWeeklyConference() {
                   <Select
                     id="ordenacaoUsuarios"
                     value={ordenacao}
-                    onChange={(e) =>
-                      setOrdenacao(e.target.value as Ordenacao)
-                    }
+                    onChange={(e) => setOrdenacao(e.target.value as Ordenacao)}
                   >
                     <option value="total">Total do mês</option>
                     <option value="meta">Semanas com meta</option>
@@ -608,8 +594,7 @@ export default function AdminWeeklyConference() {
                         0,
                       );
                       const negativos = resumo.semanas.reduce(
-                        (total, semana) =>
-                          total + semana.quantidade_negativos,
+                        (total, semana) => total + semana.quantidade_negativos,
                         0,
                       );
 
@@ -620,8 +605,9 @@ export default function AdminWeeklyConference() {
                         >
                           <TableCell className="px-4 py-3">
                             <div className="flex items-center gap-3">
-                              <Avatar
-                                img={urlFoto(info?.profile_photo)}
+                              <ProtectedAvatar
+                                path={info?.profile_photo}
+                                fallback={avatarFallback}
                                 alt={usuario.user_name}
                                 rounded
                                 size="sm"
@@ -745,8 +731,7 @@ export default function AdminWeeklyConference() {
                   label="Estoques negativos"
                   value={formatarNumero(
                     detalhe.resumo.semanas.reduce(
-                      (total, semana) =>
-                        total + semana.quantidade_negativos,
+                      (total, semana) => total + semana.quantidade_negativos,
                       0,
                     ),
                   )}

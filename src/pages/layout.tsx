@@ -4,7 +4,7 @@ import { useAuthStore } from "./authStore";
 import { useLocalDeEstoque } from "./localEstoque";
 import Mailbox from "./Mailbox";
 
-import { API_URL } from "../api";
+import { useProtectedUrl } from "../components/ProtectedImage";
 import {
   Button,
   ButtonGroup,
@@ -40,15 +40,22 @@ interface Message {
 export default function Layout({ pagina }: paginaProps) {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const clearUser = useAuthStore((s) => s.clearUser);
+  const logoutUser = useAuthStore((s) => s.logout);
+  const logoutAllUser = useAuthStore((s) => s.logoutAll);
   const { localName, setLocal } = useLocalDeEstoque();
+  const avatarUrl = useProtectedUrl(user?.profile_photo);
 
   const [locais, setLocais] = useState<Local[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [messagesOpen, setMessagesOpen] = useState(false);
 
-  const logout = () => {
-    clearUser();
+  const logout = async () => {
+    await logoutUser();
+    navigate("/login");
+  };
+
+  const logoutAll = async () => {
+    await logoutAllUser();
     navigate("/login");
   };
 
@@ -163,11 +170,7 @@ export default function Layout({ pagina }: paginaProps) {
               <div className="relative inline-block">
                 <Avatar
                   alt="User profile"
-                  img={
-                    user?.profile_photo
-                      ? `${API_URL}/${user.profile_photo}`
-                      : avatar
-                  }
+                  img={avatarUrl ?? avatar}
                   className="relative z-10 ring-2 ring-red-500"
                   rounded
                 />
@@ -198,10 +201,22 @@ export default function Layout({ pagina }: paginaProps) {
               Perfil
             </DropdownItem>
 
-            {user?.admin === 1 && (
+            {user?.admin && (
               <>
+                <DropdownItem onClick={() => navigate("/admin/usuarios")}>
+                  Adm: Usuários
+                </DropdownItem>
                 <DropdownItem onClick={() => navigate("/admin/Logs")}>
                   Adm: Logs
+                </DropdownItem>
+                <DropdownItem onClick={() => navigate("/admin/lgpd")}>
+                  Adm: LGPD e Segurança
+                </DropdownItem>
+                <DropdownItem onClick={() => navigate("/admin/contestacoes")}>
+                  Adm: Contestações
+                </DropdownItem>
+                <DropdownItem onClick={() => navigate("/admin/incidentes")}>
+                  Adm: Incidentes
                 </DropdownItem>
                 <DropdownItem onClick={() => navigate("/admin/receipt")}>
                   Adm: Recebimentos
@@ -251,6 +266,9 @@ export default function Layout({ pagina }: paginaProps) {
 
             <DropdownDivider />
 
+            <DropdownItem onClick={logoutAll}>
+              Sair de todos os aparelhos
+            </DropdownItem>
             <DropdownItem onClick={logout}>Sair 🔴</DropdownItem>
           </Dropdown>
         </div>

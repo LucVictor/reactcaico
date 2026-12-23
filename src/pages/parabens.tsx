@@ -158,7 +158,9 @@ export default function CongratsRank({
             <div className="flex-1">
               {/* Título com medalha */}
               <h1 className="flex flex-wrap items-center justify-center gap-3 text-2xl font-black tracking-tight sm:text-3xl">
-                {info.medal && <span className="text-4xl sm:text-5xl">{info.medal}</span>}
+                {info.medal && (
+                  <span className="text-4xl sm:text-5xl">{info.medal}</span>
+                )}
                 Parabéns!
                 {position === 1 && (
                   <Crown className="h-10 w-10 animate-pulse text-yellow-200" />

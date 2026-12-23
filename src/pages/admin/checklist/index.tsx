@@ -107,7 +107,9 @@ export default function AdminChecklist() {
   >({});
 
   useEffect(() => {
-    api.get<User[]>("/admin/users").then((res) => setUsers(res.data || []));
+    api
+      .get<User[]>("/admin/users", { params: { limit: 500 } })
+      .then((res) => setUsers(res.data || []));
   }, []);
 
   const gerarDiasSemana = (semana: string): string[] => {

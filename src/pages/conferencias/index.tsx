@@ -25,7 +25,8 @@ export interface ProdutoConferidoProps {
   diference: number;
   cost_total: number;
   created_date: string;
-  created_by: string;
+  created_by?: string;
+  user_id?: number | null;
   date_: string;
 }
 
@@ -36,11 +37,18 @@ export default function TableComponent() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const user = useAuthStore((state) => state.user);
 
+  const pertenceAoUsuario = (d: ProdutoConferidoProps) => {
+    if (d.user_id !== undefined && d.user_id !== null) {
+      return d.user_id === user?.id;
+    }
+    if (d.created_by) return d.created_by === user?.name;
+    return !user?.admin;
+  };
+
   const totalProdutosConferidosDia = () => {
     const hojeFormatado = dayjs().format("YYYY-MM-DD");
     return [...produtosConferidos].filter(
-      (d) =>
-        d.date_.split("T")[0] === hojeFormatado && d.created_by == user?.name,
+      (d) => d.date_.split("T")[0] === hojeFormatado && pertenceAoUsuario(d),
     ).length;
   };
 
@@ -52,8 +60,8 @@ export default function TableComponent() {
       const conferidos = await api.get("/conference/");
 
       setProdutosConferidos(
-        conferidos.data.filter(
-          (d: ProdutoConferidoProps) => d.created_by == user?.name,
+        (Array.isArray(conferidos.data) ? conferidos.data : []).filter(
+          (d: ProdutoConferidoProps) => pertenceAoUsuario(d),
         ),
       );
     } catch (err) {

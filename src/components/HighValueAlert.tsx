@@ -57,8 +57,6 @@ const CONTEXT_LABELS: Record<HighValueContext, string> = {
   task_item: "Item da task",
 };
 
-
-
 // ---------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------
@@ -142,7 +140,9 @@ function HighValueModal({
 
   return (
     <Modal show onClose={onClose} size="md">
-      <ModalHeader>{CONTEXT_TITLES[context] ?? "Confirmar valor alto?"}</ModalHeader>
+      <ModalHeader>
+        {CONTEXT_TITLES[context] ?? "Confirmar valor alto?"}
+      </ModalHeader>
       <ModalBody>
         <div className="flex flex-col gap-3 text-sm text-gray-800 dark:text-gray-100">
           {productName && (
@@ -160,9 +160,7 @@ function HighValueModal({
               {formatarQuantidade(alert.quantity)}
             </dd>
 
-            <dt className="text-gray-600 dark:text-gray-300">
-              Custo unitário
-            </dt>
+            <dt className="text-gray-600 dark:text-gray-300">Custo unitário</dt>
             <dd className="text-right font-medium">
               {alert.unit_cost_formatted}
             </dd>

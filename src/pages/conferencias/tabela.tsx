@@ -19,6 +19,7 @@ import {
   Select,
 } from "flowbite-react";
 import api from "../../api"; // ✅ Importando o modelo de API
+import { getApiError } from "../recebimento/types";
 import {
   ApprovalStatusCell,
   type ApprovalInfo,
@@ -329,7 +330,7 @@ function BotaoExcluir({ produto, onAtualizar }: BotaoExcluirProps) {
       onAtualizar?.();
     } catch (err) {
       console.error(err);
-      alert("Erro ao deletar o produto!");
+      alert(getApiError(err, "Erro ao deletar o produto!"));
     }
   };
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Label, Spinner, ToggleSwitch } from "flowbite-react";
 import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
 
 import api from "../../api";
 import { useAuthStore } from "../authStore";
@@ -62,7 +63,7 @@ function StatCard({
 export function ConferenciaCalendario() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const isAdmin = user?.admin === 1;
+  const isAdmin = Boolean(user?.admin);
 
   const [mesSelecionado, setMesSelecionado] = useState<string>(() => {
     const agora = new Date();
@@ -77,6 +78,7 @@ export function ConferenciaCalendario() {
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [recarregar, setRecarregar] = useState(0);
+  const [datasPendentes, setDatasPendentes] = useState<string[] | null>(null);
 
   const mesesOptions = useMemo(
     () =>
@@ -132,6 +134,103 @@ export function ConferenciaCalendario() {
       controller.abort();
     };
   }, [mesSelecionado, metaSemanal, todosUsuarios, recarregar]);
+
+  /* ============================ Pendências de aprovação ============================ */
+  useEffect(() => {
+    if (!resumo) {
+      setDatasPendentes(null);
+      return;
+    }
+
+    let ativo = true;
+    setDatasPendentes(null);
+
+    const carregarPendentes = async () => {
+      try {
+        const visaoAdmin = isAdmin && todosUsuarios;
+
+        const requisicaoConferencias = visaoAdmin
+          ? api.get("/conference/admin/", {
+              params: { approval_status: "pending" },
+            })
+          : api.get("/conference/between", {
+              params: {
+                date1: resumo.periodo_inicio,
+                date2: resumo.periodo_fim,
+                ...(user?.id ? { user: user.id } : {}),
+              },
+            });
+
+        const requisicaoTarefas = visaoAdmin
+          ? api.get("/task/admin/tasks/", {
+              params: { approval_status: "pending" },
+            })
+          : api.get("/task/");
+
+        const [conferenciasRes, tarefasRes] = await Promise.all([
+          requisicaoConferencias,
+          requisicaoTarefas,
+        ]);
+
+        const conferencias = Array.isArray(conferenciasRes.data)
+          ? conferenciasRes.data
+          : [];
+        const tarefas = Array.isArray(tarefasRes.data) ? tarefasRes.data : [];
+
+        const datas: string[] = [];
+
+        conferencias.forEach(
+          (item: {
+            approval_status?: string;
+            date_?: string | null;
+            created_date?: string | null;
+          }) => {
+            if (item.approval_status !== "pending") return;
+            const data = item.date_ || item.created_date;
+            if (data) datas.push(String(data).slice(0, 10));
+          },
+        );
+
+        tarefas.forEach(
+          (item: {
+            approval_status?: string;
+            created_date?: string | null;
+          }) => {
+            if (item.approval_status !== "pending") return;
+            if (item.created_date)
+              datas.push(String(item.created_date).slice(0, 10));
+          },
+        );
+
+        if (ativo) setDatasPendentes(datas);
+      } catch (err) {
+        console.error("Erro ao carregar pendências de aprovação:", err);
+        if (ativo) setDatasPendentes(null);
+      }
+    };
+
+    carregarPendentes();
+
+    return () => {
+      ativo = false;
+    };
+  }, [resumo, isAdmin, todosUsuarios, user?.id]);
+
+  const pendentesPorSemana = useMemo(() => {
+    if (!resumo || !datasPendentes) return undefined;
+    const inicioPeriodo = dayjs(resumo.periodo_inicio);
+    if (!inicioPeriodo.isValid()) return undefined;
+
+    return resumo.semanas.map((_, indice) => {
+      const inicio = inicioPeriodo.add(indice * 7, "day");
+      const fim = inicio.add(6, "day");
+      return datasPendentes.filter((data) => {
+        const dia = dayjs(data);
+        if (!dia.isValid()) return false;
+        return !dia.isBefore(inicio, "day") && !dia.isAfter(fim, "day");
+      }).length;
+    });
+  }, [resumo, datasPendentes]);
 
   const semanas = resumo?.semanas ?? [];
   const totalConferencias = semanas.reduce(
@@ -268,12 +367,17 @@ export function ConferenciaCalendario() {
 
           <WeeklyConferenceProgress resumo={resumo} loading={loading} />
 
-          <WeeklyConferenceTable semanas={semanas} />
+          <WeeklyConferenceTable
+            semanas={semanas}
+            pendentesPorSemana={pendentesPorSemana}
+          />
 
           <p className="text-xs text-gray-500 dark:text-gray-400">
             Total do mês considera apenas os dias do mês selecionado; as semanas
             podem incluir dias do mês anterior ou seguinte. Estoques negativos
-            aparecem apenas para fins informativos.
+            aparecem apenas para fins informativos. A coluna Pend. aprovação
+            soma conferências e tarefas ainda não aprovadas, contadas pela data
+            de cadastro.
             {todosUsuarios && " Exibindo dados agregados de todos os usuários."}
           </p>
         </>

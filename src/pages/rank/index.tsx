@@ -2,6 +2,8 @@ import { useEffect, useState, useMemo } from "react";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import {
+  Alert,
+  Button,
   Card,
   Table,
   Spinner,
@@ -13,13 +15,20 @@ import {
   Avatar,
   Select,
   Badge,
+  Label,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Textarea,
 } from "flowbite-react";
 import { HiTrendingUp, HiUser, HiClock, HiLightningBolt } from "react-icons/hi";
 import { HiTrophy } from "react-icons/hi2";
 import { FaMedal } from "react-icons/fa";
-import api, { API_URL } from "../../api";
+import api from "../../api";
 import { useAuthStore } from "../authStore";
 import avatar from "../../static/user.png";
+import { useProtectedUrl } from "../../components/ProtectedImage";
 
 dayjs.locale("pt-br");
 
@@ -64,6 +73,16 @@ const NOME_CATEGORIA: Record<string, string> = {
   avaria: "Avaria",
 };
 
+interface Contestacao {
+  id: number;
+  point_id?: number | null;
+  month?: string;
+  reason?: string;
+  status: "pendente" | "aceita" | "recusada";
+  review_note?: string | null;
+  created_at?: string;
+}
+
 const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
 function formatarPontos(valor: number) {
@@ -104,7 +123,78 @@ function PointsComponente() {
   const [boostIndisponivel, setBoostIndisponivel] = useState(false);
   const [pontosSemana, setPontosSemana] = useState<PontosProps[]>([]);
   const { user } = useAuthStore();
+  const avatarUrl = useProtectedUrl(user?.profile_photo);
   const months = generateLast12Months();
+
+  // Contestações de ranking
+  const [contestacoes, setContestacoes] = useState<Contestacao[]>([]);
+  const [contestacaoAlvo, setContestacaoAlvo] = useState<PontosProps | null>(
+    null,
+  );
+  const [motivoContestacao, setMotivoContestacao] = useState("");
+  const [erroContestacao, setErroContestacao] = useState("");
+  const [enviandoContestacao, setEnviandoContestacao] = useState(false);
+  const [feedbackContestacao, setFeedbackContestacao] = useState("");
+
+  const carregarContestacoes = async () => {
+    try {
+      const res = await api.get("/rank/contestacoes", {
+        params: { limit: 50 },
+      });
+      const lista = Array.isArray(res.data?.contestacoes)
+        ? res.data.contestacoes
+        : Array.isArray(res.data)
+          ? res.data
+          : [];
+      setContestacoes(lista);
+    } catch (err) {
+      console.error("Erro ao buscar contestações:", err);
+    }
+  };
+
+  useEffect(() => {
+    void carregarContestacoes();
+  }, []);
+
+  const abrirContestacao = (ponto: PontosProps) => {
+    setContestacaoAlvo(ponto);
+    setMotivoContestacao("");
+    setErroContestacao("");
+  };
+
+  const enviarContestacao = async () => {
+    if (!contestacaoAlvo) return;
+    setErroContestacao("");
+    const motivo = motivoContestacao.trim();
+    if (!motivo) {
+      setErroContestacao("Descreva o motivo da contestação.");
+      return;
+    }
+    if (motivo.length > 2000) {
+      setErroContestacao("O motivo deve ter no máximo 2000 caracteres.");
+      return;
+    }
+    try {
+      setEnviandoContestacao(true);
+      await api.post("/rank/contestacoes", {
+        point_id: contestacaoAlvo.id,
+        month: selectedMonth,
+        reason: motivo,
+      });
+      setContestacaoAlvo(null);
+      setMotivoContestacao("");
+      setFeedbackContestacao(
+        "Contestação enviada. Você será avisado após a análise do administrador.",
+      );
+      carregarContestacoes();
+    } catch (err) {
+      const detail = (err as { response?: { data?: { detail?: string } } })
+        ?.response?.data?.detail;
+      setErroContestacao(detail || "Não foi possível enviar a contestação.");
+    } finally {
+      setEnviandoContestacao(false);
+    }
+  };
 
   const handlePoints = async () => {
     try {
@@ -552,11 +642,7 @@ function PointsComponente() {
                             </span>
                           )}
                           <Avatar
-                            img={
-                              isUser && user?.profile_photo
-                                ? `${API_URL}/${user.profile_photo}`
-                                : avatar
-                            }
+                            img={isUser && avatarUrl ? avatarUrl : avatar}
                             rounded
                             size="sm"
                             className="ring-2 ring-gray-300 dark:ring-gray-600"
@@ -640,6 +726,9 @@ function PointsComponente() {
                       <TableHeadCell className="sticky top-0 bg-gray-50 text-xs font-semibold text-gray-600 uppercase dark:bg-gray-800">
                         Pontos
                       </TableHeadCell>
+                      <TableHeadCell className="sticky top-0 bg-gray-50 text-xs font-semibold text-gray-600 uppercase dark:bg-gray-800">
+                        Ação
+                      </TableHeadCell>
                     </TableHead>
                     <TableBody>
                       {pontosFiltradosHistorico
@@ -691,6 +780,15 @@ function PointsComponente() {
                                   +{formatarPontos(p.value)}
                                 </Badge>
                               </TableCell>
+                              <TableCell>
+                                <Button
+                                  size="xs"
+                                  color="gray"
+                                  onClick={() => abrirContestacao(p)}
+                                >
+                                  Contestar
+                                </Button>
+                              </TableCell>
                             </TableRow>
                           );
                         })}
@@ -705,7 +803,141 @@ function PointsComponente() {
             )}
           </Card>
         </div>
+
+        {/* ========== CONTESTAÇÕES ========== */}
+        <div className="mt-8">
+          <Card className="p-6 shadow-xl">
+            <div className="mb-5 flex items-center gap-2">
+              <HiClock className="h-6 w-6 text-amber-600" />
+              <h3 className="text-lg font-bold text-gray-800 dark:text-white">
+                Minhas contestações de pontos
+              </h3>
+            </div>
+            <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+              Se algum ponto estiver incorreto, use o botão “Contestar” na
+              tabela de histórico para pedir uma revisão ao administrador.
+            </p>
+            {feedbackContestacao && (
+              <Alert color="success" className="mb-4">
+                {feedbackContestacao}
+              </Alert>
+            )}
+            {contestacoes.length === 0 ? (
+              <p className="py-6 text-center text-sm text-gray-500">
+                Você ainda não enviou contestações.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table hoverable striped>
+                  <TableHead>
+                    <TableRow>
+                      <TableHeadCell>Data</TableHeadCell>
+                      <TableHeadCell>Mês</TableHeadCell>
+                      <TableHeadCell>Ponto</TableHeadCell>
+                      <TableHeadCell>Motivo</TableHeadCell>
+                      <TableHeadCell>Situação</TableHeadCell>
+                      <TableHeadCell>Resposta</TableHeadCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {contestacoes.map((c) => (
+                      <TableRow key={c.id}>
+                        <TableCell className="text-sm">
+                          {c.created_at
+                            ? dayjs(c.created_at).format("DD/MM/YYYY HH:mm")
+                            : "—"}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {c.month || "—"}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {c.point_id ?? "—"}
+                        </TableCell>
+                        <TableCell className="max-w-[260px] text-left text-sm whitespace-pre-wrap">
+                          {c.reason || "—"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            color={
+                              c.status === "aceita"
+                                ? "success"
+                                : c.status === "recusada"
+                                  ? "failure"
+                                  : "warning"
+                            }
+                          >
+                            {c.status === "aceita"
+                              ? "Aceita"
+                              : c.status === "recusada"
+                                ? "Recusada"
+                                : "Pendente"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="max-w-[220px] text-left text-sm whitespace-pre-wrap">
+                          {c.review_note || "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </Card>
+        </div>
       </div>
+
+      <Modal
+        show={contestacaoAlvo !== null}
+        onClose={() => {
+          if (!enviandoContestacao) setContestacaoAlvo(null);
+        }}
+      >
+        <ModalHeader>Contestar ponto</ModalHeader>
+        <ModalBody>
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Ponto #{contestacaoAlvo?.id} · {contestacaoAlvo?.name} · Produto{" "}
+              {contestacaoAlvo?.product_code} · +{""}
+              {contestacaoAlvo
+                ? formatarPontos(contestacaoAlvo.value)
+                : "0"}{" "}
+              pts
+            </p>
+            <div>
+              <Label htmlFor="motivo-contestacao">
+                Descreva o motivo da contestação
+              </Label>
+              <Textarea
+                id="motivo-contestacao"
+                className="mt-1"
+                rows={4}
+                placeholder="Ex.: o ponto foi lançado em duplicidade."
+                value={motivoContestacao}
+                onChange={(e) => setMotivoContestacao(e.target.value)}
+              />
+            </div>
+            {erroContestacao && (
+              <Alert color="failure">{erroContestacao}</Alert>
+            )}
+          </div>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            color="blue"
+            onClick={enviarContestacao}
+            disabled={enviandoContestacao}
+          >
+            {enviandoContestacao ? <Spinner size="sm" /> : "Enviar contestação"}
+          </Button>
+          <Button
+            color="gray"
+            onClick={() => setContestacaoAlvo(null)}
+            disabled={enviandoContestacao}
+          >
+            Cancelar
+          </Button>
+        </ModalFooter>
+      </Modal>
     </div>
   );
 }

@@ -944,9 +944,9 @@ function AuditPanel() {
                     </TableCell>
                     <TableCell
                       className="truncate text-xs text-gray-300"
-                      title={p.created_by}
+                      title={p.created_by || "—"}
                     >
-                      {p.created_by}
+                      {p.created_by || "—"}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap text-gray-200">
                       {formatarQuantidade(p.quantity_system)}

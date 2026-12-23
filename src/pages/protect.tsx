@@ -21,13 +21,13 @@ export default function ProtectedRoute({
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login");
-    } else if (adminOnly && user?.admin !== 1) {
+    } else if (adminOnly && !user?.admin) {
       // redireciona para home se não for admin
       navigate("/");
     }
   }, [isAuthenticated, user, adminOnly, navigate]);
 
-  if (!isAuthenticated || (adminOnly && user?.admin !== 1)) {
+  if (!isAuthenticated || (adminOnly && !user?.admin)) {
     return (
       <div className="flex h-screen items-center justify-center text-white">
         <p>Verificando autenticação...</p>

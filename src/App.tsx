@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { routes } from "./routes";
 import ProtectedRoute from "./pages/protect";
@@ -6,7 +7,10 @@ import { ThemeEffects } from "./theme/ThemeEffects";
 
 function App() {
   const checkToken = useAuthStore.getState().checkTokenValidity;
-  checkToken();
+
+  useEffect(() => {
+    checkToken();
+  }, [checkToken]);
 
   return (
     <BrowserRouter>

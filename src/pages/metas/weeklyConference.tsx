@@ -162,10 +162,15 @@ export function WeeklyConferenceProgress({
 export function WeeklyConferenceTable({
   semanas,
   emptyMessage = "Nenhuma semana retornada pela API para este mês.",
+  pendentesPorSemana,
 }: {
   semanas: WeeklyConferenceStat[];
   emptyMessage?: string;
+  /** Pendências de aprovação (conferências + tarefas) por semana. */
+  pendentesPorSemana?: number[];
 }) {
+  const mostrarPendentes = pendentesPorSemana !== undefined;
+  const totalColunas = mostrarPendentes ? 10 : 9;
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
       <Table hoverable className="min-w-[940px] text-center">
@@ -185,6 +190,14 @@ export function WeeklyConferenceTable({
           <TableHeadCell className="px-3 py-3 whitespace-nowrap">
             Total
           </TableHeadCell>
+          {mostrarPendentes && (
+            <TableHeadCell
+              className="px-3 py-3 whitespace-nowrap"
+              title="Conferências e tarefas aguardando aprovação (somadas)"
+            >
+              Pend. aprovação
+            </TableHeadCell>
+          )}
           <TableHeadCell
             className="px-3 py-3 whitespace-nowrap"
             title="Estoque negativo — informativo, não conta para a meta"
@@ -205,13 +218,16 @@ export function WeeklyConferenceTable({
         <TableBody className="divide-y divide-gray-200 dark:divide-gray-700">
           {semanas.length === 0 && (
             <TableRow className="bg-white dark:bg-gray-800">
-              <TableCell colSpan={9} className="px-3 py-8 text-gray-500">
+              <TableCell
+                colSpan={totalColunas}
+                className="px-3 py-8 text-gray-500"
+              >
                 {emptyMessage}
               </TableCell>
             </TableRow>
           )}
 
-          {semanas.map((semana) => (
+          {semanas.map((semana, indice) => (
             <TableRow
               key={`${semana.numero}-${semana.inicio}`}
               className="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700"
@@ -231,6 +247,24 @@ export function WeeklyConferenceTable({
               <TableCell className="px-3 py-3 font-semibold whitespace-nowrap text-gray-900 dark:text-gray-100">
                 {formatarNumero(semana.quantidade)}
               </TableCell>
+              {mostrarPendentes &&
+                (() => {
+                  const pendentes = pendentesPorSemana?.[indice] ?? 0;
+                  return (
+                    <TableCell className="px-3 py-3 whitespace-nowrap">
+                      {pendentes > 0 ? (
+                        <span
+                          className="inline-block rounded-full bg-yellow-100 px-2.5 py-1 text-sm font-semibold text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100"
+                          title="Conferências + tarefas pendentes de aprovação"
+                        >
+                          {formatarNumero(pendentes)}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">0</span>
+                      )}
+                    </TableCell>
+                  );
+                })()}
               <TableCell className="px-3 py-3 whitespace-nowrap">
                 {semana.quantidade_negativos > 0 ? (
                   <span

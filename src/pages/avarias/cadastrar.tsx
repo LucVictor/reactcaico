@@ -173,8 +173,15 @@ export function CadastrarAvaria() {
           );
         }
 
+        const detalhe = (
+          uploadErr as {
+            response?: { data?: { detail?: string } };
+          }
+        )?.response?.data?.detail;
         throw new Error(
-          "Erro ao enviar fotos. A avaria foi removida (rollback). Tente novamente.",
+          detalhe
+            ? `${detalhe} A avaria foi removida (rollback).`
+            : "Erro ao enviar fotos. A avaria foi removida (rollback). Tente novamente.",
         );
       }
     }

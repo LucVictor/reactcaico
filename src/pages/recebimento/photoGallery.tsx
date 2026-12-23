@@ -1,4 +1,8 @@
-import { photoUrl, type ReceiptPhoto } from "./types";
+import type { ReceiptPhoto } from "./types";
+import {
+  ProtectedImage,
+  openProtectedFile,
+} from "../../components/ProtectedImage";
 
 /** Galeria compacta de fotos de um item de recebimento. */
 export default function ReceiptPhotoGallery({
@@ -31,22 +35,22 @@ export default function ReceiptPhotoGallery({
       </p>
       <div className="flex flex-wrap gap-2">
         {validPhotos.map((photo) => {
-          const url = photoUrl(photo.url);
-          if (!url) return null;
+          if (!photo.url) return null;
           return (
-            <a
+            <button
               key={photo.id}
-              href={url}
-              target="_blank"
-              rel="noreferrer"
+              type="button"
+              onClick={() =>
+                void openProtectedFile(photo.url).catch(() => undefined)
+              }
               className="block overflow-hidden rounded-lg ring-1 ring-gray-300 transition hover:ring-blue-500 dark:ring-gray-600"
             >
-              <img
-                src={url}
+              <ProtectedImage
+                path={photo.url}
                 alt={`Foto ${photo.photo_type}`}
                 className="h-20 w-20 object-cover"
               />
-            </a>
+            </button>
           );
         })}
       </div>

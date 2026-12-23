@@ -81,7 +81,7 @@ export default function Auditoria() {
                     {dayjs(p.created_date).format("DD/MM/YYYY")}
                   </p>
                   <p>
-                    <strong>Por:</strong> <br /> {p.created_by}
+                    <strong>Por:</strong> <br /> {p.created_by || "—"}
                   </p>
 
                   <p>

@@ -17,6 +17,7 @@ import {
   TextInput,
 } from "flowbite-react";
 import api from "../../../api";
+import { getApiError } from "../../recebimento/types";
 
 interface Log {
   id: number;
@@ -31,7 +32,6 @@ interface ActiveUser {
   name: string;
   username: string;
   ip: string;
-  hostname: string;
   login_time: string;
   expires_at: string;
 }
@@ -41,7 +41,6 @@ interface LoginHistory {
   user_id: number;
   username: string;
   ip_address: string;
-  hostname: string;
   success: boolean;
   message: string;
   created_at: string;
@@ -54,8 +53,12 @@ interface User {
   email: string;
   profile_photo: string | null;
   local: number;
-  admin: number;
+  admin: boolean | number;
+  active?: boolean;
+  deactivated_at?: string | null;
 }
+
+const PAGE_SIZE = 50;
 
 const LogsPage: React.FC = () => {
   const [logs, setLogs] = useState<Log[]>([]);
@@ -66,50 +69,66 @@ const LogsPage: React.FC = () => {
   const [loginHistory, setLoginHistory] = useState<LoginHistory[]>([]);
   const [openLoginModal, setOpenLoginModal] = useState(false);
   const [openActiveModal, setOpenActiveModal] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [erro, setErro] = useState("");
 
-  // Filtros: inicializados para mês atual (YYYY-MM)
-  const currentMonth = new Date().toISOString().slice(0, 10); // "YYYY-MM"
+  // Filtros: inicializados para hoje (YYYY-MM-DD)
+  const currentDay = new Date().toISOString().slice(0, 10);
   const [selectedUser, setSelectedUser] = useState<string>("");
-  const [date1, setDate1] = useState<string>(currentMonth);
-  const [date2, setDate2] = useState<string>(currentMonth);
+  const [date1, setDate1] = useState<string>(currentDay);
+  const [date2, setDate2] = useState<string>(currentDay);
 
   useEffect(() => {
-    // No mount: busca users, active users e logs do mês atual
+    // No mount: busca users, active users e logs do dia atual
     const fetchAll = async () => {
       await Promise.all([
         fetchUsers(),
         fetchActiveUsers(),
-        fetchLogs({
-          date1: date1,
-          date2: date2,
-        }),
+        fetchLogs({ date1, date2 }, 1),
       ]);
     };
     fetchAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const fetchLogs = async (params?: {
-    user?: string;
-    date1?: string;
-    date2?: string;
-  }) => {
+  const fetchLogs = async (
+    params?: {
+      user?: string;
+      date1?: string;
+      date2?: string;
+    },
+    targetPage = 1,
+  ) => {
+    setErro("");
     try {
       setLoading(true);
-      let url = "/logs/";
-
       const queryParams = new URLSearchParams();
       if (params?.user) queryParams.append("user", params.user);
-      if (params?.date1) queryParams.append("date1", params.date1);
-      if (params?.date2) queryParams.append("date2", params.date2);
+      if (params?.date1 && params?.date2) {
+        queryParams.append("date1", params.date1);
+        queryParams.append("date2", params.date2);
+      }
+      queryParams.append("limit", String(PAGE_SIZE));
+      queryParams.append("offset", String((targetPage - 1) * PAGE_SIZE));
 
-      if (queryParams.toString()) url += `?${queryParams.toString()}`;
-
-      const res = await api.get(url);
-      const resData: Log[] = await res.data;
-      setLogs(resData.sort((a: Log, b: Log) => b.id - a.id));
+      const res = await api.get(`/logs/?${queryParams.toString()}`);
+      const resData: Log[] = Array.isArray(res.data) ? res.data : [];
+      setLogs([...resData].sort((a: Log, b: Log) => b.id - a.id));
+      setHasMore(resData.length === PAGE_SIZE);
+      setPage(targetPage);
     } catch (err) {
-      console.error("Erro ao buscar logs:", err);
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
+      if (status === 404) {
+        // Nenhum log no filtro/página.
+        setLogs([]);
+        setHasMore(false);
+        setPage(targetPage);
+      } else {
+        console.error("Erro ao buscar logs:", err);
+        setErro(getApiError(err, "Não foi possível carregar os logs."));
+      }
     } finally {
       setLoading(false);
     }
@@ -117,8 +136,8 @@ const LogsPage: React.FC = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await api.get("/admin/users");
-      setUsers(res.data);
+      const res = await api.get("/admin/users", { params: { limit: 500 } });
+      setUsers(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("Erro ao buscar usuários:", err);
     }
@@ -126,8 +145,10 @@ const LogsPage: React.FC = () => {
 
   const fetchActiveUsers = async () => {
     try {
-      const res = await api.get("/admin/logged-users");
-      setActiveUsers(res.data);
+      const res = await api.get("/admin/logged-users", {
+        params: { limit: 500 },
+      });
+      setActiveUsers(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("Erro ao buscar usuários ativos:", err);
     }
@@ -135,20 +156,36 @@ const LogsPage: React.FC = () => {
 
   const fetchLoginHistory = async () => {
     try {
-      const res = await api.get("/admin/login-history");
-      setLoginHistory(res.data);
+      const res = await api.get("/admin/login-history", {
+        params: { limit: 200 },
+      });
+      setLoginHistory(Array.isArray(res.data) ? res.data : []);
       setOpenLoginModal(true);
     } catch (err) {
       console.error("Erro ao buscar histórico de logins:", err);
     }
   };
 
+  const filtrosAtuais = () => ({
+    user: selectedUser || undefined,
+    date1: date1 || undefined,
+    date2: date2 || undefined,
+  });
+
   const handleFilter = () => {
-    fetchLogs({
-      user: selectedUser || undefined,
-      date1: date1 || undefined,
-      date2: date2 || undefined,
-    });
+    if (date1 && !date2) {
+      setErro("Informe as duas datas juntas (data inicial e data final).");
+      return;
+    }
+    if (!date1 && date2) {
+      setErro("Informe as duas datas juntas (data inicial e data final).");
+      return;
+    }
+    if (date1 && date2 && date1 > date2) {
+      setErro("A data inicial não pode ser maior que a data final.");
+      return;
+    }
+    fetchLogs(filtrosAtuais(), 1);
   };
 
   const getUserName = (user_id: number) => {
@@ -263,7 +300,7 @@ const LogsPage: React.FC = () => {
             </Button>
           </div>
         </div>
-        <div className="mt-6 mb-6 flex gap-4">
+        <div className="mt-6 mb-6 flex flex-wrap gap-4">
           <Button onClick={analyzeLogs}>🔍 Análise Antifraude</Button>
 
           {/* Botão Usuários Ativos (novo) */}
@@ -281,6 +318,12 @@ const LogsPage: React.FC = () => {
           </Button>
         </div>
       </Card>
+
+      {erro && (
+        <Card className="mb-6 border border-red-300 bg-red-50 shadow-md">
+          <p className="text-sm text-red-700">{erro}</p>
+        </Card>
+      )}
 
       {analysis.length > 0 && (
         <Card className="mb-6 border border-yellow-300 bg-yellow-50 shadow-md">
@@ -306,29 +349,55 @@ const LogsPage: React.FC = () => {
             Nenhum log encontrado.
           </p>
         ) : (
-          <Table hoverable>
-            <TableHead>
-              <TableRow>
-                <TableHeadCell>Ação</TableHeadCell>
-                <TableHeadCell>Descrição</TableHeadCell>
-                <TableHeadCell>Usuário</TableHeadCell>
-                <TableHeadCell>Data</TableHeadCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {logs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="font-medium">{log.action}</TableCell>
-                  <TableCell>{log.description}</TableCell>
-                  <TableCell>{getUserName(log.user_id)}</TableCell>
-                  <TableCell>
-                    {new Date(log.time_stamp).toLocaleString()}
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table hoverable>
+              <TableHead>
+                <TableRow>
+                  <TableHeadCell>Ação</TableHeadCell>
+                  <TableHeadCell>Descrição</TableHeadCell>
+                  <TableHeadCell>Usuário</TableHeadCell>
+                  <TableHeadCell>Data</TableHeadCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHead>
+              <TableBody>
+                {logs.map((log) => (
+                  <TableRow key={log.id}>
+                    <TableCell className="font-medium">{log.action}</TableCell>
+                    <TableCell>{log.description}</TableCell>
+                    <TableCell>{getUserName(log.user_id)}</TableCell>
+                    <TableCell>
+                      {new Date(log.time_stamp).toLocaleString()}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-gray-500 dark:text-gray-300">
+            Página {page} · {logs.length} registro(s)
+          </span>
+          <div className="flex gap-2">
+            <Button
+              size="xs"
+              color="gray"
+              disabled={loading || page <= 1}
+              onClick={() => fetchLogs(filtrosAtuais(), page - 1)}
+            >
+              Anterior
+            </Button>
+            <Button
+              size="xs"
+              color="gray"
+              disabled={loading || !hasMore}
+              onClick={() => fetchLogs(filtrosAtuais(), page + 1)}
+            >
+              Próxima
+            </Button>
+          </div>
+        </div>
       </Card>
 
       {/* Modal de Histórico de Logins */}
@@ -344,7 +413,6 @@ const LogsPage: React.FC = () => {
                   <tr>
                     <th>Usuário</th>
                     <th>IP</th>
-                    <th>Hostname</th>
                     <th>Mensagem</th>
                     <th>Data</th>
                   </tr>
@@ -354,7 +422,6 @@ const LogsPage: React.FC = () => {
                     <tr key={item.id}>
                       <td>{item.username}</td>
                       <td>{item.ip_address}</td>
-                      <td>{item.hostname}</td>
                       <td
                         className={
                           item.success ? "text-green-600" : "text-red-600"
@@ -386,7 +453,6 @@ const LogsPage: React.FC = () => {
                     <th>Nome</th>
                     <th>Usuário</th>
                     <th>IP</th>
-                    <th>Hostname</th>
                     <th>Login</th>
                     <th>Expira</th>
                   </tr>
@@ -397,7 +463,6 @@ const LogsPage: React.FC = () => {
                       <td>{user.name}</td>
                       <td>{user.username}</td>
                       <td>{user.ip}</td>
-                      <td>{user.hostname}</td>
                       <td>{new Date(user.login_time).toLocaleString()}</td>
                       <td>{new Date(user.expires_at).toLocaleString()}</td>
                     </tr>

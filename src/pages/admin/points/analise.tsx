@@ -10,7 +10,6 @@ import {
   TableBody,
   TableCell,
   TableRow,
-  Avatar,
   Badge,
   Button,
   Modal,
@@ -37,8 +36,9 @@ import {
   LineChart,
   Line,
 } from "recharts";
-import api, { API_URL } from "../../../api";
+import api from "../../../api";
 import avatar from "../../../static/user.png";
+import { ProtectedAvatar } from "../../../components/ProtectedImage";
 
 dayjs.locale("pt-br");
 
@@ -109,7 +109,7 @@ export default function AdminPointsAnalytics() {
   /* ---------- FETCHES ---------- */
   const fetchUsers = async () => {
     try {
-      const res = await api.get("/admin/users");
+      const res = await api.get("/admin/users", { params: { limit: 500 } });
       setUsers(res.data);
     } catch (err) {
       console.error("Erro ao buscar usuários:", err);
@@ -527,12 +527,11 @@ export default function AdminPointsAnalytics() {
                     >
                       <TableCell className="flex items-center gap-3 font-medium">
                         {viewMode === "users" && (
-                          <Avatar
+                          <ProtectedAvatar
                             size="sm"
                             rounded
-                            img={
-                              item.avatar ? `${API_URL}/${item.avatar}` : avatar
-                            }
+                            path={item.avatar}
+                            fallback={avatar}
                           />
                         )}
                         <span className="max-w-xs truncate">{item.name}</span>
@@ -571,12 +570,9 @@ export default function AdminPointsAnalytics() {
       >
         <ModalHeader>
           <div className="flex items-center gap-3">
-            <Avatar
-              img={
-                selectedUser?.profile_photo
-                  ? `${API_URL}/${selectedUser.profile_photo}`
-                  : avatar
-              }
+            <ProtectedAvatar
+              path={selectedUser?.profile_photo}
+              fallback={avatar}
               rounded
               size="md"
             />

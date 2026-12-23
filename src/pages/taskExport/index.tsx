@@ -92,7 +92,7 @@ async function readErrorMessage(error: unknown): Promise<string> {
 
 function TaskExportReportPage({ adminMode }: { adminMode?: boolean }) {
   const user = useAuthStore((state) => state.user);
-  const isAdmin = Boolean(adminMode || user?.admin === 1);
+  const isAdmin = Boolean(adminMode || user?.admin);
 
   const [users, setUsers] = useState<UserOption[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
@@ -108,8 +108,10 @@ function TaskExportReportPage({ adminMode }: { adminMode?: boolean }) {
     }
 
     api
-      .get("/admin/users")
-      .then((response) => setUsers(Array.isArray(response.data) ? response.data : []))
+      .get("/admin/users", { params: { limit: 500 } })
+      .then((response) =>
+        setUsers(Array.isArray(response.data) ? response.data : []),
+      )
       .catch((err) => {
         console.error("Erro ao carregar usuários para exportação:", err);
       });
@@ -153,16 +155,21 @@ function TaskExportReportPage({ adminMode }: { adminMode?: boolean }) {
 
     try {
       setLoading(true);
-      const response = await api.get(isAdmin ? "/task/admin/export" : "/task/export", {
-        params,
-        responseType: "blob",
-      });
+      const response = await api.get(
+        isAdmin ? "/task/admin/export" : "/task/export",
+        {
+          params,
+          responseType: "blob",
+        },
+      );
 
-      const contentType =
-        String(response.headers["content-type"] || "application/octet-stream");
+      const contentType = String(
+        response.headers["content-type"] || "application/octet-stream",
+      );
       const filename =
-        extractFilenameFromDisposition(response.headers["content-disposition"]) ||
-        (isAdmin ? "relatorio_admin.xlsx" : "relatorio_usuario.xlsx");
+        extractFilenameFromDisposition(
+          response.headers["content-disposition"],
+        ) || (isAdmin ? "relatorio_admin.xlsx" : "relatorio_usuario.xlsx");
 
       const blob = new Blob([response.data], { type: contentType });
       saveAs(blob, filename);

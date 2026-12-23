@@ -361,7 +361,10 @@ export function printTask(items: TaskExportItem[], meta: TaskExportMeta): void {
 }
 
 /** Abre janela de impressão A4 com a listagem de estoque (modelo de task). */
-export function printStockListing(items: TaskExportItem[], meta: TaskExportMeta): void {
+export function printStockListing(
+  items: TaskExportItem[],
+  meta: TaskExportMeta,
+): void {
   const rows = normalizeItems(items, true);
   const janela = window.open("", "_blank");
   if (!janela) return;

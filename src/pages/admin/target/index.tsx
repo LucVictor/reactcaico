@@ -2,7 +2,6 @@ import { useEffect, useState, useMemo } from "react";
 import dayjs from "dayjs";
 import {
   Card,
-  Avatar,
   Button,
   Select,
   Spinner,
@@ -10,10 +9,10 @@ import {
   Progress,
   Modal,
 } from "flowbite-react";
-import { API_URL } from "../../../api";
 import api from "../../../api";
 import { useAuthStore } from "../../authStore";
 import avatarFallback from "../../../static/user.png";
+import { ProtectedAvatar } from "../../../components/ProtectedImage";
 
 interface User {
   id: number;
@@ -38,21 +37,6 @@ interface Conferencia {
   created_date: string;
 }
 
-function getProfilePhotoUrl(profile_photo: string | null): string | undefined {
-  if (!profile_photo) return undefined;
-  // Se já vier como URL completa, retorna direto
-  if (
-    profile_photo.startsWith("http://") ||
-    profile_photo.startsWith("https://")
-  ) {
-    return profile_photo;
-  }
-  // Remove barras duplicadas na junção
-  const base = API_URL.replace(/\/+$/, "");
-  const path = profile_photo.replace(/^\/+/, "");
-  return `${base}/${path}`;
-}
-
 export default function CreateTargetConference() {
   const user = useAuthStore((state) => state.user);
 
@@ -72,7 +56,9 @@ export default function CreateTargetConference() {
   // FETCH USERS
   useEffect(() => {
     if (!user?.admin) return;
-    api.get("/admin/users").then((res) => setUsers(res.data));
+    api
+      .get("/admin/users", { params: { limit: 500 } })
+      .then((res) => setUsers(Array.isArray(res.data) ? res.data : []));
   }, [user]);
 
   // FETCH TARGETS
@@ -305,8 +291,9 @@ export default function CreateTargetConference() {
               className="p-5 shadow-md transition-all duration-200 hover:shadow-lg"
             >
               <div className="mb-4 flex items-center gap-4">
-                <Avatar
-                  img={getProfilePhotoUrl(u.profile_photo) ?? avatarFallback}
+                <ProtectedAvatar
+                  path={u.profile_photo}
+                  fallback={avatarFallback}
                   rounded
                   size="md"
                   className="ring-2 ring-indigo-200"

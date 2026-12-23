@@ -39,7 +39,8 @@ interface ProdutoConferidoProps {
   diference: number;
   cost_total: number;
   created_date: string;
-  created_by: string;
+  created_by?: string;
+  user_id?: number | null;
 }
 
 interface ProdutoAvariaProps {
@@ -53,7 +54,8 @@ interface ProdutoAvariaProps {
   created_date: string;
   shelflife_date: string;
   last_mod: string;
-  created_by: string;
+  created_by?: string;
+  user_id?: number | null;
   type: number;
   origin: number;
   local: number;
@@ -82,6 +84,7 @@ interface ChecklistItem {
 
 export default function ChecklistSemana() {
   const user = useAuthStore((state) => state.user);
+  const isAdmin = Boolean(user?.admin);
 
   const [semanaSelecionada, setSemanaSelecionada] = useState("");
   const [diasSemana, setDiasSemana] = useState<string[]>([]);
@@ -144,19 +147,34 @@ export default function ChecklistSemana() {
           api.get("/conference/between", {
             params: { date1: inicio, date2: fim, user: user.id },
           }),
-          api.get("/logs/"),
+          isAdmin ? api.get("/logs/") : Promise.resolve({ data: [] as Log[] }),
           api.get("/damaged/between", {
             params: { date1: inicio, date2: fim },
           }),
           api.get("/receipt/"),
         ]);
 
-      const conferidos = conferidosRes.data || [];
+      const conferidosBrutos = conferidosRes.data || [];
+      const conferidos = (
+        Array.isArray(conferidosBrutos) ? conferidosBrutos : []
+      ).filter((c: any) => {
+        if (c.user_id !== undefined && c.user_id !== null) {
+          return c.user_id === user.id;
+        }
+        if (c.created_by) return c.created_by === user.name;
+        return !isAdmin;
+      });
       const logs = logsRes.data || [];
       const avariasAll = avariasRes.data || [];
       const recebimentosAll = recebimentosRes.data || [];
 
-      const avarias = avariasAll.filter((a: any) => a.created_by === user.name);
+      const avarias = avariasAll.filter((a: any) => {
+        if (isAdmin) return a.created_by === user.name;
+        if (a.user_id !== undefined && a.user_id !== null) {
+          return a.user_id === user.id;
+        }
+        return true;
+      });
       const recebimentos = recebimentosAll.filter(
         (r: any) => r.user_id === user.id,
       );
@@ -271,11 +289,16 @@ export default function ChecklistSemana() {
           registros: conferidos,
           status: statusConferencia,
         },
-        {
-          nome: "Validades",
-          registros: logsVencimentos,
-          status: statusVencimentos,
-        },
+        // A rota de logs é exclusiva de administradores.
+        ...(isAdmin
+          ? [
+              {
+                nome: "Validades",
+                registros: logsVencimentos,
+                status: statusVencimentos,
+              },
+            ]
+          : []),
         { nome: "Avarias", registros: avarias, status: statusAvarias },
         {
           nome: "Recebimento",
@@ -473,7 +496,7 @@ export default function ChecklistSemana() {
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
                             <TableCell>{r.diference}</TableCell>
-                            <TableCell>{r.created_by}</TableCell>
+                            <TableCell>{r.created_by || "—"}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -529,7 +552,7 @@ export default function ChecklistSemana() {
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
                             <TableCell>{r.quantity}</TableCell>
-                            <TableCell>{r.created_by}</TableCell>
+                            <TableCell>{r.created_by || "—"}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>

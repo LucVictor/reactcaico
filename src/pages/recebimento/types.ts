@@ -122,6 +122,7 @@ export function formatQuantity(value?: number | null): string {
 
 /** Extrai uma mensagem legível de erros do Axios/fetch. */
 export function getApiError(err: unknown, fallback: string): string {
+  const status = (err as { response?: { status?: number } })?.response?.status;
   const data = (err as { response?: { data?: unknown } })?.response?.data;
   if (typeof data === "string" && data.trim()) return data;
   if (data && typeof data === "object") {
@@ -134,6 +135,9 @@ export function getApiError(err: unknown, fallback: string): string {
     const message = (data as { message?: unknown }).message;
     if (typeof message === "string") return message;
   }
+  if (status === 413) return "O arquivo passou do limite de tamanho permitido.";
+  if (status === 403) return "Sem permissão para esta ação.";
+  if (status === 500) return "Erro interno do servidor. Tente novamente.";
   if (err instanceof Error && err.message) return err.message;
   return fallback;
 }

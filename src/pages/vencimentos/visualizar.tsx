@@ -24,8 +24,8 @@ interface ProdutoVencimento {
   product_code: string;
   product_name: string;
   quantity: number;
+  created_date: string;
   shelflife_date: string;
-  last_mod: string;
   local: number;
   diasRestantes?: number;
 }
@@ -116,10 +116,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
                   white-space: nowrap;
                   overflow: visible;
                 }
-                .print-hide {
-                  display: none;
-                }
-                h2 {
+                          h2 {
                   text-align: center;
                   margin-bottom: 20px;
                 }
@@ -133,12 +130,6 @@ const PaginaImpressaoVencimentos: React.FC = () => {
         `);
         janela.document.close();
         janela.focus();
-
-        const lastTh = janela.document.querySelector("th:last-child");
-        if (lastTh) lastTh.classList.add("print-hide");
-        const lastTds = janela.document.querySelectorAll("td:last-child");
-        lastTds.forEach((td) => td.classList.add("print-hide"));
-
         janela.print();
         janela.close();
       }
@@ -298,7 +289,6 @@ const PaginaImpressaoVencimentos: React.FC = () => {
                 <TableHeadCell className="p-2">Qtd.</TableHeadCell>
                 <TableHeadCell className="p-2">Dias</TableHeadCell>
                 <TableHeadCell className="p-2">Validade</TableHeadCell>
-                <TableHeadCell className="p-2">Atualização</TableHeadCell>
               </TableRow>
             </TableHead>
 
@@ -349,9 +339,6 @@ const PaginaImpressaoVencimentos: React.FC = () => {
                     <TableCell className="p-2">
                       {dayjs(produto.shelflife_date).format("DD/MM/YYYY")}
                     </TableCell>
-                    <TableCell className="p-2">
-                      {dayjs(produto.last_mod).format("DD/MM/YYYY")}
-                    </TableCell>
                   </TableRow>
                 );
               })}
@@ -359,7 +346,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
               {produtos.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={5}
                     className="py-4 text-center text-gray-500"
                   >
                     Nenhum produto encontrado neste local.

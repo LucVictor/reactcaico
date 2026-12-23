@@ -32,7 +32,11 @@ import {
   type ApprovalInfo,
   type ApprovalStatus,
 } from "../../../components/Approval";
-import { getApiError, photoUrl } from "../../recebimento/types";
+import { getApiError } from "../../recebimento/types";
+import {
+  ProtectedImage,
+  openProtectedFile,
+} from "../../../components/ProtectedImage";
 
 dayjs.locale("pt-br");
 
@@ -154,7 +158,7 @@ const escapeHtml = (texto?: string | number | null) =>
 ============================================================ */
 export default function AdminAvarias() {
   const user = useAuthStore((state) => state.user);
-  const isAdmin = user?.admin === 1;
+  const isAdmin = Boolean(user?.admin);
 
   const [filtros, setFiltros] = useState<Filtros>(criarFiltrosPadrao);
   const [aplicados, setAplicados] = useState<Filtros>(criarFiltrosPadrao);
@@ -259,9 +263,9 @@ export default function AdminAvarias() {
     const resultados = await Promise.all(
       faltantes.map(async (id) => {
         try {
-          const res = await api.get<{ photos?: DamagedPhoto[] } | DamagedPhoto[]>(
-            `/damaged/photo/${id}`,
-          );
+          const res = await api.get<
+            { photos?: DamagedPhoto[] } | DamagedPhoto[]
+          >(`/damaged/photo/${id}`);
           const data = res.data;
           const photos = Array.isArray(data) ? data : (data?.photos ?? []);
           return { id, photos };
@@ -396,9 +400,7 @@ export default function AdminAvarias() {
       ? `${aplicados.local} - ${nomeFilial(Number(aplicados.local))}`
       : "Todas",
     tipo: aplicados.tipo ? nomeTipo(Number(aplicados.tipo)) : "Todos",
-    origem: aplicados.origem
-      ? nomeOrigem(Number(aplicados.origem))
-      : "Todas",
+    origem: aplicados.origem ? nomeOrigem(Number(aplicados.origem)) : "Todas",
     situacao: aplicados.status ? STATUS_LABEL[aplicados.status] : "Todas",
     codigo: aplicados.codigo.trim() || "Todos",
   });
@@ -412,9 +414,7 @@ export default function AdminAvarias() {
 
     const escapeCsv = (valor?: string | number | null) => {
       const texto = String(valor ?? "");
-      return /[";\n\r]/.test(texto)
-        ? `"${texto.replace(/"/g, '""')}"`
-        : texto;
+      return /[";\n\r]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
     };
 
     const linhas: string[] = [
@@ -868,12 +868,8 @@ export default function AdminAvarias() {
                   {avariasPagina.map((avaria) => {
                     const fotos = photosByDamage[avaria.id];
                     const carregandoFoto = photosLoading[avaria.id];
-                    const primeiraFoto = fotos?.find((foto) =>
-                      photoUrl(foto.url),
-                    );
-                    const primeiraUrl = primeiraFoto
-                      ? photoUrl(primeiraFoto.url)
-                      : null;
+                    const primeiraFoto = fotos?.find((foto) => foto.url);
+                    const primeiraUrl = primeiraFoto?.url ?? null;
 
                     return (
                       <TableRow
@@ -892,8 +888,8 @@ export default function AdminAvarias() {
                               title="Ver fotos da avaria"
                               className="relative mx-auto block h-12 w-12 overflow-hidden rounded-lg ring-1 ring-gray-300 transition hover:ring-blue-500 dark:ring-gray-600"
                             >
-                              <img
-                                src={primeiraUrl}
+                              <ProtectedImage
+                                path={primeiraUrl}
                                 alt={`Foto da avaria #${avaria.id}`}
                                 loading="lazy"
                                 className="h-full w-full object-cover"
@@ -946,9 +942,7 @@ export default function AdminAvarias() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col items-center gap-1">
-                            <ApprovalBadge
-                              status={avaria.approval_status}
-                            />
+                            <ApprovalBadge status={avaria.approval_status} />
                             <RejectionNote
                               item={avaria}
                               className="max-w-[180px]"
@@ -1045,23 +1039,25 @@ export default function AdminAvarias() {
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {fotosModal.map((foto) => {
-                    const url = photoUrl(foto.url);
-                    if (!url) return null;
+                    if (!foto.url) return null;
                     return (
-                      <a
+                      <button
                         key={foto.id}
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer"
+                        type="button"
+                        onClick={() =>
+                          void openProtectedFile(foto.url).catch(
+                            () => undefined,
+                          )
+                        }
                         className="group block overflow-hidden rounded-lg ring-1 ring-gray-300 transition hover:ring-blue-500 dark:ring-gray-600"
                       >
-                        <img
-                          src={url}
+                        <ProtectedImage
+                          path={foto.url}
                           alt={foto.filename}
                           loading="lazy"
                           className="h-40 w-full object-cover transition group-hover:scale-105 sm:h-48"
                         />
-                      </a>
+                      </button>
                     );
                   })}
                 </div>

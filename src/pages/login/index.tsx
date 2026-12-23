@@ -30,6 +30,32 @@ export default function Login() {
         body: JSON.stringify(user),
       });
 
+      if (loginAPI.status === 429) {
+        const retryAfter = Number(loginAPI.headers.get("Retry-After"));
+        const minutos =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.ceil(retryAfter / 60)
+            : 15;
+        setErrorMsg(
+          `Muitas tentativas de login. Tente novamente em ${minutos} minuto(s).`,
+        );
+        setLoading(false);
+        return;
+      }
+
+      if (loginAPI.status === 403) {
+        let detail = "";
+        try {
+          const data = await loginAPI.json();
+          detail = typeof data?.detail === "string" ? data.detail : "";
+        } catch {
+          /* sem corpo */
+        }
+        setErrorMsg(detail || "Usuário desativado. Procure o administrador.");
+        setLoading(false);
+        return;
+      }
+
       if (!loginAPI.ok) {
         setErrorMsg("Usuário ou senha inválidos!");
         setLoading(false);

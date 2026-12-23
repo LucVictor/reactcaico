@@ -116,9 +116,7 @@ export default function AdminTasks() {
   const [tasksLoading, setTasksLoading] = useState(true);
   const [filterUserId, setFilterUserId] = useState("");
   const [filterCompleted, setFilterCompleted] = useState("");
-  const [filterApproval, setFilterApproval] = useState<ApprovalStatus | "">(
-    "",
-  );
+  const [filterApproval, setFilterApproval] = useState<ApprovalStatus | "">("");
   const [filterDate1, setFilterDate1] = useState(dayjs().format("YYYY-MM-DD"));
   const [filterDate2, setFilterDate2] = useState(dayjs().format("YYYY-MM-DD"));
   const [deleteTarget, setDeleteTarget] = useState<AdminTaskProps | null>(null);
@@ -156,8 +154,10 @@ export default function AdminTasks() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
 
   useEffect(() => {
-    if (user?.admin !== 1) return;
-    api.get("/admin/users").then((res) => setUsers(res.data));
+    if (!user?.admin) return;
+    api
+      .get("/admin/users", { params: { limit: 500 } })
+      .then((res) => setUsers(Array.isArray(res.data) ? res.data : []));
     api.get("/local/").then((res) => setLocals(res.data));
   }, [user]);
 
@@ -321,7 +321,8 @@ export default function AdminTasks() {
       setDeleteFeedback({
         type: "success",
         text:
-          res.data?.message || `Tarefa #${deleteTarget.id} excluída com sucesso.`,
+          res.data?.message ||
+          `Tarefa #${deleteTarget.id} excluída com sucesso.`,
       });
       setDeleteTarget(null);
       fetchAdminTasks();
@@ -434,68 +435,68 @@ export default function AdminTasks() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-          <Table hoverable className="min-w-[820px] text-center">
-            <TableHead>
-              <TableRow>
-                <TableHeadCell>ID</TableHeadCell>
-                <TableHeadCell>Usuário</TableHeadCell>
-                <TableHeadCell>Data</TableHeadCell>
-                <TableHeadCell>Itens</TableHeadCell>
-                <TableHeadCell>Status</TableHeadCell>
-                <TableHeadCell>Aprovação</TableHeadCell>
-                <TableHeadCell>Ações</TableHeadCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {adminTasks.map((task) => (
-                <TableRow key={task.id} className="bg-white dark:bg-gray-800">
-                  <TableCell>{task.id}</TableCell>
-                  <TableCell>{task.user_name}</TableCell>
-                  <TableCell>
-                    {new Date(task.created_date).toLocaleDateString("pt-BR")}
-                  </TableCell>
-                  <TableCell>
-                    <Badge color={task.items_confirmed > 0 ? "blue" : "gray"}>
-                      {task.items_confirmed}/{task.quantity}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {task.completed ? (
-                      <Badge color="success">Concluída</Badge>
-                    ) : (
-                      <Badge color="warning">Pendente</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col items-center gap-1">
-                      <ApprovalBadge status={task.approval_status} />
-                      <RejectionNote item={task} className="max-w-[200px]" />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        <Button
-                          size="xs"
-                          color="blue"
-                          onClick={() => openItems(task.id)}
-                        >
-                          Ver Itens
-                        </Button>
-                        <Button
-                          size="xs"
-                          color="failure"
-                          onClick={() => setDeleteTarget(task)}
-                        >
-                          Excluir
-                        </Button>
-                      </div>
-                    </div>
-                  </TableCell>
+            <Table hoverable className="min-w-[820px] text-center">
+              <TableHead>
+                <TableRow>
+                  <TableHeadCell>ID</TableHeadCell>
+                  <TableHeadCell>Usuário</TableHeadCell>
+                  <TableHeadCell>Data</TableHeadCell>
+                  <TableHeadCell>Itens</TableHeadCell>
+                  <TableHeadCell>Status</TableHeadCell>
+                  <TableHeadCell>Aprovação</TableHeadCell>
+                  <TableHeadCell>Ações</TableHeadCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHead>
+              <TableBody>
+                {adminTasks.map((task) => (
+                  <TableRow key={task.id} className="bg-white dark:bg-gray-800">
+                    <TableCell>{task.id}</TableCell>
+                    <TableCell>{task.user_name}</TableCell>
+                    <TableCell>
+                      {new Date(task.created_date).toLocaleDateString("pt-BR")}
+                    </TableCell>
+                    <TableCell>
+                      <Badge color={task.items_confirmed > 0 ? "blue" : "gray"}>
+                        {task.items_confirmed}/{task.quantity}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {task.completed ? (
+                        <Badge color="success">Concluída</Badge>
+                      ) : (
+                        <Badge color="warning">Pendente</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col items-center gap-1">
+                        <ApprovalBadge status={task.approval_status} />
+                        <RejectionNote item={task} className="max-w-[200px]" />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          <Button
+                            size="xs"
+                            color="blue"
+                            onClick={() => openItems(task.id)}
+                          >
+                            Ver Itens
+                          </Button>
+                          <Button
+                            size="xs"
+                            color="failure"
+                            onClick={() => setDeleteTarget(task)}
+                          >
+                            Excluir
+                          </Button>
+                        </div>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         )}
 
@@ -737,8 +738,8 @@ export default function AdminTasks() {
             </TableBody>
           </Table>
           <p className="mt-3 text-xs text-gray-500">
-            Para conferir, use a tarefa #{generated.task.id} na página de consulta
-            acima ou no app do operador.
+            Para conferir, use a tarefa #{generated.task.id} na página de
+            consulta acima ou no app do operador.
           </p>
         </Card>
       )}

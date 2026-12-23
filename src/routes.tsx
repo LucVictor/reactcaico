@@ -31,6 +31,10 @@ import { TaskExportPage, AdminTaskExportPage } from "./pages/taskExport";
 import { AdminErpJsonUploadPage } from "./pages/admin/external";
 import StockToolsPage from "./pages/stockTools";
 import OcorrenciasPage from "./pages/ocorrencias";
+import AdminUsersPage from "./pages/admin/users";
+import AdminLgpdPage from "./pages/admin/lgpd";
+import AdminContestacoesPage from "./pages/admin/contestacoes";
+import AdminIncidentesPage from "./pages/admin/incidentes";
 export interface AppRoute {
   path: string;
   element: JSX.Element;
@@ -154,8 +158,32 @@ export const routes: AppRoute[] = [
 
   // Rotas admin
   {
+    path: "/admin/usuarios",
+    element: <Layout pagina={<AdminUsersPage />} />,
+    protected: true,
+    adminOnly: true,
+  },
+  {
     path: "/admin/logs",
     element: <Layout pagina={<LogsPagina />} />,
+    protected: true,
+    adminOnly: true,
+  },
+  {
+    path: "/admin/lgpd",
+    element: <Layout pagina={<AdminLgpdPage />} />,
+    protected: true,
+    adminOnly: true,
+  },
+  {
+    path: "/admin/contestacoes",
+    element: <Layout pagina={<AdminContestacoesPage />} />,
+    protected: true,
+    adminOnly: true,
+  },
+  {
+    path: "/admin/incidentes",
+    element: <Layout pagina={<AdminIncidentesPage />} />,
     protected: true,
     adminOnly: true,
   },

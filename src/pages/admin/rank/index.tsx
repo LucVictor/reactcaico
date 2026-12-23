@@ -10,7 +10,6 @@ import {
   TableBody,
   TableCell,
   TableRow,
-  Avatar,
   Modal,
   Button,
   ModalBody,
@@ -25,8 +24,9 @@ import {
   HiDownload,
 } from "react-icons/hi";
 import { saveAs } from "file-saver";
-import api, { API_URL } from "../../../api";
+import api from "../../../api";
 import avatar from "../../../static/user.png";
+import { ProtectedAvatar } from "../../../components/ProtectedImage";
 
 dayjs.locale("pt-br");
 
@@ -96,7 +96,7 @@ export default function AdminPoints() {
   /* ---------- FETCHES ---------- */
   const fetchUsers = async () => {
     try {
-      const res = await api.get("/admin/users");
+      const res = await api.get("/admin/users", { params: { limit: 500 } });
       setUsers(res.data);
     } catch (err) {
       console.error("Erro ao buscar usuários:", err);
@@ -463,13 +463,10 @@ export default function AdminPoints() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <Avatar
+                      <ProtectedAvatar
                         alt={rank.name}
-                        img={
-                          user?.profile_photo
-                            ? `${API_URL}/${user.profile_photo}`
-                            : avatar
-                        }
+                        path={user?.profile_photo}
+                        fallback={avatar}
                         rounded
                         size="md"
                         className="ring-2 ring-indigo-200 dark:ring-indigo-600"
@@ -592,13 +589,10 @@ export default function AdminPoints() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <Avatar
+                      <ProtectedAvatar
                         alt={user.name}
-                        img={
-                          avatarUser?.profile_photo
-                            ? `${API_URL}/${avatarUser.profile_photo}`
-                            : avatar
-                        }
+                        path={avatarUser?.profile_photo}
+                        fallback={avatar}
                         rounded
                         size="md"
                         className="ring-2 ring-teal-200 dark:ring-teal-600"

@@ -29,9 +29,12 @@ import { useLocalDeEstoque } from "../localEstoque";
 import { useAuthStore } from "../authStore";
 import ReceiptPhotoGallery from "./photoGallery";
 import {
+  ProtectedImage,
+  openProtectedFile,
+} from "../../components/ProtectedImage";
+import {
   formatQuantity,
   getApiError,
-  photoUrl,
   type PhotoType,
   type ProductInfo,
   type Receipt,
@@ -692,7 +695,7 @@ export default function ReceiptPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {user?.admin === 1 && (
+          {user?.admin && (
             <Button
               color="purple"
               outline
@@ -1580,18 +1583,21 @@ export default function ReceiptPage() {
                               <p className="mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">
                                 Nota fiscal
                               </p>
-                              <a
-                                href={photoUrl(item.invoice_photo) ?? "#"}
-                                target="_blank"
-                                rel="noreferrer"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void openProtectedFile(
+                                    item.invoice_photo as string,
+                                  ).catch(() => undefined)
+                                }
                                 className="block w-fit overflow-hidden rounded-lg ring-1 ring-gray-300 transition hover:ring-blue-500 dark:ring-gray-600"
                               >
-                                <img
-                                  src={photoUrl(item.invoice_photo) ?? ""}
+                                <ProtectedImage
+                                  path={item.invoice_photo}
                                   alt="Nota fiscal"
                                   className="h-20 w-20 object-cover"
                                 />
-                              </a>
+                              </button>
                             </div>
                           )}
                         </div>
@@ -1761,18 +1767,21 @@ export default function ReceiptPage() {
                   Nota fiscal
                 </p>
                 {photoTarget.invoice_photo ? (
-                  <a
-                    href={photoUrl(photoTarget.invoice_photo) ?? "#"}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void openProtectedFile(
+                        photoTarget.invoice_photo as string,
+                      ).catch(() => undefined)
+                    }
                     className="block w-fit overflow-hidden rounded-lg ring-1 ring-gray-300 transition hover:ring-blue-500 dark:ring-gray-600"
                   >
-                    <img
-                      src={photoUrl(photoTarget.invoice_photo) ?? ""}
+                    <ProtectedImage
+                      path={photoTarget.invoice_photo}
                       alt="Nota fiscal"
                       className="h-20 w-20 object-cover"
                     />
-                  </a>
+                  </button>
                 ) : (
                   <p className="text-xs text-gray-400">Sem foto</p>
                 )}
