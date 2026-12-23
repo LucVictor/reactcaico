@@ -24,7 +24,8 @@ import {
 import { HiTrendingUp, HiUser, HiClock, HiLightningBolt } from "react-icons/hi";
 import { HiTrophy } from "react-icons/hi2";
 import { FaMedal } from "react-icons/fa";
-import api from "../../api";
+import axios from "axios";
+import api, { API_URL } from "../../api";
 import { useAuthStore } from "../authStore";
 
 dayjs.locale("pt-br");
@@ -226,33 +227,59 @@ function PointsComponente() {
     setRankingLoading(true);
     setRankingErro(false);
 
-    api
-      .get("/rank/anonimizado", { params: { month: selectedMonth } })
-      .then((response) => {
+    const extrairLista = (data: unknown) => {
+      const d = data as {
+        usuarios?: unknown;
+        ranking?: unknown;
+        resultados?: unknown;
+      } | null;
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(d?.usuarios)) return d.usuarios;
+      if (Array.isArray(d?.ranking)) return d.ranking;
+      if (Array.isArray(d?.resultados)) return d.resultados;
+      return [];
+    };
+
+    // Rota pública com token opcional: usa axios direto para não passar pelo
+    // interceptor global, que desloga o usuário em qualquer resposta 401.
+    (async () => {
+      const token = localStorage.getItem("token");
+      const url = `${API_URL.replace(/\/$/, "")}/rank/anonimizado`;
+      const params: { month: string; local_id?: number } = {
+        month: selectedMonth,
+      };
+      if (user?.local) params.local_id = user.local;
+      try {
+        let data: unknown;
+        try {
+          const response = await axios.get(url, {
+            params,
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          });
+          data = response.data;
+        } catch (err) {
+          const status = (err as { response?: { status?: number } })?.response
+            ?.status;
+          if (status !== 401) throw err;
+          // Token não aceito pela rota pública: busca sem token.
+          const response = await axios.get(url, { params });
+          data = response.data;
+        }
         if (!ativo) return;
-        const data = response.data;
-        const lista = Array.isArray(data)
-          ? data
-          : Array.isArray(data?.ranking)
-            ? data.ranking
-            : Array.isArray(data?.resultados)
-              ? data.resultados
-              : [];
-        setRankingAnonimo(lista);
-      })
-      .catch(() => {
+        setRankingAnonimo(extrairLista(data));
+      } catch {
         if (!ativo) return;
         setRankingAnonimo([]);
         setRankingErro(true);
-      })
-      .finally(() => {
+      } finally {
         if (ativo) setRankingLoading(false);
-      });
+      }
+    })();
 
     return () => {
       ativo = false;
     };
-  }, [selectedMonth]);
+  }, [selectedMonth, user?.local]);
 
   useEffect(() => {
     let ativo = true;
@@ -392,10 +419,14 @@ function PointsComponente() {
         .map((r) => ({
           posicao: Number(r.posicao) || 0,
           nome: r.nome || "Usuário desconhecido",
+          localId: r.local_id ?? null,
           total: Number(r.total) || 0,
           souEu: Boolean(r.sou_eu),
         }))
-        .sort((a, b) => a.posicao - b.posicao),
+        .sort(
+          (a, b) =>
+            (a.localId ?? 0) - (b.localId ?? 0) || a.posicao - b.posicao,
+        ),
     [rankingAnonimo],
   );
 
@@ -646,14 +677,14 @@ function PointsComponente() {
                 </div>
               ) : ranking.length > 0 ? (
                 <div className="space-y-4">
-                  {ranking.slice(0, 10).map((rank) => {
+                  {ranking.slice(0, 10).map((rank, index) => {
                     const isUser = rank.souEu;
                     const medal = getMedalIcon(rank.posicao);
                     const percentage = (rank.total / maxPoints) * 100;
 
                     return (
                       <div
-                        key={`${rank.posicao}-${rank.nome}`}
+                        key={`${rank.localId ?? "x"}-${rank.posicao}-${index}`}
                         className={`flex items-center gap-3 rounded-xl p-3 transition-all ${
                           isUser
                             ? "bg-gradient-to-r from-emerald-50 to-teal-50 ring-2 ring-emerald-400 dark:from-emerald-900 dark:to-teal-900"

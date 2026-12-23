@@ -56,8 +56,8 @@ Regras de criação:
 - Áudio: extensão precisa estar em `m4a`, `mp3`, `ogg`, `wav`, `webm`, `mp4`, `aac`. Acima de 25 MB
   devolve `400` e a ocorrência não é criada.
 - Nome do arquivo de áudio no disco: `audio-<uuid>.<ext>`.
-- Arquivos ficam em `uploads/stock_occurrences/<id>/` e a URL pública é
-  `/uploads/stock_occurrences/<id>/<nome>`.
+- Arquivos ficam em `uploads/stock_occurrences/<id>/` e são servidos pela rota
+  autenticada `/uploads/stock_occurrences/<id>/<nome>` (exige `Authorization: Bearer`).
 - `manager_notified` é convertido para booleano (`true`/`false`).
 - Grava `Log` com ação `Cadastrar` e descrição
   `Criação do relatório de ocorrência de estoque #<id> (filial <local>)`.
@@ -67,6 +67,8 @@ Transcrição do áudio:
 - Roda depois do commit do relatório. Se falhar, o relatório continua salvo com o áudio.
 - Motor: `faster-whisper`, local, no próprio Python (sem API externa).
 - `audio_transcription` recebe o texto; `transcription_status` fica `ok` ou `erro`.
+- Com `transcription_status: "ok"`, o arquivo de áudio é apagado e `audio_url` fica `null`;
+  fica só a transcrição (minimização, P3-T4). Se a transcrição falhar (`erro`), o áudio é mantido.
 - Sem áudio: `audio_transcription: null` e `transcription_status: "sem_audio"`.
 - O status inicial de um relatório com áudio é `pendente`; vira `ok` ou `erro` ao fim da
   transcrição.
@@ -97,7 +99,7 @@ Resposta (`201`/`200` com `StockOccurrenceRead`):
   "created_at": "2026-12-18T14:30:00",
   "storage_location": "Câmara fria",
   "description": "Palete molhado na câmara fria",
-  "audio_url": "/uploads/stock_occurrences/1/audio-abc.m4a",
+  "audio_url": null,
   "audio_transcription": "O palete está molhado na câmara fria.",
   "transcription_status": "ok",
   "manager_notified": true,
@@ -120,7 +122,8 @@ Erros:
 
 | Código | Motivo |
 | --- | --- |
-| `400` | Sem `description` nem `audio`; foto/áudio com extensão inválida ou sem extensão; áudio maior que 25 MB |
+| `400` | Sem `description` nem `audio`; foto/áudio com extensão ou conteúdo inválido; arquivo sem extensão |
+| `413` | Arquivo ou requisição acima do limite (10 MB/imagem, 25 MB/áudio, 40 MB no total) |
 | `401` | Token ausente/inválido ou usuário sem filial válida |
 | `500` | Falha ao salvar arquivos/banco (a pasta da ocorrência é removida e nada fica gravado) |
 
@@ -140,6 +143,7 @@ Filtros de query:
 - Ordem: mais recentes primeiro (`created_at` desc, depois `id` desc).
 - Data inicial maior que a final → `400`.
 - Usuário comum sem filial no cadastro → `401`.
+- Cada leitura grava na tabela `log` a ação `Consultar ocorrências` (quantidade e filtros, sem dados pessoais).
 
 Exemplo:
 
@@ -161,7 +165,7 @@ Devolve um `StockOccurrenceRead` (mesmo JSON da criação), com produtos, fotos,
 | `403` | Relatório de outra filial (usuário comum) |
 | `404` | Relatório não encontrado |
 
-Admin acessa qualquer filial.
+Admin acessa qualquer filial. A leitura grava na tabela `log` a ação `Consultar ocorrência` com o ID do relatório.
 
 ## 3. Campos da resposta (`StockOccurrenceRead`)
 
@@ -174,7 +178,7 @@ Admin acessa qualquer filial.
 | `created_at` | data/hora | Horário do registro (servidor) |
 | `storage_location` | texto/null | Local físico |
 | `description` | texto/null | Descrição escrita |
-| `audio_url` | texto/null | URL do áudio salvo |
+| `audio_url` | texto/null | URL do áudio enquanto existir (`null` após transcrição `ok`) |
 | `audio_transcription` | texto/null | Texto transcrito do áudio |
 | `transcription_status` | texto | `sem_audio`, `pendente`, `ok` ou `erro` |
 | `manager_notified` | booleano | Encarregado/gerente avisado |
