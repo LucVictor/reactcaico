@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import caicoLogo from "../static/logo.png";
 import { useAuthStore } from "../store/authStore";
 import { useLocalStock } from "../store/localStockStore";
@@ -22,6 +22,13 @@ import WarningBar from "./WarningBar";
 import { ThemeLogo } from "../theme/ThemeLogo";
 import { ThemeMenuItems } from "../theme/ThemeMenuItems";
 import { HolidayBadge } from "../theme/HolidayBadge";
+import { BoxAssistant } from "./BoxAssistant";
+import {
+  fetchAssistantTips,
+  getTipProducts,
+  type AssistantTip,
+} from "../services/assistant";
+import { useAssistantStore } from "../store/assistantStore";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -45,9 +52,21 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const { localName, setLocalStock } = useLocalStock();
   const avatarUrl = useProtectedUrl(user?.profile_photo);
 
+  const assistantEnabled = useAssistantStore((state) => state.enabled);
+  const chatOpen = useAssistantStore((state) => state.chatOpen);
+  const toggleAssistant = useAssistantStore((state) => state.toggleEnabled);
+  const dismissedProducts = useAssistantStore(
+    (state) => state.dismissedProducts,
+  );
+  const dismissProduct = useAssistantStore((state) => state.dismissProduct);
+  const openChat = useAssistantStore((state) => state.openChat);
+  const closeChat = useAssistantStore((state) => state.closeChat);
+
   const [locais, setLocais] = useState<Local[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [assistantTips, setAssistantTips] = useState<AssistantTip[]>([]);
+  const [acknowledgedTipIds, setAcknowledgedTipIds] = useState<string[]>([]);
 
   const logout = async () => {
     await logoutUser();
@@ -101,6 +120,77 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
     fetchMensagens();
   }, []);
+
+  // Loads contextual tips from the backend while the assistant is enabled.
+  useEffect(() => {
+    if (!assistantEnabled) return;
+
+    let cancelled = false;
+    fetchAssistantTips()
+      .then((response) => {
+        if (!cancelled) setAssistantTips(response.dicas);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Erro ao carregar dicas do assistente:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [assistantEnabled, user?.id]);
+
+  const branchNames = useMemo<Record<number, string>>(
+    () =>
+      Object.fromEntries(
+        locais.map((local) => [local.id, local.name]),
+      ) as Record<number, string>,
+    [locais],
+  );
+
+  const visibleTips = useMemo(
+    () =>
+      assistantTips.filter((tip) => {
+        if (acknowledgedTipIds.includes(tip.id)) return false;
+        if (tip.id === "vencimentos_outra_filial") {
+          return getTipProducts(tip).some(
+            (product) => !dismissedProducts.includes(product.codigo),
+          );
+        }
+        return true;
+      }),
+    [assistantTips, acknowledgedTipIds, dismissedProducts],
+  );
+
+  const currentTip = visibleTips[0] ?? null;
+  const currentProducts = currentTip
+    ? getTipProducts(currentTip).filter(
+        (product) => !dismissedProducts.includes(product.codigo),
+      )
+    : [];
+
+  const handleAcknowledgeTip = () => {
+    if (!currentTip) return;
+    setAcknowledgedTipIds((ids) =>
+      ids.includes(currentTip.id) ? ids : [...ids, currentTip.id],
+    );
+  };
+
+  const handleDismissProduct = (productCode: string) => {
+    dismissProduct(productCode);
+    if (!currentTip) return;
+    const remaining = getTipProducts(currentTip).filter(
+      (product) =>
+        product.codigo !== productCode &&
+        !dismissedProducts.includes(product.codigo),
+    );
+    if (remaining.length === 0) {
+      setAcknowledgedTipIds((ids) =>
+        ids.includes(currentTip.id) ? ids : [...ids, currentTip.id],
+      );
+    }
+  };
 
   const navItems = [
     { label: "Vencimentos", path: "/vencimentos" },
@@ -197,6 +287,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
               </div>
             </DropdownItem>
 
+            <DropdownItem onClick={toggleAssistant}>
+              {assistantEnabled ? "Desativar ajudante" : "Ativar ajudante"}
+            </DropdownItem>
+
             <DropdownItem onClick={() => navigate("/profile")}>
               Perfil
             </DropdownItem>
@@ -276,6 +370,20 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
       {/* CAIXA DE MENSAGENS */}
       <Mailbox open={messagesOpen} onClose={() => setMessagesOpen(false)} />
+
+      {/* ASSISTENTE DE ESTOQUE */}
+      {assistantEnabled && (
+        <BoxAssistant
+          tip={currentTip}
+          products={currentProducts}
+          branchNames={branchNames}
+          chatOpen={chatOpen}
+          onAcknowledge={handleAcknowledgeTip}
+          onDismissProduct={handleDismissProduct}
+          onOpenChat={openChat}
+          onCloseChat={closeChat}
+        />
+      )}
 
       {/* CONTEÚDO DA PÁGINA */}
       <div className="relative z-10 p-2 sm:p-4">{children}</div>
