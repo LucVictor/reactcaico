@@ -1,8 +1,8 @@
 import { Button, Label, TextInput } from "flowbite-react";
 import { useState } from "react";
-import TabelaRelatorio from "./tabelaRelatorio";
+import TabelaRelatorio from "./reportTable";
 import api from "../../api";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useLocalStock } from "../../store/localStockStore";
 
 interface ProdutoAvariaProps {
   id: number;
@@ -32,7 +32,7 @@ export function RelatorioAvarias() {
     dataFinal: "",
   });
   const [relatorio, setRelatorio] = useState<ProdutoAvariaProps[]>();
-  const { idLocal } = useLocalDeEstoque(); // ✅ pegar local atual
+  const { localId } = useLocalStock(); // ✅ pegar local atual
 
   const enviarCadastro = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +44,7 @@ export function RelatorioAvarias() {
         `/damaged/between?date1=${datas.dataInicial}&date2=${datas.dataFinal}`,
       );
       const data: ProdutoAvariaProps[] = await res.data;
-      setRelatorio(data.filter((e) => e.local == idLocal) || []);
+      setRelatorio(data.filter((e) => e.local == localId) || []);
       console.log(data);
     } catch (err) {
       console.error(err);

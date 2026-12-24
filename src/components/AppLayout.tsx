@@ -1,10 +1,10 @@
 import { ReactNode, useEffect, useState } from "react";
 import caicoLogo from "../static/logo.png";
-import { useAuthStore } from "./authStore";
-import { useLocalDeEstoque } from "./localEstoque";
+import { useAuthStore } from "../store/authStore";
+import { useLocalStock } from "../store/localStockStore";
 import Mailbox from "./Mailbox";
 
-import { useProtectedUrl } from "../components/ProtectedImage";
+import { useProtectedUrl } from "./ProtectedImage";
 import {
   Button,
   ButtonGroup,
@@ -16,15 +16,15 @@ import {
 } from "flowbite-react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
-import "./styles.css";
+import "../pages/styles.css";
 import avatar from "../static/user.png";
-import WarningBar from "./warning";
+import WarningBar from "./WarningBar";
 import { ThemeLogo } from "../theme/ThemeLogo";
 import { ThemeMenuItems } from "../theme/ThemeMenuItems";
 import { HolidayBadge } from "../theme/HolidayBadge";
 
-interface paginaProps {
-  pagina: ReactNode;
+interface AppLayoutProps {
+  children: ReactNode;
 }
 
 interface Local {
@@ -37,12 +37,12 @@ interface Message {
   read: boolean;
 }
 
-export default function Layout({ pagina }: paginaProps) {
+export default function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logoutUser = useAuthStore((s) => s.logout);
   const logoutAllUser = useAuthStore((s) => s.logoutAll);
-  const { localName, setLocal } = useLocalDeEstoque();
+  const { localName, setLocalStock } = useLocalStock();
   const avatarUrl = useProtectedUrl(user?.profile_photo);
 
   const [locais, setLocais] = useState<Local[]>([]);
@@ -77,10 +77,10 @@ export default function Layout({ pagina }: paginaProps) {
     if (user && locais.length > 0) {
       const localDoUsuario = locais.find((l) => l.id === user.local);
       if (localDoUsuario) {
-        setLocal(localDoUsuario.id, localDoUsuario.name);
+        setLocalStock(localDoUsuario.id, localDoUsuario.name);
       }
     }
-  }, [user, locais]);
+  }, [user, locais, setLocalStock]);
 
   // Carrega contador de mensagens não lidas
   useEffect(() => {
@@ -278,7 +278,7 @@ export default function Layout({ pagina }: paginaProps) {
       <Mailbox open={messagesOpen} onClose={() => setMessagesOpen(false)} />
 
       {/* CONTEÚDO DA PÁGINA */}
-      <div className="relative z-10 p-2 sm:p-4">{pagina}</div>
+      <div className="relative z-10 p-2 sm:p-4">{children}</div>
     </div>
   );
 }

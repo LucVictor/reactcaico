@@ -13,7 +13,7 @@ import {
 } from "flowbite-react";
 import html2canvas from "html2canvas";
 import api from "../../api";
-import "./visualizar.css";
+import "./view.css";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 
@@ -142,10 +142,6 @@ const PaginaImpressaoVencimentos: React.FC = () => {
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
 
-    const isDark =
-      document.documentElement.classList.contains("dark") ||
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-
     const nomeLocal = {
       1: "Matriz",
       2: "Parnamirim",
@@ -164,7 +160,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
 
     clone.querySelectorAll("td, th").forEach((cell) => {
       const el = cell as HTMLElement;
-      el.style.border = isDark ? "1px solid #374151" : "1px solid #d1d5db";
+      el.style.border = "1px solid #374151";
       el.style.padding = "8px";
       el.style.boxSizing = "border-box";
     });
@@ -178,7 +174,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
     // Wrapper que conterá título + clone
     const wrapper = document.createElement("div");
     wrapper.style.padding = "100px 30px 80px 30px";
-    wrapper.style.backgroundColor = isDark ? "#1f2937" : "#ffffff";
+    wrapper.style.backgroundColor = "#1f2937";
     wrapper.style.display = "flex";
     wrapper.style.flexDirection = "column";
     wrapper.style.justifyContent = "center";
@@ -195,7 +191,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
     titulo.style.marginBottom = "30px";
     titulo.style.fontSize = "22px";
     titulo.style.fontWeight = "600";
-    titulo.style.color = isDark ? "#ffffff" : "#000000";
+    titulo.style.color = "#ffffff";
     titulo.style.fontFamily = "Arial, sans-serif";
 
     wrapper.appendChild(titulo);
@@ -222,7 +218,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
       scale: 2,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: isDark ? "#1f2937" : "#ffffff",
+      backgroundColor: "#1f2937",
       scrollX: 0,
       scrollY: 0,
       windowWidth: totalWidth,
@@ -327,10 +323,7 @@ const PaginaImpressaoVencimentos: React.FC = () => {
                       className={`border border-gray-300 p-2 md:p-4 dark:border-gray-600 ${bgClass}`}
                       style={{
                         border: "1px solid",
-                        borderColor:
-                          document.documentElement.classList.contains("dark")
-                            ? "#4b5563" // dark:border-gray-600
-                            : "#d1d5db", // border-gray-300
+                        borderColor: "#4b5563", // dark:border-gray-600
                       }}
                     >
                       {produto.diasRestantes}

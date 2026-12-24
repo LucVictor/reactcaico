@@ -8,11 +8,17 @@ export interface FestiveThemeOption {
 }
 
 /**
- * Temas festivos disponíveis no sistema.
- * Para criar um novo tema, adicione uma opção aqui e os estilos
- * correspondentes em `theme.css` usando `html[data-theme="<id>"]`.
+ * Available festive variations. The site itself is always dark; "none" is the
+ * neutral dark default. To create a new theme, add an option here and the
+ * matching styles in `theme.css` using `html[data-theme="<id>"]`.
  */
 export const FESTIVE_THEMES: FestiveThemeOption[] = [
+  {
+    id: "none",
+    label: "Escuro",
+    description: "Visual escuro padrão, sem efeitos festivos",
+    emoji: "🌙",
+  },
   {
     id: "natal",
     label: "Natal",
@@ -25,16 +31,10 @@ export const FESTIVE_THEMES: FestiveThemeOption[] = [
     description: "Fogos, estrelas e dourado",
     emoji: "🎆",
   },
-  {
-    id: "none",
-    label: "Desativado",
-    description: "Visual padrão do sistema",
-    emoji: "🚫",
-  },
 ];
 
-/** Tema aplicado quando o usuário ainda não escolheu nenhum. */
-export const DEFAULT_THEME_ID: ThemeId = "natal";
+/** Theme applied when the user has not chosen a festive variation yet. */
+export const DEFAULT_THEME_ID: ThemeId = "none";
 
 export const THEME_STORAGE_KEY = "caico:festive-theme";
 
@@ -46,7 +46,7 @@ export function getThemeOption(id: ThemeId): FestiveThemeOption {
   return FESTIVE_THEMES.find((theme) => theme.id === id) ?? FESTIVE_THEMES[0];
 }
 
-/** Ano que será celebrado na virada (dezembro já aponta para o ano seguinte). */
+/** Year that will be celebrated at midnight (December points to next year). */
 export function getNewYear(date = new Date()): number {
   return date.getMonth() === 11 ? date.getFullYear() + 1 : date.getFullYear();
 }

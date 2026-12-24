@@ -222,14 +222,20 @@ export default function AdminPoints() {
 
   /* ---------- EXPORTAÇÃO CSV ---------- */
   const exportToCSV = () => {
-    const data = viewMode === "users" ? rankingUsuarios : rankingLojas;
+    const data = (
+      viewMode === "users" ? rankingUsuarios : rankingLojas
+    ) as Array<{
+      name: string;
+      totalPoints: number;
+      pointsByType: Record<string, number>;
+    }>;
     const headers =
       viewMode === "users"
         ? ["Posição", "Nome", "Total de Pontos", "Tipos"]
         : ["Posição", "Loja", "Total de Pontos", "Tipos"];
 
     const rows = data.map((item, idx) => {
-      const types = Object.entries((item as any).pointsByType)
+      const types = Object.entries(item.pointsByType)
         .map(([k, v]) => `${k}: ${v}`)
         .join(" | ");
       return [idx + 1, item.name, item.totalPoints, types];

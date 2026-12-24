@@ -17,7 +17,7 @@ import {
   TextInput,
 } from "flowbite-react";
 import api from "../../../api";
-import { getApiError } from "../../recebimento/types";
+import { getApiError } from "../../receipt/types";
 
 interface Log {
   id: number;

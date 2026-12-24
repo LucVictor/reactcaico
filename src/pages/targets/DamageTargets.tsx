@@ -1,7 +1,7 @@
 import { Suspense, useState, useMemo } from "react";
 import { Progress, Label, Spinner } from "flowbite-react";
 import api from "../../api";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useLocalStock } from "../../store/localStockStore";
 
 export interface ProdutoAvariaProps {
   id: number;
@@ -23,10 +23,10 @@ export interface ProdutoAvariaProps {
 const META_AVARIA = 5000;
 
 // 🔹 Função que cria um "resource" usado pelo Suspense
-function fetchAvarias(idLocal: number, mesSelecionado: string) {
+function fetchAvarias(localId: number, mesSelecionado: string) {
   let status = "pending";
   let result: ProdutoAvariaProps[] = [];
-  let error: any;
+  let error: unknown;
 
   const [ano, mes] = mesSelecionado.split("-");
   const primeiroDia = `${ano}-${mes}-01`;
@@ -37,7 +37,7 @@ function fetchAvarias(idLocal: number, mesSelecionado: string) {
   const promise = api
     .get(`/damaged/between?date1=${primeiroDia}&date2=${ultimoDia}`)
     .then((res) => {
-      result = res.data.filter((e: ProdutoAvariaProps) => e.local === idLocal);
+      result = res.data.filter((e: ProdutoAvariaProps) => e.local === localId);
       status = "success";
     })
     .catch((err) => {
@@ -115,7 +115,7 @@ function AvariasDisplay({
 
 // 🔹 Componente principal
 export function IndicadorAvaria() {
-  const idLocal = useLocalDeEstoque((s) => s.idLocal);
+  const localId = useLocalStock((s) => s.localId);
   const [mesSelecionado, setMesSelecionado] = useState(() => {
     const agora = new Date();
     const mes = String(agora.getMonth() + 1).padStart(2, "0");
@@ -139,8 +139,8 @@ export function IndicadorAvaria() {
 
   // 🔹 Recria o recurso apenas quando mês ou local mudam
   const resource = useMemo(
-    () => fetchAvarias(idLocal, mesSelecionado),
-    [idLocal, mesSelecionado],
+    () => fetchAvarias(localId, mesSelecionado),
+    [localId, mesSelecionado],
   );
 
   return (

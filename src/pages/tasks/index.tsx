@@ -20,8 +20,8 @@ import {
   TextInput,
 } from "flowbite-react";
 import api from "../../api";
-import { useAuthStore } from "../authStore";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useAuthStore } from "../../store/authStore";
+import { useLocalStock } from "../../store/localStockStore";
 import TaskExportButtons from "../../components/TaskExportButtons";
 import {
   ApprovalBadge,
@@ -77,7 +77,7 @@ function getErrorMessage(err: unknown, fallback: string): string {
 
 export default function Tasks() {
   const user = useAuthStore((state) => state.user);
-  const { idLocal } = useLocalDeEstoque();
+  const { localId } = useLocalStock();
 
   const [tasks, setTasks] = useState<TaskProps[]>([]);
   const [loading, setLoading] = useState(true);
@@ -109,7 +109,7 @@ export default function Tasks() {
   const tasksPagina = tasks.slice(indiceInicial, indiceFinal);
   const totalPaginas = Math.max(1, Math.ceil(tasks.length / itensPorPagina));
 
-  const branchCode = idLocal || user?.local || 0;
+  const branchCode = localId || user?.local || 0;
 
   async function fetchTasks() {
     try {

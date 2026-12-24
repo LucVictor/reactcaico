@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useAuthStore } from "../authStore";
+import { useAuthStore } from "../../store/authStore";
 import avatar from "../../static/user.png";
 
 import {
@@ -14,7 +14,7 @@ import {
 } from "flowbite-react";
 import api from "../../api";
 import { useProtectedUrl } from "../../components/ProtectedImage";
-import { getApiError } from "../recebimento/types";
+import { getApiError } from "../receipt/types";
 
 export interface ProfileProps {
   id: number;
@@ -235,7 +235,7 @@ function ProfileComponente() {
               type="file"
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               onChange={handleFotoChange}
-              className="block w-full cursor-pointer rounded-lg border border-gray-300 text-sm text-gray-900"
+              className="block w-full cursor-pointer rounded-lg border border-gray-300 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
             />
             <p className="text-xs text-gray-500">
               JPG, JPEG, PNG ou WEBP, até 10 MB.

@@ -12,7 +12,7 @@ import {
 } from "flowbite-react";
 import { useState, useEffect } from "react";
 import api from "../../api";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useLocalStock } from "../../store/localStockStore";
 import {
   describeValueGuardError,
   getValueGuardError,
@@ -55,7 +55,7 @@ export function CadastrarAvaria() {
   const [origem, setOrigem] = useState<number>(0);
   const [origens, setOrigens] = useState<OrigemDeAvaria[]>([]);
   const [tipos, setTipos] = useState<TipoDeAvariaProps[]>([]);
-  const { idLocal } = useLocalDeEstoque();
+  const { localId } = useLocalStock();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { request: confirmarValorAlto, modal: modalValorAlto } =
     useHighValueConfirmation();
@@ -129,7 +129,7 @@ export function CadastrarAvaria() {
       shelflife_date: dataValidade,
       type: tipo,
       origin: origem,
-      local: idLocal,
+      local: localId,
       damaged_date: dataAvaria,
     };
     if (confirmado) novaAvaria.confirm_high_value = true;

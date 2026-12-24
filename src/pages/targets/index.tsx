@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Spinner } from "flowbite-react";
-import { ConferenciaCalendario } from "./conferenciaCalendario";
-//* import { IndicadorAvaria } from "./avariasMetas";
+import { ConferenciaCalendario } from "./ConferenceCalendar";
+//* import { IndicadorAvaria } from "./DamageTargets";
 declare global {
   interface Window {
     __carregarConferencia?: () => void;

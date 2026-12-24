@@ -1,9 +1,10 @@
 /* ==========================================================================
    Tema festivo modular — Natal & Ano Novo
    --------------------------------------------------------------------------
-   O tema ativo é definido em <html data-theme="natal | ano-novo | none">.
-   Cada variação fica isolada pelo seletor `html[data-theme="..."]`, então
-   novos temas podem ser adicionados sem afetar os existentes.
+   The site is always dark. <html data-theme="natal | ano-novo | none"> only
+   selects the festive variation; "none" is the neutral dark default. Each
+   variation is isolated by the `html[data-theme="..."]` selector, so new
+   themes can be added without affecting the existing ones.
 
    Organização:
    1. Tokens de cor por tema
@@ -22,6 +23,48 @@
 /* ==========================================================================
    1. TOKENS
    ========================================================================== */
+
+html[data-theme="none"] {
+  --theme-primary: #1f2937;
+  --theme-primary-2: #374151;
+  --theme-primary-3: #4b5563;
+  --theme-primary-hover: #111827;
+  --theme-primary-hover-2: #030712;
+  --theme-accent: #9ca3af;
+  --theme-accent-strong: #d1d5db;
+  --theme-accent-soft: rgba(156, 163, 175, 0.2);
+  --theme-surface: rgba(17, 24, 39, 0.9);
+  --theme-surface-alt: rgba(31, 41, 55, 0.92);
+  --theme-surface-strong: rgba(17, 24, 39, 0.96);
+  --theme-border: rgba(75, 85, 99, 0.7);
+  --theme-border-accent: rgba(156, 163, 175, 0.45);
+  --theme-text: #f9fafb;
+  --theme-text-muted: #9ca3af;
+  --theme-cream: #f3f4f6;
+  --theme-glow: rgba(156, 163, 175, 0.2);
+  --theme-danger: #ef4444;
+  --theme-danger-soft: rgba(239, 68, 68, 0.18);
+  --theme-gradient: linear-gradient(135deg, #1f2937, #374151);
+  --theme-gradient-hover: linear-gradient(135deg, #111827, #1f2937);
+  --theme-panel-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(75, 85, 99, 0.2);
+  --theme-backdrop: rgba(0, 0, 0, 0.75);
+  --theme-menu-hover: linear-gradient(
+    90deg,
+    rgba(75, 85, 99, 0.5),
+    rgba(75, 85, 99, 0.1)
+  );
+  --theme-row-hover: rgba(75, 85, 99, 0.25);
+  /* Fixed derived colors: html2canvas does not understand color()/color-mix(). */
+  --theme-topbar-gradient: linear-gradient(
+    180deg,
+    #111827,
+    rgba(17, 24, 39, 0.75)
+  );
+  --theme-topbar-button-gradient: linear-gradient(180deg, #1f2937, #111827);
+  --theme-table-head-gradient: linear-gradient(180deg, #1f2937, #111827);
+  --theme-badge-primary-soft: rgba(31, 41, 55, 0.75);
+}
 
 html[data-theme="natal"] {
   --theme-primary: #14532d;
@@ -136,7 +179,8 @@ html[data-theme="ano-novo"] {
   --theme-badge-primary-soft: rgba(23, 37, 84, 0.75);
 }
 
-html:is([data-theme="natal"], [data-theme="ano-novo"]) {
+/* The entire site is always dark, regardless of the festive variation. */
+:root {
   color-scheme: dark;
 }
 

@@ -25,9 +25,9 @@ import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
-import { useLocalDeEstoque } from "../localEstoque";
-import { useAuthStore } from "../authStore";
-import ReceiptPhotoGallery from "./photoGallery";
+import { useLocalStock } from "../../store/localStockStore";
+import { useAuthStore } from "../../store/authStore";
+import ReceiptPhotoGallery from "./PhotoGallery";
 import {
   ProtectedImage,
   openProtectedFile,
@@ -87,7 +87,7 @@ async function createReceiptRequest(payload: Record<string, unknown>) {
 ============================================================ */
 export default function ReceiptPage() {
   const user = useAuthStore((state) => state.user);
-  const { idLocal, localName } = useLocalDeEstoque();
+  const { localId, localName } = useLocalStock();
   const navigate = useNavigate();
 
   const [tab, setTab] = useState<"active" | "history">("active");
@@ -171,7 +171,7 @@ export default function ReceiptPage() {
   const fetchActive = useCallback(async () => {
     try {
       const res = await api.get<Receipt | null>("/receipt/today", {
-        params: { local: idLocal || user?.local || undefined },
+        params: { local: localId || user?.local || undefined },
       });
       const receipt = res.data;
       if (!receipt?.id) {
@@ -195,13 +195,13 @@ export default function ReceiptPage() {
         );
       }
     }
-  }, [idLocal, user?.local, showFeedback]);
+  }, [localId, user?.local, showFeedback]);
 
   const fetchReceipts = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get<Receipt[]>("/receipt/", {
-        params: { local: idLocal || user?.local || undefined },
+        params: { local: localId || user?.local || undefined },
       });
       const list = Array.isArray(res.data) ? res.data : [];
       // Lote é da filial/dia: qualquer usuário da filial deve vê-lo (mesma regra do app Android).
@@ -211,7 +211,7 @@ export default function ReceiptPage() {
     } finally {
       setLoading(false);
     }
-  }, [idLocal, user?.local, showFeedback]);
+  }, [localId, user?.local, showFeedback]);
 
   useEffect(() => {
     fetchActive();
@@ -242,7 +242,7 @@ export default function ReceiptPage() {
   ============================================================ */
   const openReceipt = async () => {
     if (!user) return;
-    const targetLocal = idLocal || user.local;
+    const targetLocal = localId || user.local;
     if (!targetLocal) {
       showFeedback("error", "Selecione um local de estoque antes de abrir.");
       return;
@@ -335,7 +335,7 @@ export default function ReceiptPage() {
     try {
       const res = await api.get<ProductInfo>(
         `/receipt/product-info/${encodeURIComponent(code)}`,
-        { params: { local: idLocal || user?.local || undefined } },
+        { params: { local: localId || user?.local || undefined } },
       );
       const product = res.data;
 

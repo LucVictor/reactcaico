@@ -6,6 +6,7 @@ import {
   isThemeId,
   type ThemeId,
 } from "./themes";
+import { applyDarkMode } from "./darkMode";
 import { ThemeContext, type ThemeContextValue } from "./themeContext";
 
 function readStoredTheme(): ThemeId {
@@ -46,13 +47,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeId>(readStoredTheme);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    applyDarkMode(theme);
     updateDocumentBranding(theme);
 
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
-      // localStorage indisponível (modo privado, por exemplo): segue sem persistir.
+      // localStorage unavailable (private mode, for example): continue without persisting.
     }
   }, [theme]);
 

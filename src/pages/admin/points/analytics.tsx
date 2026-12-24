@@ -136,7 +136,7 @@ export default function AdminPointsAnalytics() {
           .filter((p) => p.user_id === userId)
           .reduce((sum, p) => sum + Number(p.value), 0);
         history.push({ month: m.label, points: total });
-      } catch (err) {
+      } catch {
         history.push({ month: m.label, points: 0 });
       }
     }

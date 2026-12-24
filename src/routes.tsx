@@ -1,40 +1,40 @@
 // src/routes.ts
-import IndexAvarias from "./pages/avarias";
-import IndexConferencias from "./pages/conferencias";
-import IndexVencimentos from "./pages/vencimentos";
+import { Navigate } from "react-router-dom";
+import IndexAvarias from "./pages/damages";
+import IndexConferencias from "./pages/conferences";
+import IndexVencimentos from "./pages/expirations";
 import IndexProfile from "./pages/profile/index";
-import Layout from "./pages/layout";
 import Login from "./pages/login/index";
 import Tasks from "./pages/tasks";
 import AdminTasks from "./pages/admin/tasks";
-import AdminAprovacoes from "./pages/admin/aprovacoes";
-import AdminAvarias from "./pages/admin/avarias";
-import VisualizarVencimentos from "./pages/vencimentos/visualizar";
+import AdminAprovacoes from "./pages/admin/approvals";
+import AdminAvarias from "./pages/admin/damages";
+import VisualizarVencimentos from "./pages/expirations/view";
 import IndexPoints from "./pages/rank/index";
-import IndexMetas from "./pages/metas";
-import { ConferenciaCalendario } from "./pages/metas/conferenciaCalendario";
-import { IndicadorAvaria } from "./pages/metas/avariasMetas";
+import IndexMetas from "./pages/targets";
+import { ConferenciaCalendario } from "./pages/targets/ConferenceCalendar";
+import { IndicadorAvaria } from "./pages/targets/DamageTargets";
 import LogsPagina from "./pages/admin/logs";
 import PointsPagina from "./pages/admin/points";
 import type { JSX } from "react";
 import AdminPoints from "./pages/admin/rank";
 import AdminRankBoost from "./pages/admin/rank/boost";
-import AdminPointsAnalytics from "./pages/admin/points/analise";
+import AdminPointsAnalytics from "./pages/admin/points/analytics";
 import AdminConferenciaAnalytics from "./pages/admin/conference";
 import CreateTargetConference from "./pages/admin/target";
-import ReceiptPage from "./pages/recebimento";
+import ReceiptPage from "./pages/receipt";
 import AdminReceipt from "./pages/admin/receipt";
 import ChecklistSemana from "./pages/checklist";
 import ChecklistAdmin from "./pages/admin/checklist";
-import Auditoria from "./pages/auditoria";
+import Auditoria from "./pages/audit";
 import { TaskExportPage, AdminTaskExportPage } from "./pages/taskExport";
 import { AdminErpJsonUploadPage } from "./pages/admin/external";
 import StockToolsPage from "./pages/stockTools";
-import OcorrenciasPage from "./pages/ocorrencias";
+import OcorrenciasPage from "./pages/occurrences";
 import AdminUsersPage from "./pages/admin/users";
 import AdminLgpdPage from "./pages/admin/lgpd";
-import AdminContestacoesPage from "./pages/admin/contestacoes";
-import AdminIncidentesPage from "./pages/admin/incidentes";
+import AdminContestacoesPage from "./pages/admin/contests";
+import AdminIncidentesPage from "./pages/admin/incidents";
 export interface AppRoute {
   path: string;
   element: JSX.Element;
@@ -48,91 +48,90 @@ export const routes: AppRoute[] = [
   // Rotas protegidas
   {
     path: "/",
-    element: <Layout pagina={<IndexVencimentos />} />,
+    element: <IndexVencimentos />,
     protected: true,
   },
   {
     path: "/avarias",
-    element: <Layout pagina={<IndexAvarias />} />,
+    element: <IndexAvarias />,
     protected: true,
   },
   {
     path: "/ferramentas-estoque",
-    element: <Layout pagina={<StockToolsPage />} />,
+    element: <StockToolsPage />,
     protected: true,
   },
   {
     path: "/conferencias",
-    element: <Layout pagina={<IndexConferencias />} />,
+    element: <IndexConferencias />,
     protected: true,
   },
   {
     path: "/ocorrencias",
-    element: <Layout pagina={<OcorrenciasPage />} />,
+    element: <OcorrenciasPage />,
     protected: true,
   },
   {
     path: "/vencimentos",
-    element: <Layout pagina={<IndexVencimentos />} />,
+    element: <IndexVencimentos />,
     protected: true,
   },
   {
     path: "/profile",
-    element: <Layout pagina={<IndexProfile />} />,
+    element: <IndexProfile />,
     protected: true,
   },
   {
     path: "/metas",
-    element: <Layout pagina={<IndexMetas />} />,
+    element: <IndexMetas />,
     protected: true,
   },
   {
     path: "/metas/conferencia",
-    element: <Layout pagina={<ConferenciaCalendario />} />,
+    element: <ConferenciaCalendario />,
     protected: true,
   },
   {
     path: "/metas/avarias",
-    element: <Layout pagina={<IndicadorAvaria />} />,
+    element: <IndicadorAvaria />,
     protected: true,
   },
   {
     path: "/tarefas",
-    element: <Layout pagina={<Tasks />} />,
-    protected: true,
+    element: <Navigate to="/tasks" replace />,
   },
   {
     path: "/tasks",
-    element: <Layout pagina={<Tasks />} />,
+    element: <Tasks />,
     protected: true,
   },
   {
     path: "/admin/tasks",
-    element: <Layout pagina={<AdminTasks />} />,
+    element: <AdminTasks />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/aprovacoes",
-    element: <Layout pagina={<AdminAprovacoes />} />,
+    element: <AdminAprovacoes />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/avarias",
-    element: <Layout pagina={<AdminAvarias />} />,
+    element: <AdminAvarias />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/erp-json",
-    element: <Layout pagina={<AdminErpJsonUploadPage />} />,
+    element: <AdminErpJsonUploadPage />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/recebimento",
-    element: <Layout pagina={<ReceiptPage />} />,
+    element: <ReceiptPage />,
     protected: true,
   },
   {
@@ -142,107 +141,107 @@ export const routes: AppRoute[] = [
   },
   {
     path: "/pontos",
-    element: <Layout pagina={<IndexPoints />} />,
+    element: <IndexPoints />,
     protected: true,
   },
   {
     path: "/checklist",
-    element: <Layout pagina={<ChecklistSemana />} />,
+    element: <ChecklistSemana />,
     protected: true,
   },
   {
     path: "/auditoria",
-    element: <Layout pagina={<Auditoria />} />,
+    element: <Auditoria />,
     protected: true,
   },
 
   // Rotas admin
   {
     path: "/admin/usuarios",
-    element: <Layout pagina={<AdminUsersPage />} />,
+    element: <AdminUsersPage />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/logs",
-    element: <Layout pagina={<LogsPagina />} />,
+    element: <LogsPagina />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/lgpd",
-    element: <Layout pagina={<AdminLgpdPage />} />,
+    element: <AdminLgpdPage />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/contestacoes",
-    element: <Layout pagina={<AdminContestacoesPage />} />,
+    element: <AdminContestacoesPage />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/incidentes",
-    element: <Layout pagina={<AdminIncidentesPage />} />,
+    element: <AdminIncidentesPage />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/receipt",
-    element: <Layout pagina={<AdminReceipt />} />,
+    element: <AdminReceipt />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/checklist",
-    element: <Layout pagina={<ChecklistAdmin />} />,
+    element: <ChecklistAdmin />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/pontos",
-    element: <Layout pagina={<PointsPagina />} />,
+    element: <PointsPagina />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/rank",
-    element: <Layout pagina={<AdminPoints />} />,
+    element: <AdminPoints />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/rank/boost",
-    element: <Layout pagina={<AdminRankBoost />} />,
+    element: <AdminRankBoost />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/rank/analise",
-    element: <Layout pagina={<AdminPointsAnalytics />} />,
+    element: <AdminPointsAnalytics />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/conferencia/analise",
-    element: <Layout pagina={<AdminConferenciaAnalytics />} />,
+    element: <AdminConferenciaAnalytics />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/admin/metas",
-    element: <Layout pagina={<CreateTargetConference />} />,
+    element: <CreateTargetConference />,
     protected: true,
     adminOnly: true,
   },
   {
     path: "/task/export",
-    element: <Layout pagina={<TaskExportPage />} />,
+    element: <TaskExportPage />,
     protected: true,
   },
   {
     path: "/task/admin/export",
-    element: <Layout pagina={<AdminTaskExportPage />} />,
+    element: <AdminTaskExportPage />,
     protected: true,
     adminOnly: true,
   },

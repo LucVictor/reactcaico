@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { routes } from "./routes";
-import ProtectedRoute from "./pages/protect";
-import { useAuthStore } from "./pages/authStore";
+import AppLayout from "./components/AppLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuthStore } from "./store/authStore";
 import { ThemeEffects } from "./theme/ThemeEffects";
 
 function App() {
@@ -18,7 +19,9 @@ function App() {
       <Routes>
         {routes.map(({ path, element, protected: isProtected, adminOnly }) => {
           const routeElement = isProtected ? (
-            <ProtectedRoute adminOnly={adminOnly}>{element}</ProtectedRoute>
+            <ProtectedRoute adminOnly={adminOnly}>
+              <AppLayout>{element}</AppLayout>
+            </ProtectedRoute>
           ) : (
             element
           );

@@ -4,8 +4,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-html.dark body {
-  background-color: #1f2937; /* gray-900 */
+:root {
+  color-scheme: dark;
+  background-color: #111827;
 }
 
 /* Botão secundário com contraste garantido em fundos claros e escuros */
@@ -81,6 +82,8 @@ body {
 }
 
 body {
+  background-color: #1f2937;
+  color: #f9fafb;
   overflow-x: hidden;
 }
 

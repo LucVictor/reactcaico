@@ -1,7 +1,7 @@
 // WarningBar.tsx
 import { useEffect, useState } from "react";
 import api from "../api";
-import CongratsRank from "./parabens";
+import CongratsRank from "./CongratsRank";
 
 interface Warning {
   id: number;

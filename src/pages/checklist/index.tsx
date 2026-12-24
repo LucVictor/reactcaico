@@ -18,7 +18,7 @@ import {
 } from "flowbite-react";
 import dayjs from "dayjs";
 import api from "../../api";
-import { useAuthStore } from "../authStore";
+import { useAuthStore } from "../../store/authStore";
 
 // -------------------- TIPOS --------------------
 
@@ -74,9 +74,15 @@ interface Receipt {
   photo?: string | null;
 }
 
+type ChecklistRecord =
+  | ProdutoConferidoProps
+  | Log
+  | ProdutoAvariaProps
+  | Receipt;
+
 interface ChecklistItem {
   nome: string;
-  registros: any[];
+  registros: ChecklistRecord[];
   status: Record<string, boolean>;
 }
 
@@ -130,12 +136,14 @@ export default function ChecklistSemana() {
       const mesSelecionado = dayjs(semanaSelecionada).format("YYYY-MM");
 
       // API retorna metas de TODOS os usuários neste mês
-      const metaRes = await api.get(`/target/conference/${mesSelecionado}`);
+      const metaRes = await api.get<{ user_id: number; quantity: number }[]>(
+        `/target/conference/${mesSelecionado}`,
+      );
       console.log("Resposta da API de metas:", metaRes.data);
 
       // pegar a meta do usuário logado
       const metas = metaRes.data || [];
-      const metaDoUsuario = metas.find((m: any) => m.user_id === user.id);
+      const metaDoUsuario = metas.find((m) => m.user_id === user.id);
       console.log("Meta do usuário:", metaDoUsuario);
 
       // quantidade = meta mensal
@@ -144,20 +152,22 @@ export default function ChecklistSemana() {
       // -------------------- BUSCAR DADOS --------------------
       const [conferidosRes, logsRes, avariasRes, recebimentosRes] =
         await Promise.all([
-          api.get("/conference/between", {
+          api.get<ProdutoConferidoProps[]>("/conference/between", {
             params: { date1: inicio, date2: fim, user: user.id },
           }),
-          isAdmin ? api.get("/logs/") : Promise.resolve({ data: [] as Log[] }),
-          api.get("/damaged/between", {
+          isAdmin
+            ? api.get<Log[]>("/logs/")
+            : Promise.resolve({ data: [] as Log[] }),
+          api.get<ProdutoAvariaProps[]>("/damaged/between", {
             params: { date1: inicio, date2: fim },
           }),
-          api.get("/receipt/"),
+          api.get<Receipt[]>("/receipt/"),
         ]);
 
       const conferidosBrutos = conferidosRes.data || [];
       const conferidos = (
         Array.isArray(conferidosBrutos) ? conferidosBrutos : []
-      ).filter((c: any) => {
+      ).filter((c) => {
         if (c.user_id !== undefined && c.user_id !== null) {
           return c.user_id === user.id;
         }
@@ -168,20 +178,18 @@ export default function ChecklistSemana() {
       const avariasAll = avariasRes.data || [];
       const recebimentosAll = recebimentosRes.data || [];
 
-      const avarias = avariasAll.filter((a: any) => {
+      const avarias = avariasAll.filter((a) => {
         if (isAdmin) return a.created_by === user.name;
         if (a.user_id !== undefined && a.user_id !== null) {
           return a.user_id === user.id;
         }
         return true;
       });
-      const recebimentos = recebimentosAll.filter(
-        (r: any) => r.user_id === user.id,
-      );
+      const recebimentos = recebimentosAll.filter((r) => r.user_id === user.id);
 
       // -------------------- LOGS DE VALIDADE --------------------
       const logsVencimentos = logs.filter(
-        (log: any) =>
+        (log) =>
           log.user_id === user.id &&
           ["Cadastrar", "Editar", "Excluir"].includes(log.action) &&
           log.description.toLowerCase().includes("vencimento"),
@@ -195,14 +203,17 @@ export default function ChecklistSemana() {
         .endOf("month")
         .format("YYYY-MM-DD");
 
-      const mesConferidosRes = await api.get(`/conference/between`, {
-        params: { date1: primeiroDiaMes, date2: ultimoDiaMes, user: user.id },
-      });
+      const mesConferidosRes = await api.get<ProdutoConferidoProps[]>(
+        `/conference/between`,
+        {
+          params: { date1: primeiroDiaMes, date2: ultimoDiaMes, user: user.id },
+        },
+      );
 
       const conferidosMes = mesConferidosRes.data || [];
 
       const confPorDia: Record<string, number> = {};
-      conferidosMes.forEach((p: any) => {
+      conferidosMes.forEach((p) => {
         const dia = p.created_date.split("T")[0];
         confPorDia[dia] = (confPorDia[dia] || 0) + 1;
       });
@@ -252,7 +263,7 @@ export default function ChecklistSemana() {
 
       const statusConferencia: Record<string, boolean> = {};
       dias.forEach((dia) => {
-        const count = conferidos.filter((c: any) =>
+        const count = conferidos.filter((c) =>
           c.created_date?.startsWith(dia),
         ).length;
 
@@ -260,10 +271,13 @@ export default function ChecklistSemana() {
         statusConferencia[dia] = count >= meta;
       });
 
-      const gerarStatus = (dados: any[], campo: string) => {
+      const gerarStatus = <T,>(dados: T[], campo: keyof T) => {
         const status: Record<string, boolean> = {};
         dias.forEach((dia) => {
-          status[dia] = dados.some((d) => d[campo]?.startsWith(dia));
+          status[dia] = dados.some((d) => {
+            const value = d[campo];
+            return typeof value === "string" && value.startsWith(dia);
+          });
         });
         return status;
       };
@@ -272,13 +286,13 @@ export default function ChecklistSemana() {
       const statusAvarias = gerarStatus(avarias, "created_date");
       const statusRecebimentos = gerarStatus(recebimentos, "created_date");
 
-      const isRegistroNegativo = (registro: any) =>
+      const isRegistroNegativo = (registro: ProdutoConferidoProps) =>
         Number(registro?.quantity_system ?? 0) < 0;
 
       const statusNegativos: Record<string, boolean> = {};
       dias.forEach((dia) => {
         const countNegativos = conferidos.filter(
-          (c: any) => c.created_date?.startsWith(dia) && isRegistroNegativo(c),
+          (c) => c.created_date?.startsWith(dia) && isRegistroNegativo(c),
         ).length;
         statusNegativos[dia] = countNegativos >= 5;
       });
@@ -333,7 +347,10 @@ export default function ChecklistSemana() {
 
   const registrosDoDia = (t: ChecklistItem, dia: string) => {
     const campo = t.nome === "Validades" ? "time_stamp" : "created_date";
-    return t.registros.filter((r) => r[campo]?.startsWith(dia));
+    return t.registros.filter((r) => {
+      const value = (r as unknown as Record<string, unknown>)[campo];
+      return typeof value === "string" && value.startsWith(dia);
+    });
   };
 
   // -------------------- IMPRESSÃO --------------------
@@ -491,7 +508,7 @@ export default function ChecklistSemana() {
                         <TableHeadCell>Usuário</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: ProdutoConferidoProps) => (
+                        {(regs as ProdutoConferidoProps[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
@@ -512,7 +529,7 @@ export default function ChecklistSemana() {
                         <TableHeadCell>Data</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: Log) => (
+                        {(regs as Log[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>
                               <Badge
@@ -547,7 +564,7 @@ export default function ChecklistSemana() {
                         <TableHeadCell>Usuário</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: ProdutoAvariaProps) => (
+                        {(regs as ProdutoAvariaProps[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
@@ -568,7 +585,7 @@ export default function ChecklistSemana() {
                         <TableHeadCell>Quantidade Sistema</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: ProdutoConferidoProps) => (
+                        {(regs as ProdutoConferidoProps[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
@@ -589,7 +606,7 @@ export default function ChecklistSemana() {
                         <TableHeadCell>Data</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: Receipt) => (
+                        {(regs as Receipt[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.id}</TableCell>
                             <TableCell>{r.user_name}</TableCell>

@@ -1,7 +1,7 @@
 import { Button, Label, Spinner, TextInput } from "flowbite-react";
 import { useState, useEffect } from "react";
 import api from "../../api";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useLocalStock } from "../../store/localStockStore";
 
 interface ProdutoVencimento {
   product_code: string;
@@ -18,7 +18,7 @@ export function CadastrarVencimento({ onSucesso }: { onSucesso: () => void }) {
   const [validade, setValidade] = useState<string>(
     new Date().toISOString().split("T")[0],
   );
-  const { idLocal } = useLocalDeEstoque(); // ✅ pegar local atual
+  const { localId } = useLocalStock(); // ✅ pegar local atual
 
   useEffect(() => {
     const buscarProduto = async () => {
@@ -52,7 +52,7 @@ export function CadastrarVencimento({ onSucesso }: { onSucesso: () => void }) {
         product_code: codigo,
         quantity: quantidade,
         shelflife_date: validade,
-        local: idLocal,
+        local: localId,
       };
       setIsLoading(true);
 

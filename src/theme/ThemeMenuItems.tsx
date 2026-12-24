@@ -1,14 +1,14 @@
 import { DropdownDivider, DropdownHeader, DropdownItem } from "flowbite-react";
 import { useFestiveTheme } from "./themeContext";
 
-/** Itens de seleção de tema para o dropdown do usuário. */
+/** Theme selection items for the user dropdown. */
 export function ThemeMenuItems() {
   const { theme, setTheme, options } = useFestiveTheme();
 
   return (
     <>
       <DropdownDivider />
-      <DropdownHeader>Tema festivo</DropdownHeader>
+      <DropdownHeader>Tema</DropdownHeader>
 
       {options.map((option) => (
         <DropdownItem

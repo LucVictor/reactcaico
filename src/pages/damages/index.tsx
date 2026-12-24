@@ -1,6 +1,6 @@
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
-import { RelatorioAvarias } from "./relatorio";
-import { useLocalDeEstoque } from "../localEstoque";
+import { RelatorioAvarias } from "./report";
+import { useLocalStock } from "../../store/localStockStore";
 import { ProtectedImage } from "../../components/ProtectedImage";
 import {
   Table,
@@ -18,8 +18,8 @@ import {
   TextInput,
   Spinner,
 } from "flowbite-react";
-import GraficoAvariasDia from "./grafico";
-import { CadastrarAvaria } from "./cadastrar";
+import GraficoAvariasDia from "./chart";
+import { CadastrarAvaria } from "./create";
 import api from "../../api";
 import {
   ApprovalBadge,
@@ -67,7 +67,7 @@ function TableComponent() {
   const [produtos, setProdutos] = useState<ProdutoAvariaProps[]>([]);
   const [tipo, setTipos] = useState<TypesProps[]>([]);
   const [origem, setOrigem] = useState<OriginProps[]>([]);
-  const { idLocal } = useLocalDeEstoque();
+  const { localId } = useLocalStock();
   const [isLoading, setIsLoading] = useState<boolean>();
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -99,7 +99,7 @@ function TableComponent() {
       const dadosAvarias: ProdutoAvariaProps[] = getFetch.data;
       setProdutos(
         dadosAvarias
-          .filter((e) => e.local == idLocal)
+          .filter((e) => e.local == localId)
           .sort(
             (a, b) =>
               dayjs(b.damaged_date).valueOf() - dayjs(a.damaged_date).valueOf(),
@@ -109,7 +109,7 @@ function TableComponent() {
     } catch (err) {
       console.error("Erro ao buscar avarias:", err);
     }
-  }, [idLocal]);
+  }, [localId]);
 
   async function filtrarAvarias(date1: string, date2: string) {
     try {
@@ -119,7 +119,7 @@ function TableComponent() {
       const dadosAvarias: ProdutoAvariaProps[] = getFetch.data;
       setProdutos(
         dadosAvarias
-          .filter((e) => e.local == idLocal)
+          .filter((e) => e.local == localId)
           .sort(
             (a, b) =>
               dayjs(b.damaged_date).valueOf() - dayjs(a.damaged_date).valueOf(),

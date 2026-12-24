@@ -26,7 +26,7 @@ import { HiTrophy } from "react-icons/hi2";
 import { FaMedal } from "react-icons/fa";
 import axios from "axios";
 import api, { API_URL } from "../../api";
-import { useAuthStore } from "../authStore";
+import { useAuthStore } from "../../store/authStore";
 import avatarPadrao from "../../static/uknow_user.jpg";
 
 dayjs.locale("pt-br");

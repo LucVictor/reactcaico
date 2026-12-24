@@ -19,7 +19,7 @@ import {
   Select,
 } from "flowbite-react";
 import api from "../../api"; // ✅ Importando o modelo de API
-import { getApiError } from "../recebimento/types";
+import { getApiError } from "../receipt/types";
 import {
   ApprovalStatusCell,
   type ApprovalInfo,

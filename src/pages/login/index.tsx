@@ -2,7 +2,7 @@ import { Button, TextInput, Label } from "flowbite-react";
 import caicoLogo from "../../static/logo.png";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../authStore"; // 🔹 importar a store
+import { useAuthStore } from "../../store/authStore"; // 🔹 importar a store
 import { API_URL } from "../../api";
 import { ThemeLogo } from "../../theme/ThemeLogo";
 import { HolidayBadge } from "../../theme/HolidayBadge";

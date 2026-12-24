@@ -12,7 +12,7 @@ import {
   TextInput,
 } from "flowbite-react";
 import api from "../../api";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useLocalStock } from "../../store/localStockStore";
 import {
   describeValueGuardError,
   getValueGuardError,
@@ -29,7 +29,7 @@ interface LinhaConferencia {
 }
 
 export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
-  const { idLocal } = useLocalDeEstoque();
+  const { localId } = useLocalStock();
   const [dataConferencia, setDataConferencia] = useState<string>(() => {
     const hoje = new Date();
     return hoje.toISOString().split("T")[0];
@@ -100,7 +100,7 @@ export function CadastrarConferencia({ onSucesso }: { onSucesso: () => void }) {
           quantity_real: linha.quantity_real,
           quantity_system: linha.quantity_system,
           date_: dataConferencia,
-          local: idLocal,
+          local: localId,
         };
 
         try {

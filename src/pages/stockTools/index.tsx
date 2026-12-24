@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import api from "../../api";
 import { printStockListing } from "../../utils/taskExport";
-import { getApiError } from "../recebimento/types";
+import { getApiError } from "../receipt/types";
 import dayjs from "dayjs";
 
 /* ============================================================

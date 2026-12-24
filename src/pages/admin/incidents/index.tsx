@@ -22,7 +22,7 @@ import {
   Textarea,
 } from "flowbite-react";
 import api from "../../../api";
-import { getApiError } from "../../recebimento/types";
+import { getApiError } from "../../receipt/types";
 
 interface Incidente {
   id: number;

@@ -22,7 +22,7 @@ import {
   Textarea,
 } from "flowbite-react";
 import api from "../../../api";
-import { useAuthStore } from "../../authStore";
+import { useAuthStore } from "../../../store/authStore";
 import TaskExportButtons from "../../../components/TaskExportButtons";
 import {
   ApprovalBadge,

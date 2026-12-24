@@ -1,13 +1,26 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="natal">
+<html lang="pt-BR" class="dark" data-theme="none">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1f2937" />
     <title>Estoque Caicó</title>
     <script>
-      // Aplica o tema festivo antes da primeira pintura para evitar "flash".
+      // Enforce dark mode and apply the festive theme before first paint.
       (function () {
+        var root = document.documentElement;
+        root.classList.add("dark");
+        root.style.setProperty("color-scheme", "dark");
+        root.style.setProperty("background-color", "#111827");
+
+        try {
+          window.localStorage.setItem("flowbite-theme-mode", "dark");
+        } catch (error) {
+          // localStorage unavailable: dark mode is already applied.
+        }
+
         var stored;
         try {
           stored = window.localStorage.getItem("caico:festive-theme");
@@ -16,7 +29,7 @@
         }
         var valid =
           stored === "natal" || stored === "ano-novo" || stored === "none";
-        document.documentElement.dataset.theme = valid ? stored : "natal";
+        root.dataset.theme = valid ? stored : "none";
       })();
     </script>
   </head>

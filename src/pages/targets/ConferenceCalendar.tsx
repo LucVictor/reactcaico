@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
 import api from "../../api";
-import { useAuthStore } from "../authStore";
+import { useAuthStore } from "../../store/authStore";
 import {
   META_SEMANAL_PADRAO,
   WeeklyConferenceProgress,
@@ -13,7 +13,7 @@ import {
   formatarNumero,
   getApiErrorMessage,
   type WeeklyConferenceSummary,
-} from "./weeklyConference";
+} from "./WeeklyConference";
 
 /* ============================================================
    Cartão de indicador

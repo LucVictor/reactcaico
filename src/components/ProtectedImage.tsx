@@ -1,6 +1,6 @@
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
 import { Avatar } from "flowbite-react";
-import { photoUrl } from "../pages/recebimento/types";
+import { photoUrl } from "../pages/receipt/types";
 
 /* ============================================================
    Arquivos de /uploads exigem Authorization: Bearer.

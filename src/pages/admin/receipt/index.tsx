@@ -24,8 +24,8 @@ import { HiPlus, HiRefresh } from "react-icons/hi";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import api from "../../../api";
-import { useAuthStore } from "../../authStore";
-import ReceiptPhotoGallery from "../../recebimento/photoGallery";
+import { useAuthStore } from "../../../store/authStore";
+import ReceiptPhotoGallery from "../../receipt/PhotoGallery";
 import {
   ProtectedImage,
   openProtectedFile,
@@ -38,7 +38,7 @@ import {
   type LocalOption,
   type Receipt,
   type UserOption,
-} from "../../recebimento/types";
+} from "../../receipt/types";
 
 dayjs.locale("pt-br");
 

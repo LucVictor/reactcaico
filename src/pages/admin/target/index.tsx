@@ -10,7 +10,7 @@ import {
   Modal,
 } from "flowbite-react";
 import api from "../../../api";
-import { useAuthStore } from "../../authStore";
+import { useAuthStore } from "../../../store/authStore";
 import avatarFallback from "../../../static/user.png";
 import { ProtectedAvatar } from "../../../components/ProtectedImage";
 
@@ -129,9 +129,11 @@ export default function CreateTargetConference() {
       setApplyToAll(false);
       setOpenModal(false);
       fetchTargets();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setMessage(err.response?.data?.detail || "Erro ao cadastrar meta.");
+      const detail = (err as { response?: { data?: { detail?: string } } })
+        .response?.data?.detail;
+      setMessage(detail || "Erro ao cadastrar meta.");
     } finally {
       setLoading(false);
     }

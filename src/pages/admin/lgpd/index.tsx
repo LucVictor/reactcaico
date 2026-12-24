@@ -13,7 +13,7 @@ import {
 } from "flowbite-react";
 import { saveAs } from "file-saver";
 import api from "../../../api";
-import { getApiError } from "../../recebimento/types";
+import { getApiError } from "../../receipt/types";
 
 type TipoIdentificador = "user_id" | "username" | "nome";
 

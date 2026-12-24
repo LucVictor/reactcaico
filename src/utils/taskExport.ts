@@ -353,7 +353,7 @@ export function printTask(items: TaskExportItem[], meta: TaskExportMeta): void {
       <div>Data: ____ / ____ / ________</div>
     </div>
   </div>
-  <script>window.onload = function(){ window.focus(); window.print(); }<\/script>
+  <script>window.onload = function(){ window.focus(); window.print(); }</script>
 </body>
 </html>`);
   janela.document.close();
@@ -453,7 +453,7 @@ export function printStockListing(
       <div>Data: ____ / ____ / ________</div>
     </div>
   </div>
-  <script>window.onload = function(){ window.focus(); window.print(); }<\/script>
+  <script>window.onload = function(){ window.focus(); window.print(); }</script>
 </body>
 </html>`);
   janela.document.close();

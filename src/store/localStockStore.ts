@@ -1,19 +1,17 @@
 import { create } from "zustand";
 
-interface LocalDeEstoqueSelecionadoProps {
-  idLocal: number;
+interface LocalStockStore {
+  localId: number;
   localName: string;
-  setIdLocal: (id: number) => void;
+  setLocalId: (id: number) => void;
   setLocalName: (name: string) => void;
-  setLocal: (id: number, name: string) => void; // atualizar os dois juntos
+  setLocalStock: (id: number, name: string) => void;
 }
 
-export const useLocalDeEstoque = create<LocalDeEstoqueSelecionadoProps>(
-  (set) => ({
-    idLocal: 0, // valor inicial será substituído pelo token do usuário
-    localName: "Default",
-    setIdLocal: (id) => set({ idLocal: id }),
-    setLocalName: (name) => set({ localName: name }),
-    setLocal: (id, name) => set({ idLocal: id, localName: name }),
-  }),
-);
+export const useLocalStock = create<LocalStockStore>((set) => ({
+  localId: 0, // Initial value is replaced by the user token
+  localName: "Default",
+  setLocalId: (id) => set({ localId: id }),
+  setLocalName: (name) => set({ localName: name }),
+  setLocalStock: (id, name) => set({ localId: id, localName: name }),
+}));

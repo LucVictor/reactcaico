@@ -1,10 +1,10 @@
 import React, { ReactNode, useEffect, useCallback, useState } from "react";
-import { CadastrarVencimento } from "./cadastrar";
-import { EditarVencimento } from "./editar";
+import { CadastrarVencimento } from "./create";
+import { EditarVencimento } from "./edit";
 import api from "../../api";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { useLocalDeEstoque } from "../localEstoque";
+import { useLocalStock } from "../../store/localStockStore";
 import {
   Table,
   TableBody,
@@ -39,7 +39,7 @@ export interface ProdutoVencimento {
 
 function TableComponent() {
   const [produtos, setProdutos] = useState<ProdutoVencimento[]>([]);
-  const { idLocal } = useLocalDeEstoque();
+  const { localId } = useLocalStock();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -56,7 +56,7 @@ function TableComponent() {
       const dadosVencimentos: ProdutoVencimento[] = getFetch.data;
 
       const dadosProcessados = dadosVencimentos
-        .filter((e) => e.local === idLocal)
+        .filter((e) => e.local === localId)
         .sort(
           (a, b) =>
             dayjs(a.shelflife_date).valueOf() -
@@ -74,7 +74,7 @@ function TableComponent() {
     } finally {
       setIsLoading(false);
     }
-  }, [idLocal, calcularDiasRestantes]);
+  }, [localId, calcularDiasRestantes]);
 
   useEffect(() => {
     buscarVencimentos();

@@ -25,14 +25,14 @@ import {
 import { saveAs } from "file-saver";
 import { HiDownload, HiPrinter, HiRefresh } from "react-icons/hi";
 import api from "../../../api";
-import { useAuthStore } from "../../authStore";
+import { useAuthStore } from "../../../store/authStore";
 import {
   ApprovalBadge,
   RejectionNote,
   type ApprovalInfo,
   type ApprovalStatus,
 } from "../../../components/Approval";
-import { getApiError } from "../../recebimento/types";
+import { getApiError } from "../../receipt/types";
 import {
   ProtectedImage,
   openProtectedFile,
@@ -572,7 +572,7 @@ export default function AdminAvarias() {
       <span>Gerado em ${escapeHtml(dayjs().format("DD/MM/YYYY HH:mm"))} • ${avarias.length} linha(s)</span>
     </div>
   </div>
-  <script>window.onload = function(){ window.focus(); window.print(); }<\/script>
+  <script>window.onload = function(){ window.focus(); window.print(); }</script>
 </body>
 </html>`);
     janela.document.close();

@@ -76,9 +76,15 @@ interface Receipt {
   photo?: string | null;
 }
 
+type ChecklistRecord =
+  | ProdutoConferidoProps
+  | Log
+  | ProdutoAvariaProps
+  | Receipt;
+
 interface ChecklistItem {
   nome: string;
-  registros: any[];
+  registros: ChecklistRecord[];
   status: Record<string, boolean>;
 }
 
@@ -182,18 +188,21 @@ export default function AdminChecklist() {
         .endOf("month")
         .format("YYYY-MM-DD");
 
-      const mesConferidosRes = await api.get(`/conference/between`, {
-        params: {
-          date1: primeiroDiaMes,
-          date2: ultimoDiaMes,
-          user: selectedUser,
+      const mesConferidosRes = await api.get<ProdutoConferidoProps[]>(
+        `/conference/between`,
+        {
+          params: {
+            date1: primeiroDiaMes,
+            date2: ultimoDiaMes,
+            user: selectedUser,
+          },
         },
-      });
+      );
       const conferidosMes = mesConferidosRes.data || [];
 
       // agrupar conferidos por dia
       const confPorDia: Record<string, number> = {};
-      conferidosMes.forEach((p: any) => {
+      conferidosMes.forEach((p) => {
         const dia = p.created_date?.split("T")?.[0];
         if (!dia) return;
         confPorDia[dia] = (confPorDia[dia] || 0) + 1;
@@ -240,19 +249,20 @@ export default function AdminChecklist() {
       const statusConferencia: Record<string, boolean> = {};
       dias.forEach((dia) => {
         const count = conferidos.filter(
-          (c: any) => Boolean(c.created_date) && c.created_date.startsWith(dia),
+          (c) => Boolean(c.created_date) && c.created_date.startsWith(dia),
         ).length;
         const metaDia = metaPorDiaTemp[dia] ?? 30;
         statusConferencia[dia] = count >= metaDia;
       });
 
       // helper para gerar status por campo de data
-      const gerarStatus = (dados: any[], campoData: string) => {
+      const gerarStatus = <T,>(dados: T[], campoData: keyof T) => {
         const status: Record<string, boolean> = {};
         dias.forEach((dia) => {
-          status[dia] = dados.some(
-            (d) => Boolean(d?.[campoData]) && d[campoData].startsWith(dia),
-          );
+          status[dia] = dados.some((d) => {
+            const value = d[campoData];
+            return typeof value === "string" && value.startsWith(dia);
+          });
         });
         return status;
       };
@@ -261,13 +271,13 @@ export default function AdminChecklist() {
       const statusAvarias = gerarStatus(avarias, "created_date");
       const statusRecebimentos = gerarStatus(recebimentos, "created_date");
 
-      const isRegistroNegativo = (registro: any) =>
-        Number(registro?.quantity_system ?? 0) < 0;
+      const isRegistroNegativo = (registro: ProdutoConferidoProps) =>
+        Number(registro.quantity_system ?? 0) < 0;
 
       const statusNegativos: Record<string, boolean> = {};
       dias.forEach((dia) => {
         const countNegativos = conferidos.filter(
-          (c: any) =>
+          (c) =>
             Boolean(c.created_date) &&
             c.created_date.startsWith(dia) &&
             isRegistroNegativo(c),
@@ -321,9 +331,10 @@ export default function AdminChecklist() {
   const registrosDoDia = (t: ChecklistItem, dia: string) => {
     if (!t) return [];
     const campo = t.nome === "Validades" ? "time_stamp" : "created_date";
-    return t.registros.filter(
-      (r: any) => Boolean(r[campo]) && r[campo].startsWith(dia),
-    );
+    return t.registros.filter((r) => {
+      const value = (r as unknown as Record<string, unknown>)[campo];
+      return typeof value === "string" && value.startsWith(dia);
+    });
   };
 
   // CSV (apenas admin)
@@ -334,12 +345,14 @@ export default function AdminChecklist() {
 
     checklist.forEach((t) => {
       t.registros.forEach((r) => {
-        const data =
-          r.created_date ||
-          r.time_stamp ||
-          r.damaged_date ||
-          r.shelflife_date ||
-          "";
+        const record = r as unknown as Record<string, unknown>;
+        const data = String(
+          record.created_date ??
+            record.time_stamp ??
+            record.damaged_date ??
+            record.shelflife_date ??
+            "",
+        );
         Object.entries(r).forEach(([campo, valor]) => {
           csv += `${t.nome},"${data}","${campo}","${String(valor).replace(
             /"/g,
@@ -546,7 +559,7 @@ export default function AdminChecklist() {
                         <TableHeadCell>Usuário</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: ProdutoConferidoProps) => (
+                        {(regs as ProdutoConferidoProps[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
@@ -566,7 +579,7 @@ export default function AdminChecklist() {
                         <TableHeadCell>Data</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: Log) => (
+                        {(regs as Log[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>
                               <Badge
@@ -600,7 +613,7 @@ export default function AdminChecklist() {
                         <TableHeadCell>Usuário</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: ProdutoAvariaProps) => (
+                        {(regs as ProdutoAvariaProps[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
@@ -620,7 +633,7 @@ export default function AdminChecklist() {
                         <TableHeadCell>Quantity System</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: ProdutoConferidoProps) => (
+                        {(regs as ProdutoConferidoProps[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.product_code}</TableCell>
                             <TableCell>{r.product_name}</TableCell>
@@ -641,7 +654,7 @@ export default function AdminChecklist() {
                         <TableHeadCell>Data</TableHeadCell>
                       </TableHead>
                       <TableBody>
-                        {regs.map((r: Receipt) => (
+                        {(regs as Receipt[]).map((r) => (
                           <TableRow key={r.id}>
                             <TableCell>{r.id}</TableCell>
                             <TableCell>{r.user_name}</TableCell>

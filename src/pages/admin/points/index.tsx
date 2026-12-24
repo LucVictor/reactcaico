@@ -125,8 +125,9 @@ const PointsPagina: React.FC = () => {
       );
 
       setPoints(enrichedPoints);
-    } catch (err: any) {
-      setError(`Erro ao carregar pontos: ${err.message || err}`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      setError(`Erro ao carregar pontos: ${message}`);
     } finally {
       setLoading(false);
     }

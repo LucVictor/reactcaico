@@ -1,7 +1,7 @@
 // index.tsx
 import { useEffect, useState } from "react";
-import { useAuthStore } from "../authStore";
-import { CadastrarConferencia } from "./cadastrar";
+import { useAuthStore } from "../../store/authStore";
+import { CadastrarConferencia } from "./create";
 import {
   Button,
   Modal,
@@ -11,9 +11,9 @@ import {
   Badge,
   Spinner,
 } from "flowbite-react";
-import TabelaDinamica from "./tabela";
+import TabelaDinamica from "./table";
 import api from "../../api";
-import GraficoConferenciasDia from "./grafico";
+import GraficoConferenciasDia from "./chart";
 import dayjs from "dayjs";
 
 export interface ProdutoConferidoProps {

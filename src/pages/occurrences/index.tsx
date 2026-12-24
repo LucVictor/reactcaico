@@ -50,8 +50,8 @@ import {
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import api from "../../api";
-import { useAuthStore } from "../authStore";
-import { getApiError } from "../recebimento/types";
+import { useAuthStore } from "../../store/authStore";
+import { getApiError } from "../receipt/types";
 import {
   ProtectedImage,
   openProtectedFile,
