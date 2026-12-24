@@ -9,7 +9,7 @@
   z-index: -1; /* Coloca o background atrás de tudo */
 
   /* Configuração da imagem */
-  background-image: url("../../static/caico_caminhoes.jpeg");
+  background-image: url("../static/caico_caminhoes.jpeg");
   background-size: cover; /* Garante que a imagem cubra toda a área */
   background-position: center center;
 
