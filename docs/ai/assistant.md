@@ -32,7 +32,7 @@ Resposta:
 ```json
 {
   "reply": "...",
-  "model": "sabia-4",
+  "model": "Estoque-AI",
   "tools_used": ["consultar_documentacao", "consultar_banco_de_dados"]
 }
 ```

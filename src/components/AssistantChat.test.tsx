@@ -17,7 +17,7 @@ describe("AssistantChat", () => {
   it("sends a message to the backend and shows the reply", async () => {
     mockedSend.mockResolvedValue({
       reply: "Existem 3 conferências aprovadas.",
-      model: "sabia-4",
+      model: "Estoque-AI",
       tools_used: ["consultar_banco_de_dados"],
     });
 
@@ -45,7 +45,7 @@ describe("AssistantChat", () => {
       [],
     );
     expect(
-      screen.getByText("sabia-4 · consultou banco de dados"),
+      screen.getByText("Estoque-AI · consultou banco de dados"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Mensagem para o assistente")).toHaveValue("");
   });
@@ -70,7 +70,7 @@ describe("AssistantChat", () => {
   it("sends one of the suggested questions", async () => {
     mockedSend.mockResolvedValue({
       reply: "Resposta sugerida",
-      model: "sabia-4",
+      model: "Estoque-AI",
       tools_used: [],
     });
 

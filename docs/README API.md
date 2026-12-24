@@ -166,9 +166,11 @@ admin
 #### 7.1 Auth
 
 ##### POST /auth/login
+
 Realiza login e retorna um access token JWT.
 
 ##### POST /auth/register
+
 Cria um novo usuário. Apenas administradores podem executar esta operação.
 
 ---
@@ -176,6 +178,7 @@ Cria um novo usuário. Apenas administradores podem executar esta operação.
 #### 7.2 Product
 
 ##### GET /product/{code}
+
 Retorna um produto pelo código.
 
 Exemplo:
@@ -190,9 +193,11 @@ curl -X GET "http://localhost:8000/product/1001" \
 #### 7.3 Shelflife (vencimentos)
 
 ##### GET /shelflife/
+
 Lista vencimentos cadastrados.
 
 ##### POST /shelflife/
+
 Cria um vencimento.
 
 Body:
@@ -207,6 +212,7 @@ Body:
 ```
 
 ##### PUT /shelflife/
+
 Edita a quantidade de um vencimento existente.
 
 Body:
@@ -219,6 +225,7 @@ Body:
 ```
 
 ##### DELETE /shelflife/{id}
+
 Remove um vencimento.
 
 ---
@@ -226,6 +233,7 @@ Remove um vencimento.
 #### 7.4 Damaged (avarias)
 
 ##### POST /damaged/
+
 Cria um registro de avaria.
 
 Body:
@@ -243,6 +251,7 @@ Body:
 ```
 
 ##### POST /damaged/type
+
 Cria um tipo de avaria.
 
 Body:
@@ -254,6 +263,7 @@ Body:
 ```
 
 ##### POST /damaged/origin
+
 Cria uma origem de avaria.
 
 Body:
@@ -265,6 +275,7 @@ Body:
 ```
 
 ##### POST /damaged/{damaged_id}/photos
+
 Envia uma ou mais fotos relacionadas a uma avaria.
 
 Uso com multipart/form-data:
@@ -277,24 +288,31 @@ curl -X POST "http://localhost:8000/damaged/1/photos" \
 ```
 
 ##### GET /damaged/
+
 Lista avarias do mês atual.
 
 ##### GET /damaged/photo/{damaged_id}
+
 Retorna os metadados das fotos da avaria.
 
 ##### GET /damaged/between?date1=2026-01-01&date2=2026-08-31
+
 Filtra avarias por intervalo de datas.
 
 ##### GET /damaged/type/
+
 Lista tipos de avaria.
 
 ##### GET /damaged/type/{id}
+
 Busca um tipo de avaria por ID.
 
 ##### GET /damaged/origin/
+
 Lista origens de avaria.
 
 ##### GET /damaged/origin/{id}
+
 Busca uma origem por ID.
 
 ---
@@ -302,12 +320,15 @@ Busca uma origem por ID.
 #### 7.5 Conference (conferências)
 
 ##### GET /conference/
+
 Retorna conferências do mês atual.
 
 ##### GET /conference/between?date1=2026-01-01&date2=2026-08-31
+
 Filtra conferências por data.
 
 ##### POST /conference/
+
 Cria uma conferência.
 
 Body:
@@ -323,6 +344,7 @@ Body:
 ```
 
 ##### DELETE /conference/{conference_id}
+
 Remove uma conferência, desde que o usuário que criou tenha permissão.
 
 ---
@@ -330,9 +352,11 @@ Remove uma conferência, desde que o usuário que criou tenha permissão.
 #### 7.6 Local
 
 ##### GET /local/
+
 Lista unidades/locais.
 
 ##### POST /local/
+
 Cria um novo local.
 
 Body:
@@ -348,9 +372,11 @@ Body:
 #### 7.7 Profile
 
 ##### GET /profile/
+
 Retorna o perfil do usuário autenticado.
 
 ##### PUT /profile/change-password
+
 Altera a senha do usuário autenticado.
 
 Body:
@@ -363,6 +389,7 @@ Body:
 ```
 
 ##### POST /profile/upload-photo
+
 Envia foto de perfil.
 
 Uso com multipart/form-data:
@@ -374,6 +401,7 @@ curl -X POST "http://localhost:8000/profile/upload-photo" \
 ```
 
 ##### GET /profile/photo
+
 Retorna a foto de perfil do usuário autenticado.
 
 ---
@@ -381,6 +409,7 @@ Retorna a foto de perfil do usuário autenticado.
 #### 7.8 Target (metas/conferências por período)
 
 ##### POST /target/conference/
+
 Cria um alvo/meta de conferência para um mês.
 
 Body:
@@ -395,6 +424,7 @@ Body:
 ```
 
 ##### GET /target/conference/{moth}
+
 Busca metas de conferência para um mês específico.
 
 Exemplo:
@@ -409,15 +439,19 @@ curl "http://localhost:8000/target/conference/2026-08" \
 #### 7.9 Work Conference
 
 ##### GET /work_conference/
+
 Lista work conferences do usuário autenticado.
 
 ##### GET /work_conference/items/
+
 Lista itens de work conferences completadas do usuário autenticado.
 
 ##### GET /work_conference/items/{work_id}
+
 Retorna itens de uma work conference específica.
 
 ##### POST /work_conference/
+
 Cria uma nova work conference.
 
 Body:
@@ -430,6 +464,7 @@ Body:
 ```
 
 ##### PATCH /work_conference/items/batch
+
 Atualiza em lote os itens de uma work conference.
 
 Exemplo de payload:
@@ -453,12 +488,15 @@ Exemplo de payload:
 #### 7.10 Message / Warning
 
 ##### GET /message/mailbox
+
 Retorna mensagens recebidas pelo usuário autenticado.
 
 ##### GET /message/{message_id}
+
 Busca uma mensagem por ID.
 
 ##### POST /message/
+
 Cria uma mensagem direta.
 
 Body:
@@ -473,6 +511,7 @@ Body:
 ```
 
 ##### POST /message/mailsystem
+
 Envia mensagens para todos os usuários.
 
 Body:
@@ -486,6 +525,7 @@ Body:
 ```
 
 ##### PUT /message/{message_id}
+
 Atualiza leitura/aceite de uma mensagem.
 
 Body:
@@ -498,6 +538,7 @@ Body:
 ```
 
 ##### POST /warning/
+
 Cria um aviso para um usuário.
 
 Body:
@@ -511,6 +552,7 @@ Body:
 ```
 
 ##### GET /warning/
+
 Lista os avisos do usuário autenticado.
 
 ---
@@ -518,6 +560,7 @@ Lista os avisos do usuário autenticado.
 #### 7.11 Receipt (recebimentos)
 
 ##### POST /receipt/
+
 Cria um recebimento. Aceita `multipart/form-data`.
 
 Campos:
@@ -543,18 +586,23 @@ curl -X POST "http://localhost:8000/receipt/" \
 ```
 
 ##### GET /receipt/
+
 Lista recebimentos.
 
 ##### GET /receipt/id/{receipt_id}
+
 Busca um recebimento por ID.
 
 ##### PATCH /receipt/{receipt_id}
+
 Marca um recebimento como completo.
 
 ##### PATCH /receipt/{receipt_id}/photo/
+
 Atualiza a foto de um recebimento.
 
 ##### DELETE /receipt/{receipt_id}
+
 Remove um recebimento e os pontos relacionados.
 
 ---
@@ -562,6 +610,7 @@ Remove um recebimento e os pontos relacionados.
 #### 7.12 Rank / Pontos
 
 ##### GET /rank/
+
 Retorna registros de pontuação, com filtros opcionais.
 
 Query params:
@@ -573,6 +622,7 @@ date2
 ```
 
 ##### GET /rank/points/{date_str}
+
 Busca pontos de um mês específico.
 
 Exemplo:
@@ -587,6 +637,7 @@ curl "http://localhost:8000/rank/points/2026-08" \
 #### 7.13 Logs
 
 ##### GET /logs/
+
 Lista logs com filtros opcionais.
 
 Query params:
@@ -602,22 +653,28 @@ date2
 #### 7.14 Admin
 
 ##### Recebimento administrativo (`/receipt/admin`)
+
 Documentação exclusiva em [seção de administração de recebimento](#doc-admin-receipt).
 
 ##### Aprovação de avarias, conferências e tasks (`/damaged/admin`, `/conference/admin`, `/task/admin/tasks`)
+
 Todo cadastro destes módulos nasce pendente e só pontua após aprovação do administrador.
 Guia de integração para frontend e Android em [seção de aprovação](#doc-approval).
 
 ##### GET /admin/logged-users
+
 Lista usuários atualmente autenticados (apenas admin).
 
 ##### GET /admin/login-history
+
 Lista histórico de logins (apenas admin).
 
 ##### GET /admin/users
+
 Lista usuários do sistema (apenas admin).
 
 ##### POST /admin/upload-products/
+
 Importa produtos via Excel `.xlsx` ou `.xls`.
 
 Colunas esperadas:
@@ -634,6 +691,7 @@ COD.BARRAS
 #### 7.15 Audit
 
 ##### GET /audit/
+
 Busca conferências relacionadas a um `code_product`.
 
 Exemplo:
@@ -648,6 +706,7 @@ curl "http://localhost:8000/audit/?code_product=1001" \
 #### 7.16 External
 
 ##### GET /external/shelflife/visualization
+
 Retorna dados de vencimentos para uso externo.
 
 ---
@@ -824,26 +883,31 @@ API backend desenvolvida em **FastAPI** e **SQLModel** para gestão operacional 
 ### 1. Visão Geral da Arquitetura
 
 #### 1.1 Stack Tecnológica
-* **Framework Web**: FastAPI (Python 3.11+)
-* **ORM & Modelagem**: SQLModel + SQLAlchemy (compatível com PostgreSQL e SQLite)
-* **Autenticação**: JWT (`HS256`, expiração padrão de 120 minutos)
-* **Criptografia de Senhas**: Argon2 via `passlib.context.CryptContext`
-* **Processamento de Planilhas**: Pandas / Openpyxl (`.xlsx`, `.xls`)
-* **Armazenamento de Arquivos**: Diretório local `/uploads` servido estaticamente (`StaticFiles`)
+
+- **Framework Web**: FastAPI (Python 3.11+)
+- **ORM & Modelagem**: SQLModel + SQLAlchemy (compatível com PostgreSQL e SQLite)
+- **Autenticação**: JWT (`HS256`, expiração padrão de 120 minutos)
+- **Criptografia de Senhas**: Argon2 via `passlib.context.CryptContext`
+- **Processamento de Planilhas**: Pandas / Openpyxl (`.xlsx`, `.xls`)
+- **Armazenamento de Arquivos**: Diretório local `/uploads` servido estaticamente (`StaticFiles`)
 
 #### 1.2 Padrão de Autenticação
+
 A grande maioria das rotas exige o cabeçalho HTTP:
+
 ```http
 Authorization: Bearer <token_jwt>
 ```
+
 O payload do token JWT transporta os seguintes atributos do usuário:
-* `sub` (username)
-* `id` (int)
-* `name` (str)
-* `email` (str)
-* `local` (int - ID da filial)
-* `admin` (int/bool - flag de privilégio administrativo)
-* `profile_photo` (caminho da imagem)
+
+- `sub` (username)
+- `id` (int)
+- `name` (str)
+- `email` (str)
+- `local` (int - ID da filial)
+- `admin` (int/bool - flag de privilégio administrativo)
+- `profile_photo` (caminho da imagem)
 
 ---
 
@@ -851,15 +915,15 @@ O payload do token JWT transporta os seguintes atributos do usuário:
 
 O sistema pontua operadores pelas ações realizadas e possui uma regra anti-fraude/anti-duplicidade em janelas de tempo (`Validation_Point_Rank`):
 
-| Ação | Pontos | Janela de Validação | Regra de Negócio |
-| :--- | :---: | :---: | :--- |
-| **Criar Conferência** | **+2** | $\pm 5\text{ dias}$ | Não pontua se o mesmo produto já foi conferido na mesma filial nos últimos 5 dias. |
-| **Criar Vencimento** | **+5** | $\pm 5\text{ dias}$ | Não pontua se o mesmo produto já foi cadastrado na mesma filial nos últimos 5 dias. |
-| **Editar Vencimento** | **+1** | $\pm 2\text{ dias}$ | Pontua pela atualização de validade/quantidade respeitando a janela de 2 dias. |
-| **Criar Avaria** | **+5** | $\pm 5\text{ dias}$ | Não pontua se o produto já teve avaria lançada na mesma filial nos últimos 5 dias. |
-| **Concluir Task** | **+5** | Única vez por task | Pontua na 1ª conclusão da task (`completed = True`). Não pontua novamente em reenvios; registro usa `action_id = task.id`. |
-| **Conferir produto na task** | **+3** (por produto) | $\pm 5\text{ dias}$ | Concedido por produto presente na task concluída. Não pontua se o mesmo produto já foi conferido por task na mesma filial nos últimos 5 dias; registro usa `action_id = item.id`. |
-| **Finalizar Recebimento** | **+10** | Mesmo dia (`days=0`) | Pontua na conclusão do lote de recebimento (código reservado `555555`). |
+| Ação                         |        Pontos        | Janela de Validação  | Regra de Negócio                                                                                                                                                                  |
+| :--------------------------- | :------------------: | :------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Criar Conferência**        |        **+2**        | $\pm 5\text{ dias}$  | Não pontua se o mesmo produto já foi conferido na mesma filial nos últimos 5 dias.                                                                                                |
+| **Criar Vencimento**         |        **+5**        | $\pm 5\text{ dias}$  | Não pontua se o mesmo produto já foi cadastrado na mesma filial nos últimos 5 dias.                                                                                               |
+| **Editar Vencimento**        |        **+1**        | $\pm 2\text{ dias}$  | Pontua pela atualização de validade/quantidade respeitando a janela de 2 dias.                                                                                                    |
+| **Criar Avaria**             |        **+5**        | $\pm 5\text{ dias}$  | Não pontua se o produto já teve avaria lançada na mesma filial nos últimos 5 dias.                                                                                                |
+| **Concluir Task**            |        **+5**        |  Única vez por task  | Pontua na 1ª conclusão da task (`completed = True`). Não pontua novamente em reenvios; registro usa `action_id = task.id`.                                                        |
+| **Conferir produto na task** | **+3** (por produto) | $\pm 5\text{ dias}$  | Concedido por produto presente na task concluída. Não pontua se o mesmo produto já foi conferido por task na mesma filial nos últimos 5 dias; registro usa `action_id = item.id`. |
+| **Finalizar Recebimento**    |       **+10**        | Mesmo dia (`days=0`) | Pontua na conclusão do lote de recebimento (código reservado `555555`).                                                                                                           |
 
 > **Estorno Automático**: Ao deletar qualquer registro de conferência, vencimento, avaria, recebimento **ou task**, os pontos atribuídos são **automaticamente cancelados e removidos do banco**, garantindo a integridade do ranking.
 
@@ -872,169 +936,197 @@ O sistema pontua operadores pelas ações realizadas e possui uma regra anti-fra
 #### 3.1 Módulo: Autenticação (`/auth`)
 
 ##### `POST /auth/login`
+
 Autentica o usuário e gera o token de acesso.
-* **Autenticação**: Pública
-* **Request Body (JSON)**:
+
+- **Autenticação**: Pública
+- **Request Body (JSON)**:
   ```json
   {
     "username": "operador1",
     "password": "senhaSegura123"
   }
   ```
-* **Respostas**:
-  * `200 OK`:
+- **Respostas**:
+  - `200 OK`:
     ```json
     {
       "access_token": "eyJhbGciOiJIUzI1Ni...",
       "token_type": "bearer"
     }
     ```
-  * `401 Unauthorized`: `{"detail": "Credenciais inválidas"}`
-* **Regras de Negócio**:
-  * Validação de hash com Argon2.
-  * Registra tentativa em `loginhistory` (com IP e hostname).
-  * Cria sessão ativa em `activesession` com expiração de 120 minutos.
+  - `401 Unauthorized`: `{"detail": "Credenciais inválidas"}`
+- **Regras de Negócio**:
+  - Validação de hash com Argon2.
+  - Registra tentativa em `loginhistory` (com IP e hostname).
+  - Cria sessão ativa em `activesession` com expiração de 120 minutos.
 
 ---
 
 ##### `POST /auth/register`
+
 Cadastra um novo usuário no sistema.
-* **Autenticação**: Bearer Token (**Apenas Admin**)
-* **Query Params**: `username`, `password`, `local` (int), `name`, `email`, `admin` (int: 0 ou 1)
-* **Respostas**:
-  * `200 OK`: `{"id": 2, "username": "operador2"}`
-  * `400 Bad Request`: `{"detail": "Usuário já existe"}`
-  * `403 Forbidden`: `{"detail": "Apenas administradores podem criar usuários."}`
-* **Regras de Negócio**:
-  * Restrito a usuários com `admin != 0`.
-  * `username` único no banco.
-  * Senha criptografada com Argon2 antes de persistir.
+
+- **Autenticação**: Bearer Token (**Apenas Admin**)
+- **Query Params**: `username`, `password`, `local` (int), `name`, `email`, `admin` (int: 0 ou 1)
+- **Respostas**:
+  - `200 OK`: `{"id": 2, "username": "operador2"}`
+  - `400 Bad Request`: `{"detail": "Usuário já existe"}`
+  - `403 Forbidden`: `{"detail": "Apenas administradores podem criar usuários."}`
+- **Regras de Negócio**:
+  - Restrito a usuários com `admin != 0`.
+  - `username` único no banco.
+  - Senha criptografada com Argon2 antes de persistir.
 
 ---
 
 #### 3.2 Módulo: Administração (`/admin`)
 
 ##### `GET /admin/logged-users`
+
 Lista todos os usuários com sessões ativas no momento (`expires_at > now`).
-* **Autenticação**: Bearer Token (**Apenas Admin**)
-* **Respostas**:
-  * `200 OK`: Lista com ID, nome, username, IP, hostname, login_time e expires_at.
-  * `403 Forbidden`: Acesso não autorizado.
+
+- **Autenticação**: Bearer Token (**Apenas Admin**)
+- **Respostas**:
+  - `200 OK`: Lista com ID, nome, username, IP, hostname, login_time e expires_at.
+  - `403 Forbidden`: Acesso não autorizado.
 
 ---
 
 ##### `GET /admin/login-history`
+
 Consulta o histórico completo de tentativas de login.
-* **Autenticação**: Bearer Token (**Apenas Admin**)
-* **Respostas**:
-  * `200 OK`: Lista de registros de `LoginHistory` ordenados por `created_at DESC`.
+
+- **Autenticação**: Bearer Token (**Apenas Admin**)
+- **Respostas**:
+  - `200 OK`: Lista de registros de `LoginHistory` ordenados por `created_at DESC`.
 
 ---
 
 ##### `GET /admin/users`
+
 Lista todos os usuários cadastrados sem expor o hash da senha.
-* **Autenticação**: Bearer Token (**Apenas Admin**)
-* **Respostas**:
-  * `200 OK`: Lista de objetos `User` com exclusão do campo `password`.
+
+- **Autenticação**: Bearer Token (**Apenas Admin**)
+- **Respostas**:
+  - `200 OK`: Lista de objetos `User` com exclusão do campo `password`.
 
 ---
 
 ##### `POST /admin/upload-products/`
+
 Importa ou atualiza o catálogo de produtos em massa via planilha Excel.
-* **Autenticação**: Bearer Token (**Apenas Admin**)
-* **Content-Type**: `multipart/form-data` (`file`: `.xlsx` ou `.xls`)
-* **Colunas Obrigatórias na Planilha**:
+
+- **Autenticação**: Bearer Token (**Apenas Admin**)
+- **Content-Type**: `multipart/form-data` (`file`: `.xlsx` ou `.xls`)
+- **Colunas Obrigatórias na Planilha**:
   1. `Código`
   2. `Nome do Produto`
   3. `Matriz Minimo` (Preço)
   4. `COD.BARRAS`
-* **Respostas**:
-  * `200 OK`: `{"message": "Processamento concluído: X produtos atualizados/cadastrados, Y produtos ignorados por não ter código."}`
-* **Regras de Negócio**:
-  * Linhas sem `Código` são ignoradas.
-  * Se `COD.BARRAS` estiver vazio, assume o valor do `Código`.
-  * Realiza **upsert**: atualiza produtos existentes ou insere novos.
+- **Respostas**:
+  - `200 OK`: `{"message": "Processamento concluído: X produtos atualizados/cadastrados, Y produtos ignorados por não ter código."}`
+- **Regras de Negócio**:
+  - Linhas sem `Código` são ignoradas.
+  - Se `COD.BARRAS` estiver vazio, assume o valor do `Código`.
+  - Realiza **upsert**: atualiza produtos existentes ou insere novos.
 
 ---
 
 #### 3.3 Módulo: Perfil do Usuário (`/profile`)
 
 ##### `GET /profile/`
+
 Retorna os dados cadastrais do usuário autenticado.
-* **Autenticação**: Bearer Token
-* **Respostas**:
-  * `200 OK`: `{"username": "...", "email": "...", "name": "...", "profile_photo": "..."}`
+
+- **Autenticação**: Bearer Token
+- **Respostas**:
+  - `200 OK`: `{"username": "...", "email": "...", "name": "...", "profile_photo": "..."}`
 
 ---
 
 ##### `PUT /profile/change-password`
+
 Altera a senha da conta autenticada.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "password": "senhaAtual123",
     "new_password": "novaSenha456"
   }
   ```
-* **Respostas**:
-  * `200 OK`: `{"Menssage": "Password updated!"}`
-  * `404 Not Found`: `{"detail": "Password wrong!"}` (quando a senha atual não confere).
+- **Respostas**:
+  - `200 OK`: `{"Menssage": "Password updated!"}`
+  - `404 Not Found`: `{"detail": "Password wrong!"}` (quando a senha atual não confere).
 
 ---
 
 ##### `POST /profile/upload-photo`
+
 Envia e atualiza a foto de perfil do usuário.
-* **Autenticação**: Bearer Token
-* **Content-Type**: `multipart/form-data` (`file`)
-* **Regras de Negócio**:
-  * Valida se `content_type` inicia com `image/`.
-  * Salva o arquivo em `uploads/user_{id}.{ext}` e atualiza o campo `profile_photo`.
+
+- **Autenticação**: Bearer Token
+- **Content-Type**: `multipart/form-data` (`file`)
+- **Regras de Negócio**:
+  - Valida se `content_type` inicia com `image/`.
+  - Salva o arquivo em `uploads/user_{id}.{ext}` e atualiza o campo `profile_photo`.
 
 ---
 
 ##### `GET /profile/photo`
+
 Retorna o binário da foto de perfil do usuário autenticado (`FileResponse`).
-* **Autenticação**: Bearer Token
-* **Respostas**: Arquivo de imagem ou `404 Not Found`.
+
+- **Autenticação**: Bearer Token
+- **Respostas**: Arquivo de imagem ou `404 Not Found`.
 
 ---
 
 #### 3.4 Módulo: Produtos (`/product`)
 
 ##### `GET /product/{code}`
+
 Busca um produto específico pelo código único interno.
-* **Autenticação**: Bearer Token
-* **Respostas**:
-  * `200 OK`: `{"id": 1, "code": 1001, "name": "Café 500g", "barCode": "7891234567890", "price": 12.50}`
-  * `404 Not Found`: `{"detail": "Product not found"}`
+
+- **Autenticação**: Bearer Token
+- **Respostas**:
+  - `200 OK`: `{"id": 1, "code": 1001, "name": "Café 500g", "barCode": "7891234567890", "price": 12.50}`
+  - `404 Not Found`: `{"detail": "Product not found"}`
 
 ---
 
 #### 3.5 Módulo: Conferência de Estoque (`/conference`)
 
 ##### `GET /conference/`
+
 Retorna as conferências cadastradas desde o primeiro dia do mês corrente.
-* **Autenticação**: Bearer Token
-* **Respostas**: Lista de conferências do mês.
+
+- **Autenticação**: Bearer Token
+- **Respostas**: Lista de conferências do mês.
 
 ---
 
 ##### `GET /conference/between`
+
 Filtra conferências por intervalo de datas e opcionalmente por usuário criador.
-* **Autenticação**: Bearer Token
-* **Query Params**:
-  * `date1` (date: `YYYY-MM-DD`, obrigatório)
-  * `date2` (date: `YYYY-MM-DD`, obrigatório)
-  * `user` (int, opcional): ID do usuário criador.
-* **Respostas**: Lista de conferências filtradas.
+
+- **Autenticação**: Bearer Token
+- **Query Params**:
+  - `date1` (date: `YYYY-MM-DD`, obrigatório)
+  - `date2` (date: `YYYY-MM-DD`, obrigatório)
+  - `user` (int, opcional): ID do usuário criador.
+- **Respostas**: Lista de conferências filtradas.
 
 ---
 
 ##### `POST /conference/`
+
 Cadastra uma nova conferência pontual de produto.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "product_code": 1001,
@@ -1044,8 +1136,8 @@ Cadastra uma nova conferência pontual de produto.
     "date_": "2026-08-21"
   }
   ```
-* **Respostas**: Objeto `Conference` criado.
-* **Regras de Negócio**:
+- **Respostas**: Objeto `Conference` criado.
+- **Regras de Negócio**:
   1. $\text{Diferença} = \text{quantity\_real} - \text{quantity\_system}$ (arredondado para 3 casas decimais).
   2. $\text{Custo Total} = \text{Diferença} \times \text{Preço Unitário}$ (arredondado para 2 casas decimais).
   3. Preenche `product_name` do produto e `created_by` com o nome do usuário logado.
@@ -1055,53 +1147,61 @@ Cadastra uma nova conferência pontual de produto.
 ---
 
 ##### `DELETE /conference/{conference_id}`
+
 Exclui uma conferência.
-* **Autenticação**: Bearer Token
-* **Respostas**:
-  * `200 OK`: `{"message": "Conferência deletada com sucesso"}`
-  * `403 Forbidden`: `{"detail": "Sem permissão para deletar"}` (se o usuário logado não foi quem criou).
-  * `404 Not Found`: `{"detail": "Conferência não encontrada"}`
-* **Regras de Negócio**:
-  * Apenas o criador original pode deletar.
-  * Estorna os pontos associados do ranking (janela de 3 dias).
-  * Cria log de auditoria com a ação `Excluir`.
+
+- **Autenticação**: Bearer Token
+- **Respostas**:
+  - `200 OK`: `{"message": "Conferência deletada com sucesso"}`
+  - `403 Forbidden`: `{"detail": "Sem permissão para deletar"}` (se o usuário logado não foi quem criou).
+  - `404 Not Found`: `{"detail": "Conferência não encontrada"}`
+- **Regras de Negócio**:
+  - Apenas o criador original pode deletar.
+  - Estorna os pontos associados do ranking (janela de 3 dias).
+  - Cria log de auditoria com a ação `Excluir`.
 
 ---
 
 #### 3.6 Módulo: Auditoria de Estoque (`/audit`)
 
 ##### `GET /audit/?code_product={code_product}`
+
 Lista todo o histórico de conferências de determinado produto por ordem decrescente de data.
-* **Autenticação**: Bearer Token
-* **Respostas**: Lista de conferências do produto.
+
+- **Autenticação**: Bearer Token
+- **Respostas**: Lista de conferências do produto.
 
 ---
 
 #### 3.7 Módulo: Lotes de Trabalho para Conferência (`/work_conference`)
 
 ##### `POST /work_conference/`
+
 Gera uma nova ordem de conferência com produtos sorteados aleatoriamente.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "quantity": 10,
     "local": 1
   }
   ```
-* **Respostas**:
-  * `200 OK`: Objeto `work_conference` e lista de `work_items`.
-  * `400 Bad Request`: Sem produtos disponíveis ou todos já foram conferidos nos últimos 30 dias.
-* **Regras de Negócio**:
-  * **Sorteio Inteligente**: Exclui qualquer produto conferido nos últimos 30 dias (`Work_Conference_Item.created_date >= now - 30 dias`).
-  * Sorteia `quantity` produtos válidos aleatoriamente e inicializa os itens com valores nulos/pendentes.
+- **Respostas**:
+  - `200 OK`: Objeto `work_conference` e lista de `work_items`.
+  - `400 Bad Request`: Sem produtos disponíveis ou todos já foram conferidos nos últimos 30 dias.
+- **Regras de Negócio**:
+  - **Sorteio Inteligente**: Exclui qualquer produto conferido nos últimos 30 dias (`Work_Conference_Item.created_date >= now - 30 dias`).
+  - Sorteia `quantity` produtos válidos aleatoriamente e inicializa os itens com valores nulos/pendentes.
 
 ---
 
 ##### `PATCH /work_conference/items/batch`
+
 Atualiza itens de conferência em lote ou inativa produtos.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON - Lista de Objetos)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON - Lista de Objetos)**:
   ```json
   [
     {
@@ -1115,46 +1215,56 @@ Atualiza itens de conferência em lote ou inativa produtos.
     }
   ]
   ```
-* **Respostas**: Resumo de itens atualizados, excluídos e conferências concluídas.
-* **Regras de Negócio**:
-  * Se `active: false`, o item é **excluído** do banco de dados.
-  * Atualiza `quantity_system` e `quantity_real` dos demais itens.
-  * Recalcula a quantidade real restante da conferência (`Work_Conference.quantity`) e marca como `completed = True`.
+- **Respostas**: Resumo de itens atualizados, excluídos e conferências concluídas.
+- **Regras de Negócio**:
+  - Se `active: false`, o item é **excluído** do banco de dados.
+  - Atualiza `quantity_system` e `quantity_real` dos demais itens.
+  - Recalcula a quantidade real restante da conferência (`Work_Conference.quantity`) e marca como `completed = True`.
 
 ---
 
 ##### `GET /work_conference/`
+
 Lista todas as Work Conferences pertencentes ao usuário autenticado.
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `GET /work_conference/items/`
+
 Retorna todos os itens de conferências **finalizadas** (`completed == True`) do usuário autenticado, com filtro opcional por período (`date1` e `date2`).
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `GET /work_conference/items/{work_id}`
+
 Retorna os itens de uma conferência específica.
-* **Autenticação**: Bearer Token
-* **Regra de Negócio**: Valida se o lote pertence ao usuário autenticado (retorna `404` caso não pertença).
+
+- **Autenticação**: Bearer Token
+- **Regra de Negócio**: Valida se o lote pertence ao usuário autenticado (retorna `404` caso não pertença).
 
 ---
 
 #### 3.8 Módulo: Vencimentos / Validades (`/shelflife` e `/external`)
 
 ##### `GET /shelflife/`
+
 Lista todos os vencimentos cadastrados.
-* **Autenticação**: Bearer Token
-* **Respostas**: Lista de registros `Shelflife` ou `404 Not Found`.
+
+- **Autenticação**: Bearer Token
+- **Respostas**: Lista de registros `Shelflife` ou `404 Not Found`.
 
 ---
 
 ##### `POST /shelflife/`
+
 Cadastra um novo produto no controle de validade.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "product_code": 1001,
@@ -1163,8 +1273,8 @@ Cadastra um novo produto no controle de validade.
     "local": 1
   }
   ```
-* **Respostas**: `200 OK`
-* **Regras de Negócio**:
+- **Respostas**: `200 OK`
+- **Regras de Negócio**:
   1. Busca o nome do produto no catálogo.
   2. Registra log de auditoria (`Cadastrar`).
   3. Atribui **+5 pontos** no ranking ($\pm 5\text{ dias}$).
@@ -1173,44 +1283,52 @@ Cadastra um novo produto no controle de validade.
 ---
 
 ##### `PUT /shelflife/`
+
 Atualiza a quantidade de um vencimento já existente.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "id": 10,
     "quantity": 15.0
   }
   ```
-* **Regras de Negócio**:
-  * Atualiza a quantidade e o campo `last_mod` (UTC).
-  * Concede **+1 ponto** no ranking ($\pm 2\text{ dias}$).
-  * Registra log com a alteração realizada.
+- **Regras de Negócio**:
+  - Atualiza a quantidade e o campo `last_mod` (UTC).
+  - Concede **+1 ponto** no ranking ($\pm 2\text{ dias}$).
+  - Registra log com a alteração realizada.
 
 ---
 
 ##### `DELETE /shelflife/{id}`
+
 Exclui um registro de vencimento.
-* **Autenticação**: Bearer Token
-* **Regras de Negócio**:
-  * Deleta o registro do banco.
-  * Cria log de auditoria (`Excluir`).
-  * Estorna os pontos concedidos (janela de 5 dias).
+
+- **Autenticação**: Bearer Token
+- **Regras de Negócio**:
+  - Deleta o registro do banco.
+  - Cria log de auditoria (`Excluir`).
+  - Estorna os pontos concedidos (janela de 5 dias).
 
 ---
 
 ##### `GET /external/shelflife/visualization`
+
 Endpoint público para consulta e visualização externa de vencimentos.
-* **Autenticação**: Nenhuma
+
+- **Autenticação**: Nenhuma
 
 ---
 
 #### 3.9 Módulo: Avarias (`/damaged`)
 
 ##### `POST /damaged/`
+
 Registra uma nova avaria de produto.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "product_code": 1001,
@@ -1222,60 +1340,72 @@ Registra uma nova avaria de produto.
     "local": 1
   }
   ```
-* **Regras de Negócio**:
-  * Calcula custo unitário (`cost = product.price`) e custo total (`cost_total = quantity * product.price`).
-  * Registra log de auditoria (`Cadastrar`).
-  * Concede **+5 pontos** no ranking ($\pm 5\text{ dias}$).
+- **Regras de Negócio**:
+  - Calcula custo unitário (`cost = product.price`) e custo total (`cost_total = quantity * product.price`).
+  - Registra log de auditoria (`Cadastrar`).
+  - Concede **+5 pontos** no ranking ($\pm 5\text{ dias}$).
 
 ---
 
 ##### `POST /damaged/{damaged_id}/photos`
+
 Upload de uma ou mais fotos da avaria.
-* **Autenticação**: Bearer Token
-* **Content-Type**: `multipart/form-data` (`files`: lista de imagens)
-* **Regras de Negócio**:
-  * Valida extensões: `jpg`, `jpeg`, `png`, `webp`.
-  * Cria diretório dedicado: `uploads/damaged_photos/{damaged_id}/`.
-  * Salva os arquivos com nomes UUID únicos e cria registros em `DamagedProductPhoto`.
-  * Rollback e limpeza automática em caso de erro.
+
+- **Autenticação**: Bearer Token
+- **Content-Type**: `multipart/form-data` (`files`: lista de imagens)
+- **Regras de Negócio**:
+  - Valida extensões: `jpg`, `jpeg`, `png`, `webp`.
+  - Cria diretório dedicado: `uploads/damaged_photos/{damaged_id}/`.
+  - Salva os arquivos com nomes UUID únicos e cria registros em `DamagedProductPhoto`.
+  - Rollback e limpeza automática em caso de erro.
 
 ---
 
 ##### `GET /damaged/`
+
 Lista as avarias registradas a partir do primeiro dia do mês atual.
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `GET /damaged/photo/{damaged_id}`
+
 Retorna metadados e URLs de todas as fotos vinculadas a uma avaria.
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `GET /damaged/between`
+
 Filtra avarias por intervalo de datas (`date1` e `date2`).
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `DELETE /damaged/{id}`
+
 Exclui a avaria, suas fotos no banco e arquivos no disco.
-* **Autenticação**: Bearer Token
-* **Regras de Negócio**:
-  * Remove todos os arquivos do disco na pasta `uploads/damaged_photos/{id}/` e deleta o diretório.
-  * Deleta registros de fotos e da avaria.
-  * Registra log de auditoria (`Excluir`).
-  * Estorna os 5 pontos do ranking (janela de 5 dias).
+
+- **Autenticação**: Bearer Token
+- **Regras de Negócio**:
+  - Remove todos os arquivos do disco na pasta `uploads/damaged_photos/{id}/` e deleta o diretório.
+  - Deleta registros de fotos e da avaria.
+  - Registra log de auditoria (`Excluir`).
+  - Estorna os 5 pontos do ranking (janela de 5 dias).
 
 ---
 
 ##### `POST /damaged/type` & `GET /damaged/type/` & `GET /damaged/type/{id}`
+
 Cadastro e consulta de tipos de avarias (ex: Quebra, Vencimento, Rasgado).
 
 ---
 
 ##### `POST /damaged/origin` & `GET /damaged/origin/` & `GET /damaged/origin/{id}`
+
 Cadastro e consulta de origens de avarias (ex: Transporte, Loja, Depósito).
 
 ---
@@ -1287,87 +1417,103 @@ Cadastro e consulta de origens de avarias (ex: Transporte, Loja, Depósito).
 O recebimento de mercadorias é estruturado como um **conjunto de múltiplos produtos recebidos ao longo do dia** em cada filial, suportando produtos cadastrados e produtos novos, contagem física vs. sistema, e múltiplas fotos na **baia de recebimento** e na **prateleira**.
 
 ##### `POST /receipt/`
+
 Abre um novo lote (cabeçalho) de recebimento para a filial do operador.
-* **Autenticação**: Bearer Token
-* **Content-Type**: `application/json` (também aceita `multipart/form-data`)
-* **Body**: `local` (int, opcional — padrão: filial do token), `created_date` (date, opcional — padrão: hoje UTC), `observations` (str, opcional). `user_id`/`user_name` são aceitos por compatibilidade, mas o backend usa o usuário autenticado.
-* **Retorno**: objeto `ReceiptRead` do lote criado (`completed: false`).
-* **Regra**: consulte `GET /receipt/today` antes para reaproveitar um lote aberto. Para o lote de hoje, omita `created_date` (o backend usa a data UTC, a mesma de `/receipt/today`).
+
+- **Autenticação**: Bearer Token
+- **Content-Type**: `application/json` (também aceita `multipart/form-data`)
+- **Body**: `local` (int, opcional — padrão: filial do token), `created_date` (date, opcional — padrão: hoje UTC), `observations` (str, opcional). `user_id`/`user_name` são aceitos por compatibilidade, mas o backend usa o usuário autenticado.
+- **Retorno**: objeto `ReceiptRead` do lote criado (`completed: false`).
+- **Regra**: consulte `GET /receipt/today` antes para reaproveitar um lote aberto. Para o lote de hoje, omita `created_date` (o backend usa a data UTC, a mesma de `/receipt/today`).
 
 ---
 
 ##### `GET /receipt/product-info/{code}`
+
 Consulta rápida para auto-completar o formulário de recebimento no frontend.
-* **Autenticação**: Bearer Token
-* **Query Params**: `local` (opcional, filial de estoque)
-* **Retorno**: `{ found: bool, code: str, name: str, quantity_system: float, is_new_product: bool, barcodes: list }`
+
+- **Autenticação**: Bearer Token
+- **Query Params**: `local` (opcional, filial de estoque)
+- **Retorno**: `{ found: bool, code: str, name: str, quantity_system: float, is_new_product: bool, barcodes: list }`
 
 ---
 
 ##### `POST /receipt/items` (ou `POST /receipt/{receipt_id}/items`)
+
 Submete o formulário de recebimento de um produto com fotos.
-* **Autenticação**: Bearer Token
-* **Content-Type**: `multipart/form-data`
-* **Identificação do lote**: envie `receipt_id` na **query** (`?receipt_id=42`) — contrato usado pelo frontend React e pelo app Android —, no **path** (`/receipt/42/items`) ou como **campo multipart** (`receipt_id=42`, aceito para compatibilidade). Se omitido, anexa ao lote aberto de hoje da **filial do usuário autenticado** (criando um novo se necessário).
-* **Form Fields**:
-  * `receipt_id` (int, recomendado): lote alvo do item.
-  * `product_code` (str): Código ou código de barras.
-  * `is_new_product` (bool): `true` para produtos novos sem cadastro.
-  * `product_name` (str): Nome do produto (obrigatório se `is_new_product=true`).
-  * `quantity_physical` (float): Quantidade física recebida.
-  * `quantity_system` (float, opcional): Quantidade no sistema (auto-preenchida se omitida).
-  * `received_quantity` (float, opcional): Quantidade efetivamente recebida (se omitida, usa `quantity_physical`).
-  * `invoice_photo` (file, opcional): Foto da nota fiscal do produto.
-  * `observations` (str, opcional): Observações do produto.
-  * `dock_photos` / `baia_photos`: Fotos na baia de recebimento (1 ou mais).
-  * `shelf_photos` / `prateleira_photos`: Fotos na prateleira (1 ou mais).
-* **Campos Automáticos**: `user_id`, `user_name`, `received_at` (timestamp UTC).
-* **Vínculo**: o item sempre pertence ao lote informado em `receipt_id`; sem ele, ao lote aberto do dia da filial do token (`local`).
+
+- **Autenticação**: Bearer Token
+- **Content-Type**: `multipart/form-data`
+- **Identificação do lote**: envie `receipt_id` na **query** (`?receipt_id=42`) — contrato usado pelo frontend React e pelo app Android —, no **path** (`/receipt/42/items`) ou como **campo multipart** (`receipt_id=42`, aceito para compatibilidade). Se omitido, anexa ao lote aberto de hoje da **filial do usuário autenticado** (criando um novo se necessário).
+- **Form Fields**:
+  - `receipt_id` (int, recomendado): lote alvo do item.
+  - `product_code` (str): Código ou código de barras.
+  - `is_new_product` (bool): `true` para produtos novos sem cadastro.
+  - `product_name` (str): Nome do produto (obrigatório se `is_new_product=true`).
+  - `quantity_physical` (float): Quantidade física recebida.
+  - `quantity_system` (float, opcional): Quantidade no sistema (auto-preenchida se omitida).
+  - `received_quantity` (float, opcional): Quantidade efetivamente recebida (se omitida, usa `quantity_physical`).
+  - `invoice_photo` (file, opcional): Foto da nota fiscal do produto.
+  - `observations` (str, opcional): Observações do produto.
+  - `dock_photos` / `baia_photos`: Fotos na baia de recebimento (1 ou mais).
+  - `shelf_photos` / `prateleira_photos`: Fotos na prateleira (1 ou mais).
+- **Campos Automáticos**: `user_id`, `user_name`, `received_at` (timestamp UTC).
+- **Vínculo**: o item sempre pertence ao lote informado em `receipt_id`; sem ele, ao lote aberto do dia da filial do token (`local`).
 
 ---
 
 ##### `GET /receipt/today`
+
 Retorna o recebimento aberto do dia na filial do usuário com todos os itens e fotos recebidos hoje.
 
 ---
 
 ##### `GET /receipt/` & `GET /receipt/{receipt_id}`
+
 Lista recebimentos ou obtém os detalhes completos de um lote específico com todos os produtos e fotos.
 
 ---
 
 ##### `PATCH /receipt/{receipt_id}/complete` (ou `PATCH /receipt/{receipt_id}`)
+
 Finaliza o recebimento do dia.
-* **Regras de Negócio**:
-  * Marca `completed = True` e grava `completed_at`.
-  * Atribui **+10 pontos** no ranking (código reservado `555555`, validação `days=0`).
-  * Registra log de auditoria (`Finalizar`).
+
+- **Regras de Negócio**:
+  - Marca `completed = True` e grava `completed_at`.
+  - Atribui **+10 pontos** no ranking (código reservado `555555`, validação `days=0`).
+  - Registra log de auditoria (`Finalizar`).
 
 ---
 
 ##### `PATCH /receipt/items/{item_id}`
+
 Atualiza dados de um item recebido (contagem física, observações, etc.).
 
 ---
 
 ##### `POST /receipt/items/{item_id}/photos`
+
 Upload de fotos adicionais para um item (`photo_type`: `'dock'` ou `'shelf'`).
 
 ---
 
 ##### `POST /receipt/items/{item_id}/invoice-photo`
+
 Envia ou substitui a foto da nota fiscal de um produto já recebido.
-* **Content-Type**: `multipart/form-data`
-* **Form Fields**: `invoice_photo` (file) — imagem da nota fiscal.
+
+- **Content-Type**: `multipart/form-data`
+- **Form Fields**: `invoice_photo` (file) — imagem da nota fiscal.
 
 ---
 
 ##### `DELETE /receipt/items/{item_id}`
+
 Remove um item do recebimento e apaga suas fotos em disco.
 
 ---
 
 ##### `DELETE /receipt/{receipt_id}`
+
 Remove o recebimento completo, itens, fotos em disco e estorna pontos do ranking.
 
 ---
@@ -1375,9 +1521,11 @@ Remove o recebimento completo, itens, fotos em disco e estorna pontos do ranking
 #### 3.11 Módulo: Metas Operacionais (`/target`)
 
 ##### `POST /target/conference/`
+
 Cadastra meta mensal de conferência para um usuário.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**:
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**:
   ```json
   {
     "moth": "2026-08",
@@ -1390,26 +1538,30 @@ Cadastra meta mensal de conferência para um usuário.
 ---
 
 ##### `GET /target/conference/{moth}`
+
 Consulta metas de conferência para um mês específico (ex: `2026-08`), com filtro opcional por `user_id`.
-* **Autenticação**: Bearer Token
-* **Regra de Negócio**: Filtra entre o 1º dia e o último dia do mês especificado.
+
+- **Autenticação**: Bearer Token
+- **Regra de Negócio**: Filtra entre o 1º dia e o último dia do mês especificado.
 
 ---
 
 ##### `GET /target/conference/weekly/{month}`
+
 Processa o mês informado e devolve o resumo semanal da página **/metas** (Conferência Semanal de Produtos), somando as conferências de `/conference` e os **itens conferidos nas tasks** (`/task`).
-* **Autenticação**: Bearer Token
-* **Path Param**: `month` (`YYYY-MM`, ex.: `2025-10`)
-* **Query Params**:
-  * `user_id` (int, opcional): usa o usuário autenticado quando omitido. Apenas admin pode consultar outro usuário.
-  * `all_users` (bool, padrão `false`): agrega todos os usuários (apenas admin).
-  * `meta_semanal` (int >= 1, padrão `150`): meta semanal usada no cálculo.
-* **Regras de Negócio**:
-  * Semanas de **sexta a quinta**, sem recorte pelo mês: a primeira pode começar no mês anterior e a última pode terminar no mês seguinte.
-  * `total_mes` soma apenas os dias dentro do mês selecionado.
-  * `quantity_system < 0` não entra na meta; é contabilizado em `quantidade_negativos` (informativo).
-  * Itens de task usam a data da verificação (`productverification.created_date`) e apenas itens com `quantity_real` preenchido; dados legados sem verificação usam `taskitem.created_date`.
-* **Resposta `200 OK`**:
+
+- **Autenticação**: Bearer Token
+- **Path Param**: `month` (`YYYY-MM`, ex.: `2025-10`)
+- **Query Params**:
+  - `user_id` (int, opcional): usa o usuário autenticado quando omitido. Apenas admin pode consultar outro usuário.
+  - `all_users` (bool, padrão `false`): agrega todos os usuários (apenas admin).
+  - `meta_semanal` (int >= 1, padrão `150`): meta semanal usada no cálculo.
+- **Regras de Negócio**:
+  - Semanas de **sexta a quinta**, sem recorte pelo mês: a primeira pode começar no mês anterior e a última pode terminar no mês seguinte.
+  - `total_mes` soma apenas os dias dentro do mês selecionado.
+  - `quantity_system < 0` não entra na meta; é contabilizado em `quantidade_negativos` (informativo).
+  - Itens de task usam a data da verificação (`productverification.created_date`) e apenas itens com `quantity_real` preenchido; dados legados sem verificação usam `taskitem.created_date`.
+- **Resposta `200 OK`**:
   ```json
   {
     "mes": "2025-10",
@@ -1437,23 +1589,25 @@ Processa o mês informado e devolve o resumo semanal da página **/metas** (Conf
     ]
   }
   ```
-* **Documentação detalhada**: consulte [seção de conferência semanal](#doc-weekly).
+- **Documentação detalhada**: consulte [seção de conferência semanal](#doc-weekly).
 
 ---
 
 ##### `GET /target/admin/conference/weekly/{month}`
+
 Visão administrativa da Conferência Semanal de Produtos. Exige `admin` e permite consolidar todos os usuários ou consultar um usuário específico.
-* **Autenticação**: Bearer Token (**apenas admin**)
-* **Path Param**: `month` (`YYYY-MM`, ex.: `2025-10`)
-* **Query Params**:
-  * `user_id` (int, opcional): restringe o consolidado e o detalhamento ao usuário informado.
-  * `include_empty` (bool, padrão `false`): inclui usuários sem movimento no período.
-  * `meta_semanal` (int >= 1, padrão `150`): meta semanal usada no cálculo.
-* **Regras de Negócio**:
-  * Sem `user_id`, `consolidado` soma todos os usuários e `usuarios` traz o resumo individual de cada um.
-  * Com `user_id`, `consolidado` e `usuarios` referem-se apenas àquele usuário.
-  * As regras de contagem e o cruzamento de semanas entre meses são idênticos aos da rota `GET /target/conference/weekly/{month}`.
-* **Resposta `200 OK`**:
+
+- **Autenticação**: Bearer Token (**apenas admin**)
+- **Path Param**: `month` (`YYYY-MM`, ex.: `2025-10`)
+- **Query Params**:
+  - `user_id` (int, opcional): restringe o consolidado e o detalhamento ao usuário informado.
+  - `include_empty` (bool, padrão `false`): inclui usuários sem movimento no período.
+  - `meta_semanal` (int >= 1, padrão `150`): meta semanal usada no cálculo.
+- **Regras de Negócio**:
+  - Sem `user_id`, `consolidado` soma todos os usuários e `usuarios` traz o resumo individual de cada um.
+  - Com `user_id`, `consolidado` e `usuarios` referem-se apenas àquele usuário.
+  - As regras de contagem e o cruzamento de semanas entre meses são idênticos aos da rota `GET /target/conference/weekly/{month}`.
+- **Resposta `200 OK`**:
   ```json
   {
     "mes": "2025-10",
@@ -1490,76 +1644,93 @@ Visão administrativa da Conferência Semanal de Produtos. Exige `admin` e permi
     ]
   }
   ```
-* **Erros**: `400` mês inválido, `403` não-admin, `404` usuário inexistente.
-* **Documentação detalhada**: consulte [seção de conferência semanal](#doc-weekly).
+- **Erros**: `400` mês inválido, `403` não-admin, `404` usuário inexistente.
+- **Documentação detalhada**: consulte [seção de conferência semanal](#doc-weekly).
 
 ---
 
 #### 3.12 Módulo: Comunicação e Alertas (`/message` e `/warning`)
 
 ##### `POST /message/`
+
 Envia mensagem direta para um usuário.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**: `destination_user`, `sending_user`, `title`, `message`
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**: `destination_user`, `sending_user`, `title`, `message`
 
 ---
 
 ##### `POST /message/mailsystem`
+
 Envia um comunicado para **todos os usuários cadastrados**.
-* **Autenticação**: Bearer Token
-* **Request Body (JSON)**: `title`, `message`, `sending_user`
+
+- **Autenticação**: Bearer Token
+- **Request Body (JSON)**: `title`, `message`, `sending_user`
 
 ---
 
 ##### `GET /message/mailbox` & `GET /message/{message_id}`
+
 Lista mensagens recebidas na caixa de entrada do usuário ou consulta mensagem por ID.
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `PUT /message/{message_id}`
+
 Atualiza leitura (`read`) e aceite/confirmação (`ok_`) de uma mensagem.
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 ##### `POST /warning/` & `GET /warning/` & `PUT /warning/read/{warning_id}`
+
 Criação, listagem e confirmação de leitura de alertas formais e advertências.
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 #### 3.13 Módulo: Ranking e Pontuação (`/rank`)
 
 ##### `GET /rank/`
+
 Consulta o extrato geral de pontuações de operadores com filtros dinâmicos.
-* **Autenticação**: Bearer Token
-* **Query Params**: `user` (int, opcional), `date1` (str, opcional), `date2` (str, opcional)
+
+- **Autenticação**: Bearer Token
+- **Query Params**: `user` (int, opcional), `date1` (str, opcional), `date2` (str, opcional)
 
 ---
 
 ##### `GET /rank/points/{date_str}`
+
 Obtém todas as pontuações consolidadas de determinado mês (`YYYY-MM`).
-* **Autenticação**: Bearer Token
+
+- **Autenticação**: Bearer Token
 
 ---
 
 #### 3.14 Módulo: Auditoria e Logs (`/logs`)
 
 ##### `GET /logs/`
+
 Consulta a trilha de auditoria do sistema.
-* **Autenticação**: Bearer Token
-* **Query Params**: `user` (int, opcional), `date1` (str, opcional), `date2` (str, opcional)
-* **Respostas**: Lista de logs (`Cadastrar`, `Editar`, `Excluir`, `Finalizar`).
+
+- **Autenticação**: Bearer Token
+- **Query Params**: `user` (int, opcional), `date1` (str, opcional), `date2` (str, opcional)
+- **Respostas**: Lista de logs (`Cadastrar`, `Editar`, `Excluir`, `Finalizar`).
 
 ---
 
 #### 3.15 Módulo: Unidades e Filiais (`/local`)
 
 ##### `GET /local/` & `POST /local/`
-Listagem e cadastro de unidades/lojas físicas.
-* **Autenticação**: Bearer Token
 
+Listagem e cadastro de unidades/lojas físicas.
+
+- **Autenticação**: Bearer Token
 
 ---
 
@@ -1572,6 +1743,7 @@ Esta documentação descreve detalhadamente todas as tabelas do banco de dados, 
 ---
 
 ### Sumário dos Módulos de Dados
+
 1. [Usuários e Autenticação (`user.py`)](#1-usuários-e-autenticação-userpy)
 2. [Produtos e Catálogo (`products.py`)](#2-produtos-e-catálogo-productspy)
 3. [Conferência de Estoque (`conference.py`)](#3-conferência-de-estoque-conferencepy)
@@ -1593,421 +1765,454 @@ Esta documentação descreve detalhadamente todas as tabelas do banco de dados, 
 ### 1. Usuários e Autenticação (`user.py`)
 
 #### 1.1 Modelo de Tabela: `User`
+
 Armazena as contas de operadores, administradores e seus dados de acesso.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `Optional[int]` | **PK** (Auto-increment) | `None` | Identificador único do usuário. |
-| `username` | `str` | **Index**, **Unique** | - | Nome de usuário para login. |
-| `password` | `str` | - | - | Hash da senha (criptografia Argon2). |
-| `name` | `str` | - | - | Nome completo do operador/colaborador. |
-| `email` | `str` | - | - | E-mail do usuário. |
-| `local` | `int` | - | - | ID da filial padrão vinculada. |
-| `profile_photo` | `Optional[str]` | - | `None` | Caminho do arquivo da foto de perfil. |
-| `admin` | `int` | - | - | Nível de acesso (`1` para Admin, `0` para Operador). |
-| `logs` | `List[Log]` | **Relationship** | - | Lista de logs gerados por este usuário. |
+| Campo           | Tipo            | Chave / Restrição       | Padrão | Descrição                                            |
+| :-------------- | :-------------- | :---------------------- | :----- | :--------------------------------------------------- |
+| `id`            | `Optional[int]` | **PK** (Auto-increment) | `None` | Identificador único do usuário.                      |
+| `username`      | `str`           | **Index**, **Unique**   | -      | Nome de usuário para login.                          |
+| `password`      | `str`           | -                       | -      | Hash da senha (criptografia Argon2).                 |
+| `name`          | `str`           | -                       | -      | Nome completo do operador/colaborador.               |
+| `email`         | `str`           | -                       | -      | E-mail do usuário.                                   |
+| `local`         | `int`           | -                       | -      | ID da filial padrão vinculada.                       |
+| `profile_photo` | `Optional[str]` | -                       | `None` | Caminho do arquivo da foto de perfil.                |
+| `admin`         | `int`           | -                       | -      | Nível de acesso (`1` para Admin, `0` para Operador). |
+| `logs`          | `List[Log]`     | **Relationship**        | -      | Lista de logs gerados por este usuário.              |
 
 #### 1.2 Schemas de Validação (DTOs)
-* **`UserLogin`**:
-  * `username` (`str`): Nome de usuário.
-  * `password` (`str`): Senha em texto plano.
-* **`UserEdit`**:
-  * `password` (`str`): Senha atual para validação.
-  * `new_password` (`str`): Nova senha a ser criptografada.
+
+- **`UserLogin`**:
+  - `username` (`str`): Nome de usuário.
+  - `password` (`str`): Senha em texto plano.
+- **`UserEdit`**:
+  - `password` (`str`): Senha atual para validação.
+  - `new_password` (`str`): Nova senha a ser criptografada.
 
 ---
 
 ### 2. Produtos e Catálogo (`products.py`)
 
 #### 2.1 Modelo de Tabela: `Product`
+
 Catálogo mestre de produtos cadastrados ou importados via planilha.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** (Auto-increment) | `None` | Identificador sequencial interno. |
-| `code` | `int` | **Unique**, `nullable=False` | - | Código interno do produto (usado como referência externa). |
-| `name` | `str` | `max_length=255` | - | Descrição/nome do produto. |
-| `barCode` | `str` | **Unique**, `nullable=True` | - | Código de barras (EAN/GTIN). |
-| `price` | `float` | - | `0.0` | Preço unitário base ("Matriz Minimo"). |
+| Campo     | Tipo          | Chave / Restrição            | Padrão | Descrição                                                  |
+| :-------- | :------------ | :--------------------------- | :----- | :--------------------------------------------------------- |
+| `id`      | `int \| None` | **PK** (Auto-increment)      | `None` | Identificador sequencial interno.                          |
+| `code`    | `int`         | **Unique**, `nullable=False` | -      | Código interno do produto (usado como referência externa). |
+| `name`    | `str`         | `max_length=255`             | -      | Descrição/nome do produto.                                 |
+| `barCode` | `str`         | **Unique**, `nullable=True`  | -      | Código de barras (EAN/GTIN).                               |
+| `price`   | `float`       | -                            | `0.0`  | Preço unitário base ("Matriz Minimo").                     |
 
 ---
 
 ### 3. Conferência de Estoque (`conference.py`)
 
 #### 3.1 Modelo de Tabela: `Conference`
+
 Registra a auditoria pontual entre a quantidade contada fisicamente e o sistema.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único da conferência. |
-| `product_code` | `int` | **FK** (`product.code`) | - | Código do produto auditado. |
-| `product_name` | `str` | - | - | Nome do produto no momento do lançamento. |
-| `quantity_system` | `float` | - | - | Quantidade registrada no sistema ERP. |
-| `quantity_real` | `float` | - | - | Quantidade física contada pelo operador. |
-| `diference` | `float` | - | - | Diferença calculada ($\text{real} - \text{sistema}$). |
-| `cost_total` | `float` | - | - | Impacto financeiro ($\text{diferença} \times \text{preço}$). |
-| `date_` | `date` | - | - | Data de competência da contagem. |
-| `local` | `int` | - | - | ID da filial onde foi feita a conferência. |
-| `created_date` | `Optional[date]` | - | `hoje (UTC)` | Data em que o registro foi criado no sistema. |
-| `created_by` | `str` | - | - | Nome do operador que realizou o lançamento. |
+| Campo             | Tipo             | Chave / Restrição       | Padrão       | Descrição                                                    |
+| :---------------- | :--------------- | :---------------------- | :----------- | :----------------------------------------------------------- |
+| `id`              | `int \| None`    | **PK**                  | `None`       | Identificador único da conferência.                          |
+| `product_code`    | `int`            | **FK** (`product.code`) | -            | Código do produto auditado.                                  |
+| `product_name`    | `str`            | -                       | -            | Nome do produto no momento do lançamento.                    |
+| `quantity_system` | `float`          | -                       | -            | Quantidade registrada no sistema ERP.                        |
+| `quantity_real`   | `float`          | -                       | -            | Quantidade física contada pelo operador.                     |
+| `diference`       | `float`          | -                       | -            | Diferença calculada ($\text{real} - \text{sistema}$).        |
+| `cost_total`      | `float`          | -                       | -            | Impacto financeiro ($\text{diferença} \times \text{preço}$). |
+| `date_`           | `date`           | -                       | -            | Data de competência da contagem.                             |
+| `local`           | `int`            | -                       | -            | ID da filial onde foi feita a conferência.                   |
+| `created_date`    | `Optional[date]` | -                       | `hoje (UTC)` | Data em que o registro foi criado no sistema.                |
+| `created_by`      | `str`            | -                       | -            | Nome do operador que realizou o lançamento.                  |
 
 #### 3.2 Schemas de Validação (DTOs)
-* **`ConferenceCreate`**:
-  * `product_code` (`int`), `quantity_system` (`float`), `quantity_real` (`float`), `local` (`int`), `date_` (`date`).
+
+- **`ConferenceCreate`**:
+  - `product_code` (`int`), `quantity_system` (`float`), `quantity_real` (`float`), `local` (`int`), `date_` (`date`).
 
 ---
 
 ### 4. Validades e Vencimentos (`shelflife.py`)
 
 #### 4.1 Modelo de Tabela: `Shelflife`
+
 Controla lotes de produtos e suas respectivas datas de expiração nas lojas.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único do vencimento. |
-| `product_code` | `int` | **FK** (`product.code`) | - | Código do produto vinculado. |
-| `product_name` | `str` | - | - | Descrição do produto. |
-| `quantity` | `float` | - | - | Quantidade do lote com esta validade. |
-| `created_date` | `Optional[date]` | - | `hoje (UTC)` | Data de cadastro. |
-| `shelflife_date` | `date` | - | - | Data de validade/vencimento do lote. |
-| `last_mod` | `datetime` | `nullable=False` | `agora (UTC)` | Timestamp da última modificação. |
-| `created_by` | `str` | - | - | Operador que realizou o cadastro. |
-| `local` | `int` | **FK** (`local.id`) | - | Filial onde o produto está estocado. |
+| Campo            | Tipo             | Chave / Restrição       | Padrão        | Descrição                             |
+| :--------------- | :--------------- | :---------------------- | :------------ | :------------------------------------ |
+| `id`             | `int \| None`    | **PK**                  | `None`        | Identificador único do vencimento.    |
+| `product_code`   | `int`            | **FK** (`product.code`) | -             | Código do produto vinculado.          |
+| `product_name`   | `str`            | -                       | -             | Descrição do produto.                 |
+| `quantity`       | `float`          | -                       | -             | Quantidade do lote com esta validade. |
+| `created_date`   | `Optional[date]` | -                       | `hoje (UTC)`  | Data de cadastro.                     |
+| `shelflife_date` | `date`           | -                       | -             | Data de validade/vencimento do lote.  |
+| `last_mod`       | `datetime`       | `nullable=False`        | `agora (UTC)` | Timestamp da última modificação.      |
+| `created_by`     | `str`            | -                       | -             | Operador que realizou o cadastro.     |
+| `local`          | `int`            | **FK** (`local.id`)     | -             | Filial onde o produto está estocado.  |
 
 #### 4.2 Schemas de Validação (DTOs)
-* **`ShelflifeCreate`**:
-  * `product_code` (`int`), `quantity` (`float`), `shelflife_date` (`date`), `local` (`int`), `created_date` (`Optional[date]`), `last_mod` (`Optional[datetime]`).
-* **`ShelflifeEdit`**:
-  * `id` (`int`), `quantity` (`float`), `last_mod` (`Optional[datetime]`).
+
+- **`ShelflifeCreate`**:
+  - `product_code` (`int`), `quantity` (`float`), `shelflife_date` (`date`), `local` (`int`), `created_date` (`Optional[date]`), `last_mod` (`Optional[datetime]`).
+- **`ShelflifeEdit`**:
+  - `id` (`int`), `quantity` (`float`), `last_mod` (`Optional[datetime]`).
 
 ---
 
 ### 5. Avarias e Fotos (`damaged.py`)
 
 #### 5.1 Modelo de Tabela: `DamagedProduct`
+
 Registra produtos danificados, quebras, avarias de transporte ou loja.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único da avaria. |
-| `product_code` | `int` | **FK** (`product.code`) | - | Código do produto avariado. |
-| `product_name` | `str` | - | - | Nome do produto. |
-| `quantity` | `float` | - | - | Quantidade avariada/perdida. |
-| `cost` | `float` | - | - | Custo unitário do produto. |
-| `cost_total` | `float` | - | - | Custo total da perda ($\text{quantidade} \times \text{custo}$). |
-| `created_date` | `Optional[date]` | - | `hoje (UTC)` | Data de inserção do registro. |
-| `shelflife_date` | `date` | - | - | Data de validade do item avariado. |
-| `damaged_date` | `date` | - | - | Data em que a avaria ocorreu/foi constatada. |
-| `last_mod` | `datetime` | `nullable=False` | `agora (UTC)` | Timestamp da última atualização. |
-| `created_by` | `str` | - | - | Nome do operador responsável. |
-| `type` | `int` | **FK** (`typedamagedproduct.id`) | - | Tipo de avaria (quebra, vazamento, etc.). |
-| `origin` | `int` | **FK** (`origindamagedproduct.id`) | - | Origem da avaria (transporte, estoque, loja). |
-| `local` | `int` | **FK** (`local.id`) | - | Filial onde ocorreu a avaria. |
+| Campo            | Tipo             | Chave / Restrição                  | Padrão        | Descrição                                                       |
+| :--------------- | :--------------- | :--------------------------------- | :------------ | :-------------------------------------------------------------- |
+| `id`             | `int \| None`    | **PK**                             | `None`        | Identificador único da avaria.                                  |
+| `product_code`   | `int`            | **FK** (`product.code`)            | -             | Código do produto avariado.                                     |
+| `product_name`   | `str`            | -                                  | -             | Nome do produto.                                                |
+| `quantity`       | `float`          | -                                  | -             | Quantidade avariada/perdida.                                    |
+| `cost`           | `float`          | -                                  | -             | Custo unitário do produto.                                      |
+| `cost_total`     | `float`          | -                                  | -             | Custo total da perda ($\text{quantidade} \times \text{custo}$). |
+| `created_date`   | `Optional[date]` | -                                  | `hoje (UTC)`  | Data de inserção do registro.                                   |
+| `shelflife_date` | `date`           | -                                  | -             | Data de validade do item avariado.                              |
+| `damaged_date`   | `date`           | -                                  | -             | Data em que a avaria ocorreu/foi constatada.                    |
+| `last_mod`       | `datetime`       | `nullable=False`                   | `agora (UTC)` | Timestamp da última atualização.                                |
+| `created_by`     | `str`            | -                                  | -             | Nome do operador responsável.                                   |
+| `type`           | `int`            | **FK** (`typedamagedproduct.id`)   | -             | Tipo de avaria (quebra, vazamento, etc.).                       |
+| `origin`         | `int`            | **FK** (`origindamagedproduct.id`) | -             | Origem da avaria (transporte, estoque, loja).                   |
+| `local`          | `int`            | **FK** (`local.id`)                | -             | Filial onde ocorreu a avaria.                                   |
 
 #### 5.2 Tabelas Auxiliares de Avaria
-* **`TypeDamagedProduct`** (`table=True`):
-  * `id` (`int | None`, PK), `name` (`str`).
-* **`OriginDamagedProduct`** (`table=True`):
-  * `id` (`int | None`, PK), `name` (`str`).
-* **`DamagedProductPhoto`** (`table=True`):
-  * `id` (`Optional[int]`, PK)
-  * `damaged_id` (`int`, **FK** `damagedproduct.id`, `nullable=False`)
-  * `filename` (`str`): Nome do arquivo com UUID gerado.
-  * `filepath` (`str`): Caminho físico no disco local.
-  * `url` (`Optional[str]`): URL pública para acesso estático.
-  * `created_at` (`datetime`): Data/hora de envio da foto.
+
+- **`TypeDamagedProduct`** (`table=True`):
+  - `id` (`int | None`, PK), `name` (`str`).
+- **`OriginDamagedProduct`** (`table=True`):
+  - `id` (`int | None`, PK), `name` (`str`).
+- **`DamagedProductPhoto`** (`table=True`):
+  - `id` (`Optional[int]`, PK)
+  - `damaged_id` (`int`, **FK** `damagedproduct.id`, `nullable=False`)
+  - `filename` (`str`): Nome do arquivo com UUID gerado.
+  - `filepath` (`str`): Caminho físico no disco local.
+  - `url` (`Optional[str]`): URL pública para acesso estático.
+  - `created_at` (`datetime`): Data/hora de envio da foto.
 
 #### 5.3 Schemas de Validação (DTOs)
-* **`DamagedProductCreate`**: `product_code`, `quantity`, `damaged_date`, `shelflife_date`, `type`, `origin`, `local`, `created_date`, `last_mod`.
-* **`CreateTypeDamagedProduct`**: `name`.
-* **`CreateOriginDamagedProduct`**: `name`.
+
+- **`DamagedProductCreate`**: `product_code`, `quantity`, `damaged_date`, `shelflife_date`, `type`, `origin`, `local`, `created_date`, `last_mod`.
+- **`CreateTypeDamagedProduct`**: `name`.
+- **`CreateOriginDamagedProduct`**: `name`.
 
 ---
 
 ### 6. Locais e Filiais (`locations.py`)
 
 #### 6.1 Modelo de Tabela: `Local`
+
 Representa as unidades físicas (lojas, centros de distribuição, depósitos).
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único da filial. |
-| `name` | `str` | - | - | Razão social ou nome fantasia da unidade. |
+| Campo  | Tipo          | Chave / Restrição | Padrão | Descrição                                 |
+| :----- | :------------ | :---------------- | :----- | :---------------------------------------- |
+| `id`   | `int \| None` | **PK**            | `None` | Identificador único da filial.            |
+| `name` | `str`         | -                 | -      | Razão social ou nome fantasia da unidade. |
 
 #### 6.2 Schemas de Validação (DTOs)
-* **`CreateLocal`**: `name` (`str`).
+
+- **`CreateLocal`**: `name` (`str`).
 
 ---
 
 ### 7. Recebimento de Mercadorias (`receipt.py`)
 
 #### 7.1 Modelo de Tabela: `Receipt`
+
 Registra cargas e mercadorias recebidas na filial.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único do recebimento. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Usuário operador responsável. |
-| `user_name` | `str` | - | - | Nome do operador. |
-| `quantity` | `Optional[int]` | - | `0` | Quantidade de volumes/itens recebidos. |
-| `local` | `int` | - | - | Filial de recebimento. |
-| `created_date` | `date` | - | - | Data de competência do recebimento. |
-| `time_stamp` | `Optional[datetime]` | - | `datetime.now` | Momento exato da criação. |
-| `completed` | `bool` | - | `False` | Status de conclusão (`True` = finalizado). |
-| `approved` | `bool` | - | `False` | Flag de aprovação gerencial. |
-| `photo` | `Optional[str]` | - | `None` | URL/caminho da foto da nota ou carga. |
+| Campo          | Tipo                 | Chave / Restrição  | Padrão         | Descrição                                  |
+| :------------- | :------------------- | :----------------- | :------------- | :----------------------------------------- |
+| `id`           | `int \| None`        | **PK**             | `None`         | Identificador único do recebimento.        |
+| `user_id`      | `int`                | **FK** (`user.id`) | -              | Usuário operador responsável.              |
+| `user_name`    | `str`                | -                  | -              | Nome do operador.                          |
+| `quantity`     | `Optional[int]`      | -                  | `0`            | Quantidade de volumes/itens recebidos.     |
+| `local`        | `int`                | -                  | -              | Filial de recebimento.                     |
+| `created_date` | `date`               | -                  | -              | Data de competência do recebimento.        |
+| `time_stamp`   | `Optional[datetime]` | -                  | `datetime.now` | Momento exato da criação.                  |
+| `completed`    | `bool`               | -                  | `False`        | Status de conclusão (`True` = finalizado). |
+| `approved`     | `bool`               | -                  | `False`        | Flag de aprovação gerencial.               |
+| `photo`        | `Optional[str]`      | -                  | `None`         | URL/caminho da foto da nota ou carga.      |
 
 #### 7.2 Modelo de Tabela: `ReceiptItem`
+
 Registra cada produto recebido dentro de um lote de recebimento.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único do item. |
-| `receipt_id` | `int` | **FK** (`receipt.id`) | - | Lote de recebimento pai. |
-| `product_code` | `Optional[str]` | - | `None` | Código do produto no sistema ou código de barras. |
-| `is_new_product` | `bool` | - | `False` | Indica produto ainda não cadastrado. |
-| `product_name` | `str` | - | - | Nome do produto. |
-| `quantity_system` | `float` | - | `0.0` | Quantidade em estoque no sistema na filial. |
-| `quantity_physical` | `float` | - | `0.0` | Quantidade conferida fisicamente. |
-| `difference` | `Optional[float]` | - | `0.0` | Diferença (`quantity_physical - quantity_system`). |
-| `received_quantity` | `float` | - | `0.0` | Quantidade efetivamente recebida. |
-| `invoice_photo` | `Optional[str]` | - | `None` | URL da foto da nota fiscal do produto. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Operador que recebeu o produto. |
-| `user_name` | `str` | - | - | Nome do operador. |
-| `received_at` | `datetime` | - | `datetime.now` | Momento exato do recebimento. |
-| `observations` | `Optional[str]` | - | `None` | Observações do produto. |
+| Campo               | Tipo              | Chave / Restrição     | Padrão         | Descrição                                          |
+| :------------------ | :---------------- | :-------------------- | :------------- | :------------------------------------------------- |
+| `id`                | `int \| None`     | **PK**                | `None`         | Identificador único do item.                       |
+| `receipt_id`        | `int`             | **FK** (`receipt.id`) | -              | Lote de recebimento pai.                           |
+| `product_code`      | `Optional[str]`   | -                     | `None`         | Código do produto no sistema ou código de barras.  |
+| `is_new_product`    | `bool`            | -                     | `False`        | Indica produto ainda não cadastrado.               |
+| `product_name`      | `str`             | -                     | -              | Nome do produto.                                   |
+| `quantity_system`   | `float`           | -                     | `0.0`          | Quantidade em estoque no sistema na filial.        |
+| `quantity_physical` | `float`           | -                     | `0.0`          | Quantidade conferida fisicamente.                  |
+| `difference`        | `Optional[float]` | -                     | `0.0`          | Diferença (`quantity_physical - quantity_system`). |
+| `received_quantity` | `float`           | -                     | `0.0`          | Quantidade efetivamente recebida.                  |
+| `invoice_photo`     | `Optional[str]`   | -                     | `None`         | URL da foto da nota fiscal do produto.             |
+| `user_id`           | `int`             | **FK** (`user.id`)    | -              | Operador que recebeu o produto.                    |
+| `user_name`         | `str`             | -                     | -              | Nome do operador.                                  |
+| `received_at`       | `datetime`        | -                     | `datetime.now` | Momento exato do recebimento.                      |
+| `observations`      | `Optional[str]`   | -                     | `None`         | Observações do produto.                            |
 
 ---
 
 ### 8. Lotes de Trabalho para Conferência (`work_conference.py`)
 
 #### 8.1 Modelo de Tabela: `Work_Conference`
+
 Cabeçalho do lote de conferência gerado com produtos aleatórios.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único do lote. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Operador atribuído ao lote. |
-| `user_name` | `str` | - | - | Nome do operador. |
-| `quantity` | `int` | - | - | Quantidade de produtos a serem conferidos. |
-| `completed` | `bool` | - | - | Status de conclusão do lote. |
-| `local` | `int` | - | - | Filial do lote. |
-| `created_date` | `Optional[date]` | - | `hoje (UTC)` | Data de criação do lote. |
+| Campo          | Tipo             | Chave / Restrição  | Padrão       | Descrição                                  |
+| :------------- | :--------------- | :----------------- | :----------- | :----------------------------------------- |
+| `id`           | `int \| None`    | **PK**             | `None`       | Identificador único do lote.               |
+| `user_id`      | `int`            | **FK** (`user.id`) | -            | Operador atribuído ao lote.                |
+| `user_name`    | `str`            | -                  | -            | Nome do operador.                          |
+| `quantity`     | `int`            | -                  | -            | Quantidade de produtos a serem conferidos. |
+| `completed`    | `bool`           | -                  | -            | Status de conclusão do lote.               |
+| `local`        | `int`            | -                  | -            | Filial do lote.                            |
+| `created_date` | `Optional[date]` | -                  | `hoje (UTC)` | Data de criação do lote.                   |
 
 #### 8.2 Modelo de Tabela: `Work_Conference_Item`
+
 Itens individuais pertencentes a um lote de conferência.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único do item. |
-| `product_code` | `int` | **FK** (`product.code`) | - | Código do produto sorteado. |
-| `product_inactive` | `bool \| None` | - | - | Flag indicando se o produto está inativo. |
-| `work_conference_id` | `int` | **FK** (`work_conference.id`)| - | Identificador do lote pai. |
-| `product_name` | `str` | - | - | Descrição do produto. |
-| `quantity_system` | `float \| None` | - | - | Quantidade no sistema (preenchida na finalização). |
-| `quantity_real` | `float \| None` | - | - | Quantidade contada (preenchida na finalização). |
-| `diference` | `float \| None` | - | - | Diferença apurada. |
-| `cost_total` | `float \| None` | - | - | Custo total da divergência. |
-| `created_date` | `date` | - | - | Data de criação. |
-| `local` | `int` | - | - | Filial onde o item está sendo conferido. |
+| Campo                | Tipo            | Chave / Restrição             | Padrão | Descrição                                          |
+| :------------------- | :-------------- | :---------------------------- | :----- | :------------------------------------------------- |
+| `id`                 | `int \| None`   | **PK**                        | `None` | Identificador único do item.                       |
+| `product_code`       | `int`           | **FK** (`product.code`)       | -      | Código do produto sorteado.                        |
+| `product_inactive`   | `bool \| None`  | -                             | -      | Flag indicando se o produto está inativo.          |
+| `work_conference_id` | `int`           | **FK** (`work_conference.id`) | -      | Identificador do lote pai.                         |
+| `product_name`       | `str`           | -                             | -      | Descrição do produto.                              |
+| `quantity_system`    | `float \| None` | -                             | -      | Quantidade no sistema (preenchida na finalização). |
+| `quantity_real`      | `float \| None` | -                             | -      | Quantidade contada (preenchida na finalização).    |
+| `diference`          | `float \| None` | -                             | -      | Diferença apurada.                                 |
+| `cost_total`         | `float \| None` | -                             | -      | Custo total da divergência.                        |
+| `created_date`       | `date`          | -                             | -      | Data de criação.                                   |
+| `local`              | `int`           | -                             | -      | Filial onde o item está sendo conferido.           |
 
 #### 8.3 Schemas de Validação (DTOs)
-* **`Create_Work_Conference`**: `quantity` (`int`), `local` (`int`).
+
+- **`Create_Work_Conference`**: `quantity` (`int`), `local` (`int`).
 
 ---
 
 ### 9. Metas e Alvos Operacionais (`target.py`)
 
 #### 9.1 Modelo de Tabela: `Target_Conference`
+
 Meta mensal de contagens atribuída a um operador.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único da meta. |
-| `moth` | `date` | - | - | Primeiro dia do mês da meta (`YYYY-MM-01`). |
-| `quantity` | `int` | - | - | Quantidade de conferências a realizar. |
-| `completed` | `bool` | - | - | Se a meta foi atingida. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Usuário atribuído. |
-| `user_name` | `str` | - | - | Nome do usuário. |
+| Campo       | Tipo          | Chave / Restrição  | Padrão | Descrição                                   |
+| :---------- | :------------ | :----------------- | :----- | :------------------------------------------ |
+| `id`        | `int \| None` | **PK**             | `None` | Identificador único da meta.                |
+| `moth`      | `date`        | -                  | -      | Primeiro dia do mês da meta (`YYYY-MM-01`). |
+| `quantity`  | `int`         | -                  | -      | Quantidade de conferências a realizar.      |
+| `completed` | `bool`        | -                  | -      | Se a meta foi atingida.                     |
+| `user_id`   | `int`         | **FK** (`user.id`) | -      | Usuário atribuído.                          |
+| `user_name` | `str`         | -                  | -      | Nome do usuário.                            |
 
 #### 9.2 Modelo de Tabela: `Target_Damaged`
+
 Meta mensal de limite ou apuração de avarias por filial.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único. |
-| `moth` | `date` | - | - | Primeiro dia do mês da meta. |
-| `quantity` | `int` | - | - | Quantidade/limite estipulado. |
-| `completed` | `bool` | - | - | Status da meta. |
-| `local_id` | `int` | **FK** (`local.id`) | - | Filial alvo da meta. |
-| `local_name` | `str` | - | - | Nome da filial. |
+| Campo        | Tipo          | Chave / Restrição   | Padrão | Descrição                     |
+| :----------- | :------------ | :------------------ | :----- | :---------------------------- |
+| `id`         | `int \| None` | **PK**              | `None` | Identificador único.          |
+| `moth`       | `date`        | -                   | -      | Primeiro dia do mês da meta.  |
+| `quantity`   | `int`         | -                   | -      | Quantidade/limite estipulado. |
+| `completed`  | `bool`        | -                   | -      | Status da meta.               |
+| `local_id`   | `int`         | **FK** (`local.id`) | -      | Filial alvo da meta.          |
+| `local_name` | `str`         | -                   | -      | Nome da filial.               |
 
 #### 9.3 Schemas de Validação (DTOs)
-* **`Create_Target_Conference`**: `moth` (`str`, formato `"YYYY-MM"`), `quantity` (`int`), `completed` (`bool`), `user_id` (`int`).
-* **`Create_Target_Damaged`**: `moth` (`date`), `quantity` (`int`), `completed` (`bool`), `local_id` (`int`).
+
+- **`Create_Target_Conference`**: `moth` (`str`, formato `"YYYY-MM"`), `quantity` (`int`), `completed` (`bool`), `user_id` (`int`).
+- **`Create_Target_Damaged`**: `moth` (`date`), `quantity` (`int`), `completed` (`bool`), `local_id` (`int`).
 
 ---
 
 ### 10. Mensagens e Comunicação (`messages.py`)
 
 #### 10.1 Modelo de Tabela: `Message`
+
 Mensagens diretas ou informativos globais do sistema.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único da mensagem. |
-| `destination_user` | `int` | **FK** (`user.id`) | - | Usuário destinatário. |
-| `sending_user` | `int` | **FK** (`user.id`) | - | Usuário remetente (`1` para sistema). |
-| `title` | `str \| None` | Tipo `Text` | - | Título/assunto da mensagem. |
-| `read` | `bool \| None` | - | - | Se a mensagem foi lida (`True`/`False`). |
-| `ok_` | `bool \| None` | - | - | Confirmação/aceite pelo destinatário. |
-| `message` | `str` | Tipo `Text` | - | Corpo textual da mensagem. |
-| `create_date` | `Optional[date]` | - | `hoje (UTC)` | Data de envio. |
-| `timestamp` | `Optional[datetime]` | - | `agora (UTC)` | Data/hora exata do envio. |
+| Campo              | Tipo                 | Chave / Restrição  | Padrão        | Descrição                                |
+| :----------------- | :------------------- | :----------------- | :------------ | :--------------------------------------- |
+| `id`               | `int \| None`        | **PK**             | `None`        | Identificador único da mensagem.         |
+| `destination_user` | `int`                | **FK** (`user.id`) | -             | Usuário destinatário.                    |
+| `sending_user`     | `int`                | **FK** (`user.id`) | -             | Usuário remetente (`1` para sistema).    |
+| `title`            | `str \| None`        | Tipo `Text`        | -             | Título/assunto da mensagem.              |
+| `read`             | `bool \| None`       | -                  | -             | Se a mensagem foi lida (`True`/`False`). |
+| `ok_`              | `bool \| None`       | -                  | -             | Confirmação/aceite pelo destinatário.    |
+| `message`          | `str`                | Tipo `Text`        | -             | Corpo textual da mensagem.               |
+| `create_date`      | `Optional[date]`     | -                  | `hoje (UTC)`  | Data de envio.                           |
+| `timestamp`        | `Optional[datetime]` | -                  | `agora (UTC)` | Data/hora exata do envio.                |
 
 #### 10.2 Schemas de Validação (DTOs)
-* **`CreateMessage`**: `message`, `title`, `destination_user`, `sending_user`.
-* **`CreateSystemAll`**: `message`, `title`, `sending_user` (utilizado para envios em massa).
-* **`MessageUpdate`**: `read` (`Optional[bool]`), `ok_` (`Optional[bool]`).
+
+- **`CreateMessage`**: `message`, `title`, `destination_user`, `sending_user`.
+- **`CreateSystemAll`**: `message`, `title`, `sending_user` (utilizado para envios em massa).
+- **`MessageUpdate`**: `read` (`Optional[bool]`), `ok_` (`Optional[bool]`).
 
 ---
 
 ### 11. Alertas e Advertências (`warning.py`)
 
 #### 11.1 Modelo de Tabela: `Warning`
+
 Advertências e notificações formais para operadores.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único da advertência. |
-| `destination_user` | `int` | **FK** (`user.id`) | - | Usuário notificado. |
-| `title` | `str \| None` | Tipo `Text` | - | Título do alerta. |
-| `read` | `bool \| None` | - | - | Status de visualização. |
-| `message` | `str` | Tipo `Text` | - | Descrição do alerta/ocorrência. |
-| `create_date` | `Optional[date]` | - | `hoje (UTC)` | Data de criação. |
-| `timestamp` | `Optional[datetime]` | - | `agora (UTC)` | Timestamp de criação. |
+| Campo              | Tipo                 | Chave / Restrição  | Padrão        | Descrição                           |
+| :----------------- | :------------------- | :----------------- | :------------ | :---------------------------------- |
+| `id`               | `int \| None`        | **PK**             | `None`        | Identificador único da advertência. |
+| `destination_user` | `int`                | **FK** (`user.id`) | -             | Usuário notificado.                 |
+| `title`            | `str \| None`        | Tipo `Text`        | -             | Título do alerta.                   |
+| `read`             | `bool \| None`       | -                  | -             | Status de visualização.             |
+| `message`          | `str`                | Tipo `Text`        | -             | Descrição do alerta/ocorrência.     |
+| `create_date`      | `Optional[date]`     | -                  | `hoje (UTC)`  | Data de criação.                    |
+| `timestamp`        | `Optional[datetime]` | -                  | `agora (UTC)` | Timestamp de criação.               |
 
 #### 11.2 Schemas de Validação (DTOs)
-* **`CreateWarning`**: `message`, `title`, `destination_user`.
-* **`WarningUpdate`**: `read` (`Optional[bool]`).
+
+- **`CreateWarning`**: `message`, `title`, `destination_user`.
+- **`WarningUpdate`**: `read` (`Optional[bool]`).
 
 ---
 
 ### 12. Gamificação e Ranking (`rank.py`)
 
 #### 12.1 Modelo de Tabela: `Point_Rank`
+
 Extrato de pontuação individual de cada operador por ação executada.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único do lançamento de ponto. |
-| `name` | `str` | `max_length=255` | - | Nome da ação pontuada (ex: "Criar Conferência"). |
-| `value` | `float` | - | `0.0` | Quantidade de pontos atribuídos. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Operador que ganhou a pontuação. |
-| `time_stamp` | `Optional[datetime]` | - | `datetime.now` | Momento em que o ponto foi computado. |
-| `action_id` | `int \| None` | - | - | ID do registro de origem (conferência, avaria, etc.). |
-| `product_code` | `int` | - | - | Código do produto auditado (ou `555555`). |
-| `local_id` | `int` | **FK** (`local.id`) | - | Filial onde a ação ocorreu. |
+| Campo          | Tipo                 | Chave / Restrição   | Padrão         | Descrição                                             |
+| :------------- | :------------------- | :------------------ | :------------- | :---------------------------------------------------- |
+| `id`           | `int \| None`        | **PK**              | `None`         | Identificador único do lançamento de ponto.           |
+| `name`         | `str`                | `max_length=255`    | -              | Nome da ação pontuada (ex: "Criar Conferência").      |
+| `value`        | `float`              | -                   | `0.0`          | Quantidade de pontos atribuídos.                      |
+| `user_id`      | `int`                | **FK** (`user.id`)  | -              | Operador que ganhou a pontuação.                      |
+| `time_stamp`   | `Optional[datetime]` | -                   | `datetime.now` | Momento em que o ponto foi computado.                 |
+| `action_id`    | `int \| None`        | -                   | -              | ID do registro de origem (conferência, avaria, etc.). |
+| `product_code` | `int`                | -                   | -              | Código do produto auditado (ou `555555`).             |
+| `local_id`     | `int`                | **FK** (`local.id`) | -              | Filial onde a ação ocorreu.                           |
 
 #### 12.2 Modelo de Tabela: `Rank_User`
+
 Consolidação mensal de pontos por usuário.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador único. |
-| `user_id` | `int` | **FK** (`user.id`) | - | ID do usuário. |
-| `name_user` | `str` | `max_length=255` | - | Nome do usuário. |
-| `moth_rank` | `date` | - | - | Mês de competência. |
-| `value` | `float` | - | `0.0` | Total de pontos acumulados. |
+| Campo       | Tipo          | Chave / Restrição  | Padrão | Descrição                   |
+| :---------- | :------------ | :----------------- | :----- | :-------------------------- |
+| `id`        | `int \| None` | **PK**             | `None` | Identificador único.        |
+| `user_id`   | `int`         | **FK** (`user.id`) | -      | ID do usuário.              |
+| `name_user` | `str`         | `max_length=255`   | -      | Nome do usuário.            |
+| `moth_rank` | `date`        | -                  | -      | Mês de competência.         |
+| `value`     | `float`       | -                  | `0.0`  | Total de pontos acumulados. |
 
 #### 12.3 Schemas de Validação (DTOs)
-* **`Create_Point_Rank`**: `user_id`, `name`, `value`.
+
+- **`Create_Point_Rank`**: `user_id`, `name`, `value`.
 
 ---
 
 ### 13. Auditoria e Logs (`logs.py`)
 
 #### 13.1 Modelo de Tabela: `Log`
+
 Trilha de auditoria das operações de escrita e exclusão no sistema.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador do log. |
-| `action` | `str` | - | - | Verbo/ação executada (`Cadastrar`, `Editar`, `Excluir`, `Finalizar`). |
-| `description` | `str` | - | - | Texto descritivo com detalhes dos dados alterados. |
-| `user_id` | `int` | **FK** (`user.id`) | - | ID do usuário que executou a ação. |
-| `user_name` | `str` | - | - | Nome do usuário. |
-| `time_stamp` | `Optional[datetime]` | - | `datetime.now` | Data/hora do evento. |
-| `user` | `Optional[User]` | **Relationship** | - | Objeto `User` associado. |
+| Campo         | Tipo                 | Chave / Restrição  | Padrão         | Descrição                                                             |
+| :------------ | :------------------- | :----------------- | :------------- | :-------------------------------------------------------------------- |
+| `id`          | `int \| None`        | **PK**             | `None`         | Identificador do log.                                                 |
+| `action`      | `str`                | -                  | -              | Verbo/ação executada (`Cadastrar`, `Editar`, `Excluir`, `Finalizar`). |
+| `description` | `str`                | -                  | -              | Texto descritivo com detalhes dos dados alterados.                    |
+| `user_id`     | `int`                | **FK** (`user.id`) | -              | ID do usuário que executou a ação.                                    |
+| `user_name`   | `str`                | -                  | -              | Nome do usuário.                                                      |
+| `time_stamp`  | `Optional[datetime]` | -                  | `datetime.now` | Data/hora do evento.                                                  |
+| `user`        | `Optional[User]`     | **Relationship**   | -              | Objeto `User` associado.                                              |
 
 #### 13.2 Schemas de Validação (DTOs)
-* **`CreateLog`**: `action`, `description`, `user_id`, `user_name`.
+
+- **`CreateLog`**: `action`, `description`, `user_id`, `user_name`.
 
 ---
 
 ### 14. Sessões e Histórico de Login (`session.py`)
 
 #### 14.1 Modelo de Tabela: `ActiveSession`
+
 Rastreamento de tokens e dispositivos com login ativo.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador da sessão. |
-| `user_id` | `int` | - | - | ID do usuário autenticado. |
-| `token` | `str` | - | - | Token JWT emitido. |
-| `ip_address` | `str` | - | - | Endereço IP do cliente. |
-| `hostname` | `str` | - | - | Nome da máquina / hostname resolvido. |
-| `created_at` | `datetime` | - | `datetime.now` | Momento do login. |
-| `expires_at` | `datetime` | - | - | Data/hora limite de validade do token. |
+| Campo        | Tipo          | Chave / Restrição | Padrão         | Descrição                              |
+| :----------- | :------------ | :---------------- | :------------- | :------------------------------------- |
+| `id`         | `int \| None` | **PK**            | `None`         | Identificador da sessão.               |
+| `user_id`    | `int`         | -                 | -              | ID do usuário autenticado.             |
+| `token`      | `str`         | -                 | -              | Token JWT emitido.                     |
+| `ip_address` | `str`         | -                 | -              | Endereço IP do cliente.                |
+| `hostname`   | `str`         | -                 | -              | Nome da máquina / hostname resolvido.  |
+| `created_at` | `datetime`    | -                 | `datetime.now` | Momento do login.                      |
+| `expires_at` | `datetime`    | -                 | -              | Data/hora limite de validade do token. |
 
 #### 14.2 Modelo de Tabela: `LoginHistory`
+
 Histórico permanente de todas as tentativas de autenticação.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador do registro. |
-| `user_id` | `int \| None` | - | `None` | ID do usuário (se localizado). |
-| `username` | `str` | - | - | Nome de usuário informado no login. |
-| `ip_address` | `str` | - | - | Endereço IP de origem da requisição. |
-| `hostname` | `str` | - | - | Hostname resolvido via DNS reverso. |
-| `success` | `bool` | - | - | `True` para sucesso, `False` para falha. |
-| `message` | `str` | - | - | Mensagem descritiva do resultado da tentativa. |
-| `created_at` | `datetime` | - | `datetime.now` | Data e hora da tentativa. |
+| Campo        | Tipo          | Chave / Restrição | Padrão         | Descrição                                      |
+| :----------- | :------------ | :---------------- | :------------- | :--------------------------------------------- |
+| `id`         | `int \| None` | **PK**            | `None`         | Identificador do registro.                     |
+| `user_id`    | `int \| None` | -                 | `None`         | ID do usuário (se localizado).                 |
+| `username`   | `str`         | -                 | -              | Nome de usuário informado no login.            |
+| `ip_address` | `str`         | -                 | -              | Endereço IP de origem da requisição.           |
+| `hostname`   | `str`         | -                 | -              | Hostname resolvido via DNS reverso.            |
+| `success`    | `bool`        | -                 | -              | `True` para sucesso, `False` para falha.       |
+| `message`    | `str`         | -                 | -              | Mensagem descritiva do resultado da tentativa. |
+| `created_at` | `datetime`    | -                 | `datetime.now` | Data e hora da tentativa.                      |
 
 ---
 
 ### 15. Checklists Operacionais (`checklist.py`)
 
 #### 15.1 Modelo de Tabela: `Checklist`
+
 Cabeçalho de rotinas e listas de tarefas operacionais diárias.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador do checklist. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Usuário responsável pela execução. |
-| `user_name` | `str` | - | - | Nome do usuário. |
-| `date_` | `date` | - | - | Data de competência da tarefa. |
-| `local` | `int` | - | - | Filial de execução. |
-| `created_date` | `Optional[date]` | - | `hoje (UTC)` | Data de criação do registro. |
-| `created_by` | `str` | - | - | Criador do checklist. |
+| Campo          | Tipo             | Chave / Restrição  | Padrão       | Descrição                          |
+| :------------- | :--------------- | :----------------- | :----------- | :--------------------------------- |
+| `id`           | `int \| None`    | **PK**             | `None`       | Identificador do checklist.        |
+| `user_id`      | `int`            | **FK** (`user.id`) | -            | Usuário responsável pela execução. |
+| `user_name`    | `str`            | -                  | -            | Nome do usuário.                   |
+| `date_`        | `date`           | -                  | -            | Data de competência da tarefa.     |
+| `local`        | `int`            | -                  | -            | Filial de execução.                |
+| `created_date` | `Optional[date]` | -                  | `hoje (UTC)` | Data de criação do registro.       |
+| `created_by`   | `str`            | -                  | -            | Criador do checklist.              |
 
 #### 15.2 Modelo de Tabela: `ChecklistItem`
+
 Itens e tarefas que compõem o checklist.
 
-| Campo | Tipo | Chave / Restrição | Padrão | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `int \| None` | **PK** | `None` | Identificador do item. |
-| `user_id` | `int` | **FK** (`user.id`) | - | Usuário executor. |
-| `nameItem` | `str` | - | - | Descrição do item / tarefa a realizar. |
-| `quantity` | `float` | - | - | Quantidade de verificação. |
-| `finish` | `bool` | - | - | Status de conclusão da tarefa. |
-| `checklist_id` | `int` | **FK** (`checklist.id`) | - | Identificador do checklist pai. |
-| `date_` | `date` | - | - | Data da verificação. |
+| Campo          | Tipo          | Chave / Restrição       | Padrão | Descrição                              |
+| :------------- | :------------ | :---------------------- | :----- | :------------------------------------- |
+| `id`           | `int \| None` | **PK**                  | `None` | Identificador do item.                 |
+| `user_id`      | `int`         | **FK** (`user.id`)      | -      | Usuário executor.                      |
+| `nameItem`     | `str`         | -                       | -      | Descrição do item / tarefa a realizar. |
+| `quantity`     | `float`       | -                       | -      | Quantidade de verificação.             |
+| `finish`       | `bool`        | -                       | -      | Status de conclusão da tarefa.         |
+| `checklist_id` | `int`         | **FK** (`checklist.id`) | -      | Identificador do checklist pai.        |
+| `date_`        | `date`        | -                       | -      | Data da verificação.                   |
 
 #### 15.3 Schemas de Validação (DTOs)
-* **`CreateChecklist`**: `user_id`, `user_name`, `date_`, `local`, `created_by`.
-* **`CreateChecklistItem`**: `nameItem`, `quantity`, `finish`, `checklist_id`, `date_`.
 
+- **`CreateChecklist`**: `user_id`, `user_name`, `date_`, `local`, `created_by`.
+- **`CreateChecklistItem`**: `nameItem`, `quantity`, `finish`, `checklist_id`, `date_`.
 
 ---
 
@@ -2042,9 +2247,25 @@ GET /v2/products/barcode/{barcode} # busca por código de barras
 
 ```json
 {
-  "product":  { "code": "000001", "name": "RETRACO DE MUSSARELA", "last_verification": "...", "id": 1, "external_id": 1, "price": "10.5000000000" },
-  "barcodes": [ { "id": 1, "code": "7891001", "product_external_id": 1, "unit": null } ],
-  "stocks":   [ { "quantity": "42.0000000000", "id": 1, "branch_code": 1, "product_external_id": 1 } ]
+  "product": {
+    "code": "000001",
+    "name": "RETRACO DE MUSSARELA",
+    "last_verification": "...",
+    "id": 1,
+    "external_id": 1,
+    "price": "10.5000000000"
+  },
+  "barcodes": [
+    { "id": 1, "code": "7891001", "product_external_id": 1, "unit": null }
+  ],
+  "stocks": [
+    {
+      "quantity": "42.0000000000",
+      "id": 1,
+      "branch_code": 1,
+      "product_external_id": 1
+    }
+  ]
 }
 ```
 
@@ -2061,6 +2282,7 @@ GET /v2/products/barcode/{barcode} # busca por código de barras
 - `POST /damaged/`
 
 **Regras para mandar na requisição:**
+
 - Envie o **código string** do produto (ex: `"000001"`).
 - Aceito também com zeros a menos (`"00001"` ou `"1"`): o backend resolve e **grava o código canônico** (`"000001"`).
 - Código inexistente → `404 {"detail": "Produto não encontrado"}`.
@@ -2077,6 +2299,7 @@ POST /conference/
   "date_": "2026-09-25"
 }
 ```
+
 ```json
 POST /shelflife/
 {
@@ -2086,6 +2309,7 @@ POST /shelflife/
   "local": 1
 }
 ```
+
 ```json
 POST /damaged/
 {
@@ -2123,115 +2347,128 @@ Código | Nome do Produto | Matriz Minimo | COD.BARRAS
 ### 2. Referência completa das rotas atuais
 
 #### Auth
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| POST | `/auth/login` | — | `{username, password}` |
-| POST | `/auth/register` | `username`, `password`, `local`, `name`, `email`, `admin` (query) | — |
+
+| Método | Rota             | Parâmetros                                                        | Body                   |
+| ------ | ---------------- | ----------------------------------------------------------------- | ---------------------- |
+| POST   | `/auth/login`    | —                                                                 | `{username, password}` |
+| POST   | `/auth/register` | `username`, `password`, `local`, `name`, `email`, `admin` (query) | —                      |
 
 #### Produtos
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/v2/products/{code}` | `code` (path, string) | — |
-| GET | `/v2/products/barcode/{barcode}` | `barcode` (path) | — |
-| POST | `/admin/upload-products/` | upload multipart `file` | — |
+
+| Método | Rota                             | Parâmetros              | Body |
+| ------ | -------------------------------- | ----------------------- | ---- |
+| GET    | `/v2/products/{code}`            | `code` (path, string)   | —    |
+| GET    | `/v2/products/barcode/{barcode}` | `barcode` (path)        | —    |
+| POST   | `/admin/upload-products/`        | upload multipart `file` | —    |
 
 #### Conferência
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/conference/` | — | — |
-| GET | `/conference/between` | `date1`, `date2` (query), `user` (query, opcional) | — |
-| POST | `/conference/` | — | `ConferenceCreate` |
-| DELETE | `/conference/{conference_id}` | `conference_id` (path) | — |
+
+| Método | Rota                          | Parâmetros                                         | Body               |
+| ------ | ----------------------------- | -------------------------------------------------- | ------------------ |
+| GET    | `/conference/`                | —                                                  | —                  |
+| GET    | `/conference/between`         | `date1`, `date2` (query), `user` (query, opcional) | —                  |
+| POST   | `/conference/`                | —                                                  | `ConferenceCreate` |
+| DELETE | `/conference/{conference_id}` | `conference_id` (path)                             | —                  |
 
 #### Vencimento (shelflife)
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/shelflife/` | — | — |
-| POST | `/shelflife/` | — | `ShelflifeCreate` |
-| PUT | `/shelflife/` | — | `ShelflifeEdit` |
-| DELETE | `/shelflife/{id}` | `id` (path) | — |
+
+| Método | Rota              | Parâmetros  | Body              |
+| ------ | ----------------- | ----------- | ----------------- |
+| GET    | `/shelflife/`     | —           | —                 |
+| POST   | `/shelflife/`     | —           | `ShelflifeCreate` |
+| PUT    | `/shelflife/`     | —           | `ShelflifeEdit`   |
+| DELETE | `/shelflife/{id}` | `id` (path) | —                 |
 
 #### Avaria (damaged)
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/damaged/` | — | — |
-| GET | `/damaged/between` | `date1`, `date2` (query) | — |
-| POST | `/damaged/` | — | `DamagedProductCreate` |
-| GET | `/damaged/type/` e `/damaged/type/{id}` | `id` (path) | — |
-| POST | `/damaged/type` | — | `{name}` |
-| GET | `/damaged/origin/` e `/damaged/origin/{id}` | `id` (path) | — |
-| POST | `/damaged/origin` | — | `{name}` |
-| POST | `/damaged/{damaged_id}/photos` | `damaged_id` (path), multipart `files` | — |
-| GET | `/damaged/photo/{damaged_id}` | `damaged_id` (path) | — |
-| DELETE | `/damaged/{id}` | `id` (path) | — |
+
+| Método | Rota                                        | Parâmetros                             | Body                   |
+| ------ | ------------------------------------------- | -------------------------------------- | ---------------------- |
+| GET    | `/damaged/`                                 | —                                      | —                      |
+| GET    | `/damaged/between`                          | `date1`, `date2` (query)               | —                      |
+| POST   | `/damaged/`                                 | —                                      | `DamagedProductCreate` |
+| GET    | `/damaged/type/` e `/damaged/type/{id}`     | `id` (path)                            | —                      |
+| POST   | `/damaged/type`                             | —                                      | `{name}`               |
+| GET    | `/damaged/origin/` e `/damaged/origin/{id}` | `id` (path)                            | —                      |
+| POST   | `/damaged/origin`                           | —                                      | `{name}`               |
+| POST   | `/damaged/{damaged_id}/photos`              | `damaged_id` (path), multipart `files` | —                      |
+| GET    | `/damaged/photo/{damaged_id}`               | `damaged_id` (path)                    | —                      |
+| DELETE | `/damaged/{id}`                             | `id` (path)                            | —                      |
 
 #### Auditoria
-| Método | Rota | Parâmetros |
-|---|---|---|
-| GET | `/audit/` | `code_product` (query, string) |
+
+| Método | Rota      | Parâmetros                     |
+| ------ | --------- | ------------------------------ |
+| GET    | `/audit/` | `code_product` (query, string) |
 
 #### Tarefas
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/task/` | — | — |
-| POST | `/task/` | — | `CreateTask` `{quantity, branch_code}` |
-| POST | `/task/admin/` | — | `AdminCreateTask` `{user_id, quantity, branch_code}` |
-| POST | `/task/admin/custom/` | — | `AdminCustomTask` `{user_id, branch_code, product_codes}` |
-| GET | `/task/admin/tasks/` | `user_id`, `completed` (query, opcionais) | — |
-| DELETE | `/task/admin/tasks/{task_id}/` | `task_id` (path) | — |
-| PUT | `/task/items/` | multipart | itens |
-| GET | `/task/items/{task_id}` | `task_id` (path) | — |
+
+| Método | Rota                           | Parâmetros                                | Body                                                      |
+| ------ | ------------------------------ | ----------------------------------------- | --------------------------------------------------------- |
+| GET    | `/task/`                       | —                                         | —                                                         |
+| POST   | `/task/`                       | —                                         | `CreateTask` `{quantity, branch_code}`                    |
+| POST   | `/task/admin/`                 | —                                         | `AdminCreateTask` `{user_id, quantity, branch_code}`      |
+| POST   | `/task/admin/custom/`          | —                                         | `AdminCustomTask` `{user_id, branch_code, product_codes}` |
+| GET    | `/task/admin/tasks/`           | `user_id`, `completed` (query, opcionais) | —                                                         |
+| DELETE | `/task/admin/tasks/{task_id}/` | `task_id` (path)                          | —                                                         |
+| PUT    | `/task/items/`                 | multipart                                 | itens                                                     |
+| GET    | `/task/items/{task_id}`        | `task_id` (path)                          | —                                                         |
 
 > Em tasks, o vínculo com produto continua por `product_external_id` (inteiro), mas **`GET /task/items/{task_id}` e o `PUT /task/items/` agora devolvem também o campo `code`** (string). **Exiba o `code`** — ele e o `product_name` vêm do mesmo registro de produto e nunca divergem. Não exiba `product_external_id`: em ~19% do catálogo ele é diferente do `code` e o app mostra o produto errado. Não é mais necessário chamar `GET /v2/products/...` para descobrir o código de um item de task.
 
 #### Rank / Pontuação
-| Método | Rota | Parâmetros |
-|---|---|---|
-| GET | `/rank/` | `date1`, `date2` (query), `user` (query, opcional) |
-| GET | `/rank/points/{date_str}` | `date_str` (path, `AAAA-MM`) |
+
+| Método | Rota                      | Parâmetros                                         |
+| ------ | ------------------------- | -------------------------------------------------- |
+| GET    | `/rank/`                  | `date1`, `date2` (query), `user` (query, opcional) |
+| GET    | `/rank/points/{date_str}` | `date_str` (path, `AAAA-MM`)                       |
 
 #### Recebimento (receipt)
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/receipt/` | — | — |
-| POST | `/receipt/` | multipart | — |
-| GET | `/receipt/id/{receipt_id}` | `receipt_id` (path) | — |
-| PATCH | `/receipt/{receipt_id}` | `receipt_id` (path) | — |
-| PATCH | `/receipt/{receipt_id}/photo/` | `receipt_id` (path), multipart `photo` | — |
-| DELETE | `/receipt/{receipt_id}` | `receipt_id` (path) | — |
+
+| Método | Rota                           | Parâmetros                             | Body |
+| ------ | ------------------------------ | -------------------------------------- | ---- |
+| GET    | `/receipt/`                    | —                                      | —    |
+| POST   | `/receipt/`                    | multipart                              | —    |
+| GET    | `/receipt/id/{receipt_id}`     | `receipt_id` (path)                    | —    |
+| PATCH  | `/receipt/{receipt_id}`        | `receipt_id` (path)                    | —    |
+| PATCH  | `/receipt/{receipt_id}/photo/` | `receipt_id` (path), multipart `photo` | —    |
+| DELETE | `/receipt/{receipt_id}`        | `receipt_id` (path)                    | —    |
 
 #### Avisos / Mensagens
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET | `/warning/` | — | — |
-| POST | `/warning/` | — | `{message, title, destination_user}` |
-| PUT | `/warning/read/{warning_id}` | `warning_id` (path) | `{read}` |
-| GET | `/message/mailbox` | — | — |
-| POST | `/message/` | — | `{message, title, destination_user, sending_user}` |
-| POST | `/message/mailsystem` | — | `{message, title, sending_user}` |
-| GET/PUT | `/message/{message_id}` | `message_id` (path) | — / `{read, ok_}` |
+
+| Método  | Rota                         | Parâmetros          | Body                                               |
+| ------- | ---------------------------- | ------------------- | -------------------------------------------------- |
+| GET     | `/warning/`                  | —                   | —                                                  |
+| POST    | `/warning/`                  | —                   | `{message, title, destination_user}`               |
+| PUT     | `/warning/read/{warning_id}` | `warning_id` (path) | `{read}`                                           |
+| GET     | `/message/mailbox`           | —                   | —                                                  |
+| POST    | `/message/`                  | —                   | `{message, title, destination_user, sending_user}` |
+| POST    | `/message/mailsystem`        | —                   | `{message, title, sending_user}`                   |
+| GET/PUT | `/message/{message_id}`      | `message_id` (path) | — / `{read, ok_}`                                  |
 
 #### Metas (target)
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| POST | `/target/conference/` | — | `{moth, quantity, completed, user_id}` |
-| GET | `/target/conference/{moth}` | `moth` (path), `user_id` (query) | — |
+
+| Método | Rota                        | Parâmetros                       | Body                                   |
+| ------ | --------------------------- | -------------------------------- | -------------------------------------- |
+| POST   | `/target/conference/`       | —                                | `{moth, quantity, completed, user_id}` |
+| GET    | `/target/conference/{moth}` | `moth` (path), `user_id` (query) | —                                      |
 
 #### Perfil / Usuário / Logs / Local / Admin
-| Método | Rota | Parâmetros | Body |
-|---|---|---|---|
-| GET/PUT | `/profile/` e `/profile/change-password` | — | `{password, new_password}` |
-| GET/POST | `/profile/photo`, `/profile/upload-photo` | multipart | — |
-| GET | `/logs/` | `user`, `date1`, `date2` (query, opcionais) | — |
-| GET/POST | `/local/` | — | `{name}` |
-| GET | `/admin/users` | — | — |
-| GET | `/admin/logged-users` | — | — |
-| GET | `/admin/login-history` | — | — |
+
+| Método   | Rota                                      | Parâmetros                                  | Body                       |
+| -------- | ----------------------------------------- | ------------------------------------------- | -------------------------- |
+| GET/PUT  | `/profile/` e `/profile/change-password`  | —                                           | `{password, new_password}` |
+| GET/POST | `/profile/photo`, `/profile/upload-photo` | multipart                                   | —                          |
+| GET      | `/logs/`                                  | `user`, `date1`, `date2` (query, opcionais) | —                          |
+| GET/POST | `/local/`                                 | —                                           | `{name}`                   |
+| GET      | `/admin/users`                            | —                                           | —                          |
+| GET      | `/admin/logged-users`                     | —                                           | —                          |
+| GET      | `/admin/login-history`                    | —                                           | —                          |
 
 #### Externo (sem token)
-| Método | Rota |
-|---|---|
-| GET | `/external/shelflife/visualization` |
+
+| Método | Rota                                |
+| ------ | ----------------------------------- |
+| GET    | `/external/shelflife/visualization` |
 
 Todos os demais endpoints exigem autenticação (`Authorization: Bearer <token>` via `POST /auth/login`).
 
@@ -2239,15 +2476,14 @@ Todos os demais endpoints exigem autenticação (`Authorization: Bearer <token>`
 
 ### 3. Tabela de substituição (procurar e trocar no cliente)
 
-| Antes (remover/substituir) | Depois (usar) |
-|---|---|
-| `GET /product/{codigoInt}` (external_id) | `GET /v2/products/{code}` (string) ou `GET /v2/products/barcode/{barcode}` |
-| `product_code` inteiro em conferência/vencimento/avaria | `product_code` string (`"000001"`) |
-| Identificar produto por `external_id` no front | Exibir/consultar por `code`; usar `external_id` só em task/upload |
-| Exibir `product_external_id` como código na task | Exibir o campo `code` (vem na resposta do item) |
-| Resposta achatada de `/product/{code}` | `{product, barcodes, stocks}` |
-| Upload casa por **nome** | Upload casa por **código** |
-
+| Antes (remover/substituir)                              | Depois (usar)                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `GET /product/{codigoInt}` (external_id)                | `GET /v2/products/{code}` (string) ou `GET /v2/products/barcode/{barcode}` |
+| `product_code` inteiro em conferência/vencimento/avaria | `product_code` string (`"000001"`)                                         |
+| Identificar produto por `external_id` no front          | Exibir/consultar por `code`; usar `external_id` só em task/upload          |
+| Exibir `product_external_id` como código na task        | Exibir o campo `code` (vem na resposta do item)                            |
+| Resposta achatada de `/product/{code}`                  | `{product, barcodes, stocks}`                                              |
+| Upload casa por **nome**                                | Upload casa por **código**                                                 |
 
 ---
 
@@ -2288,54 +2524,58 @@ O módulo de **Recebimento de Mercadorias** foi reformulado para refletir a roti
 ### 2. Modelagem de Dados
 
 #### 2.1 Tabela `receipt` (Cabeçalho da Sessão do Dia)
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `id` | `INTEGER PRIMARY KEY` | Identificador único do lote de recebimento. |
-| `user_id` | `INTEGER` (FK `user.id`) | ID do usuário que abriu o recebimento. |
-| `user_name` | `VARCHAR` | Nome do usuário que abriu o recebimento. |
-| `local` | `INTEGER` | ID da Filial/Loja onde ocorre o recebimento. |
-| `created_date` | `DATE` | Data do recebimento (padrão: data atual UTC). |
-| `time_stamp` | `TIMESTAMP` | Horário de abertura. |
-| `completed` | `BOOLEAN` | `false` = Em andamento / `true` = Finalizado. |
-| `completed_at`| `TIMESTAMP` (opcional) | Data e hora exatas da finalização. |
-| `quantity` | `INTEGER` | Quantidade total de itens cadastrados no lote. |
-| `observations`| `VARCHAR` (opcional) | Observações gerais do lote. |
-| `photo` | `VARCHAR` (opcional) | Foto geral da nota/carga (legado). |
+
+| Campo          | Tipo                     | Descrição                                      |
+| :------------- | :----------------------- | :--------------------------------------------- |
+| `id`           | `INTEGER PRIMARY KEY`    | Identificador único do lote de recebimento.    |
+| `user_id`      | `INTEGER` (FK `user.id`) | ID do usuário que abriu o recebimento.         |
+| `user_name`    | `VARCHAR`                | Nome do usuário que abriu o recebimento.       |
+| `local`        | `INTEGER`                | ID da Filial/Loja onde ocorre o recebimento.   |
+| `created_date` | `DATE`                   | Data do recebimento (padrão: data atual UTC).  |
+| `time_stamp`   | `TIMESTAMP`              | Horário de abertura.                           |
+| `completed`    | `BOOLEAN`                | `false` = Em andamento / `true` = Finalizado.  |
+| `completed_at` | `TIMESTAMP` (opcional)   | Data e hora exatas da finalização.             |
+| `quantity`     | `INTEGER`                | Quantidade total de itens cadastrados no lote. |
+| `observations` | `VARCHAR` (opcional)     | Observações gerais do lote.                    |
+| `photo`        | `VARCHAR` (opcional)     | Foto geral da nota/carga (legado).             |
 
 #### 2.2 Tabela `receipt_item` (Produto Recebido)
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `id` | `INTEGER PRIMARY KEY` | Identificador único do item recebido. |
-| `receipt_id` | `INTEGER` (FK `receipt.id`) | ID do lote de recebimento pai. |
-| `product_code` | `VARCHAR(50)` (opcional) | Código do produto no sistema (ou código de barras de fábrica). |
-| `is_new_product`| `BOOLEAN` | `true` se for produto novo ainda não cadastrado. |
-| `product_name` | `VARCHAR(255)` | Nome do produto (obtido do cadastro ou digitado se novo). |
-| `quantity_system`| `DOUBLE PRECISION` | Quantidade em estoque no sistema na filial no momento do recebimento (0 se novo). |
-| `quantity_physical`| `DOUBLE PRECISION` | Quantidade conferida e recebida fisicamente. |
-| `difference` | `DOUBLE PRECISION` | Diferença calculada (`quantity_physical - quantity_system`). |
-| `received_quantity`| `DOUBLE PRECISION` | Quantidade efetivamente recebida (default: igual à quantidade física). |
-| `invoice_photo` | `VARCHAR(500)` (opcional) | URL da foto da nota fiscal do produto (`/uploads/receipts/items/{id}/invoice_*.jpg`). |
-| `user_id` | `INTEGER` (FK `user.id`) | **Automático**: ID do usuário logado que recebeu o produto. |
-| `user_name` | `VARCHAR` | **Automático**: Nome do usuário que recebeu. |
-| `received_at` | `TIMESTAMP` | **Automático**: Data e horário exatos em que o produto foi registrado. |
-| `observations` | `VARCHAR` (opcional) | Observações sobre o produto, estado da embalagem, etc. |
+
+| Campo               | Tipo                        | Descrição                                                                             |
+| :------------------ | :-------------------------- | :------------------------------------------------------------------------------------ |
+| `id`                | `INTEGER PRIMARY KEY`       | Identificador único do item recebido.                                                 |
+| `receipt_id`        | `INTEGER` (FK `receipt.id`) | ID do lote de recebimento pai.                                                        |
+| `product_code`      | `VARCHAR(50)` (opcional)    | Código do produto no sistema (ou código de barras de fábrica).                        |
+| `is_new_product`    | `BOOLEAN`                   | `true` se for produto novo ainda não cadastrado.                                      |
+| `product_name`      | `VARCHAR(255)`              | Nome do produto (obtido do cadastro ou digitado se novo).                             |
+| `quantity_system`   | `DOUBLE PRECISION`          | Quantidade em estoque no sistema na filial no momento do recebimento (0 se novo).     |
+| `quantity_physical` | `DOUBLE PRECISION`          | Quantidade conferida e recebida fisicamente.                                          |
+| `difference`        | `DOUBLE PRECISION`          | Diferença calculada (`quantity_physical - quantity_system`).                          |
+| `received_quantity` | `DOUBLE PRECISION`          | Quantidade efetivamente recebida (default: igual à quantidade física).                |
+| `invoice_photo`     | `VARCHAR(500)` (opcional)   | URL da foto da nota fiscal do produto (`/uploads/receipts/items/{id}/invoice_*.jpg`). |
+| `user_id`           | `INTEGER` (FK `user.id`)    | **Automático**: ID do usuário logado que recebeu o produto.                           |
+| `user_name`         | `VARCHAR`                   | **Automático**: Nome do usuário que recebeu.                                          |
+| `received_at`       | `TIMESTAMP`                 | **Automático**: Data e horário exatos em que o produto foi registrado.                |
+| `observations`      | `VARCHAR` (opcional)        | Observações sobre o produto, estado da embalagem, etc.                                |
 
 #### 2.3 Tabela `receipt_item_photo` (Fotos do Item)
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `id` | `INTEGER PRIMARY KEY` | ID único da foto. |
-| `receipt_item_id`| `INTEGER` (FK `receipt_item.id`) | ID do produto recebido a que a foto pertence. |
-| `photo_type` | `VARCHAR(20)` | Tipo da foto: `'dock'` (baia) ou `'shelf'` (prateleira). |
-| `filename` | `VARCHAR(255)` | Nome do arquivo gerado em disco com UUID. |
-| `filepath` | `VARCHAR(500)` | Caminho absoluto do arquivo no servidor. |
-| `url` | `VARCHAR(500)` | URL relativa para exibição no frontend (`/uploads/receipts/items/{id}/{file}`). |
-| `created_at` | `TIMESTAMP` | Data e hora do upload da imagem. |
+
+| Campo             | Tipo                             | Descrição                                                                       |
+| :---------------- | :------------------------------- | :------------------------------------------------------------------------------ |
+| `id`              | `INTEGER PRIMARY KEY`            | ID único da foto.                                                               |
+| `receipt_item_id` | `INTEGER` (FK `receipt_item.id`) | ID do produto recebido a que a foto pertence.                                   |
+| `photo_type`      | `VARCHAR(20)`                    | Tipo da foto: `'dock'` (baia) ou `'shelf'` (prateleira).                        |
+| `filename`        | `VARCHAR(255)`                   | Nome do arquivo gerado em disco com UUID.                                       |
+| `filepath`        | `VARCHAR(500)`                   | Caminho absoluto do arquivo no servidor.                                        |
+| `url`             | `VARCHAR(500)`                   | URL relativa para exibição no frontend (`/uploads/receipts/items/{id}/{file}`). |
+| `created_at`      | `TIMESTAMP`                      | Data e hora do upload da imagem.                                                |
 
 ---
 
 ### 3. Implantação e Migração do Banco de Dados
 
 #### 3.1 Script de Migração SQL
+
 Caso o banco já possua a tabela `receipt` antiga, execute o script localizado em `sql/migration_receipt_v2.sql`:
 
 > **Atualização (Foto da Nota Fiscal + Quantidade Recebida):** para bancos que já rodaram a migração V2, execute também `sql/migration_receipt_invoice_quantity.sql`, que adiciona as colunas `received_quantity` e `invoice_photo` em `receipt_item`.
@@ -2385,7 +2625,9 @@ COMMIT;
 > **Nota:** Ao iniciar a aplicação FastAPI, o comando `SQLModel.metadata.create_all(engine)` cria automaticamente as tabelas caso ainda não existam.
 
 #### 3.2 Diretórios de Armazenamento
+
 O backend cria automaticamente em tempo de execução:
+
 - `uploads/receipts/`
 - `uploads/receipts/items/`
 
@@ -2394,10 +2636,13 @@ O backend cria automaticamente em tempo de execução:
 ### 4. Guia de Integração para o Frontend
 
 #### 4.1 Autenticação
+
 Todas as requisições exigem o cabeçalho HTTP:
+
 ```http
 Authorization: Bearer <token_jwt>
 ```
+
 O token é obtido em `POST /auth/login`. O backend extrai `user_id`, `user_name` e `local` diretamente do token.
 
 ---
@@ -2453,6 +2698,7 @@ sequenceDiagram
 ### 5. Catálogo Detalhado de Endpoints
 
 #### 5.1 `POST /receipt/` (Abertura de Lote)
+
 **Objetivo:** Abrir um novo lote (cabeçalho) de recebimento para a filial do operador.
 
 - **Método:** `POST`
@@ -2460,12 +2706,12 @@ sequenceDiagram
 - **Content-Type:** `application/json` (também aceita `multipart/form-data` por compatibilidade)
 - **Campos do corpo:**
 
-| Campo | Tipo | Obrigatório? | Descrição |
-| :--- | :--- | :---: | :--- |
-| `local` | `int` | Não | Código da filial do lote. Se omitido, usa o `local` do token do usuário. |
-| `created_date` | `date` (`YYYY-MM-DD`) | Não | Data do lote. Se omitido, usa a data UTC corrente. |
-| `observations` | `string` | Não | Observações gerais do lote. |
-| `user_id` / `user_name` | `int` / `string` | Não | Mantidos por compatibilidade; o backend sempre usa o usuário autenticado. |
+| Campo                   | Tipo                  | Obrigatório? | Descrição                                                                 |
+| :---------------------- | :-------------------- | :----------: | :------------------------------------------------------------------------ |
+| `local`                 | `int`                 |     Não      | Código da filial do lote. Se omitido, usa o `local` do token do usuário.  |
+| `created_date`          | `date` (`YYYY-MM-DD`) |     Não      | Data do lote. Se omitido, usa a data UTC corrente.                        |
+| `observations`          | `string`              |     Não      | Observações gerais do lote.                                               |
+| `user_id` / `user_name` | `int` / `string`      |     Não      | Mantidos por compatibilidade; o backend sempre usa o usuário autenticado. |
 
 - **Regras:**
   - O lote é criado sempre com `completed = false` e pertence ao usuário autenticado.
@@ -2486,11 +2732,12 @@ sequenceDiagram
 ---
 
 #### 5.2 `GET /receipt/product-info/{code}`
+
 **Objetivo:** Auto-completar o formulário quando o operador digita ou lê o código/código de barras.
 
 - **Método:** `GET`
 - **Query Params:**
-  - `local` *(int, opcional)*: Filial para consulta de estoque (padrão: filial do usuário logado).
+  - `local` _(int, opcional)_: Filial para consulta de estoque (padrão: filial do usuário logado).
 - **Exemplo de Resposta — Produto Encontrado:**
   ```json
   {
@@ -2521,6 +2768,7 @@ sequenceDiagram
 ---
 
 #### 5.3 `POST /receipt/items` (ou `POST /receipt/{receipt_id}/items`)
+
 **Objetivo:** Enviar o formulário de recebimento de um produto com suas respectivas fotos da baia e da prateleira.
 
 - **Método:** `POST`
@@ -2531,21 +2779,22 @@ sequenceDiagram
   - Campo multipart: `receipt_id=42` (aceito para compatibilidade)
 
   Se o `receipt_id` não for informado, o backend vincula ao **lote aberto de hoje da filial do usuário autenticado** (criando um novo lote se necessário). Sempre que o cliente já exibe um lote ativo, envie o `receipt_id` para garantir que o item apareça naquele lote em todos os apps.
+
 - **Campos do Formulário:**
 
-| Campo | Tipo | Obrigatório? | Descrição |
-| :--- | :--- | :---: | :--- |
-| `receipt_id` | `int` | Recomendado | ID do lote alvo. Aceito como query, path ou campo multipart. Se omitido, **vincula automaticamente ao lote aberto de hoje** na filial do usuário. |
-| `product_code` | `string` | Condicional | Obrigatório se produto cadastrado. Opcional para produto novo. |
-| `is_new_product` | `bool` | Não (default `false`) | Envie `true` caso seja um produto não cadastrado no sistema. |
-| `product_name` | `string` | Condicional | Obrigatório se `is_new_product=true`. Se `false`, o backend busca o nome cadastrado. |
-| `quantity_physical`| `float` | **Sim** | Quantidade física contada e recebida. |
-| `quantity_system` | `float` | Não | Se omitido e cadastrado, o backend obtém do estoque da filial. Se novo, default 0. |
-| `received_quantity`| `float` | Não | Quantidade efetivamente recebida. Se omitida, assume o valor de `quantity_physical`. |
-| `invoice_photo` | `file` | Não | **Foto da Nota Fiscal do Produto** (1 imagem: jpg, jpeg, png ou webp). |
-| `observations` | `string` | Não | Observações opcionais. |
-| `dock_photos` | `file[]` | Não | **Fotos na Baia de Recebimento** (1 ou mais). Aceita também chave `baia_photos`. |
-| `shelf_photos` | `file[]` | Não | **Fotos na Prateleira** (1 ou mais). Aceita também chave `prateleira_photos`. |
+| Campo               | Tipo     |     Obrigatório?      | Descrição                                                                                                                                         |
+| :------------------ | :------- | :-------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `receipt_id`        | `int`    |      Recomendado      | ID do lote alvo. Aceito como query, path ou campo multipart. Se omitido, **vincula automaticamente ao lote aberto de hoje** na filial do usuário. |
+| `product_code`      | `string` |      Condicional      | Obrigatório se produto cadastrado. Opcional para produto novo.                                                                                    |
+| `is_new_product`    | `bool`   | Não (default `false`) | Envie `true` caso seja um produto não cadastrado no sistema.                                                                                      |
+| `product_name`      | `string` |      Condicional      | Obrigatório se `is_new_product=true`. Se `false`, o backend busca o nome cadastrado.                                                              |
+| `quantity_physical` | `float`  |        **Sim**        | Quantidade física contada e recebida.                                                                                                             |
+| `quantity_system`   | `float`  |          Não          | Se omitido e cadastrado, o backend obtém do estoque da filial. Se novo, default 0.                                                                |
+| `received_quantity` | `float`  |          Não          | Quantidade efetivamente recebida. Se omitida, assume o valor de `quantity_physical`.                                                              |
+| `invoice_photo`     | `file`   |          Não          | **Foto da Nota Fiscal do Produto** (1 imagem: jpg, jpeg, png ou webp).                                                                            |
+| `observations`      | `string` |          Não          | Observações opcionais.                                                                                                                            |
+| `dock_photos`       | `file[]` |          Não          | **Fotos na Baia de Recebimento** (1 ou mais). Aceita também chave `baia_photos`.                                                                  |
+| `shelf_photos`      | `file[]` |          Não          | **Fotos na Prateleira** (1 ou mais). Aceita também chave `prateleira_photos`.                                                                     |
 
 - **Exemplo de Resposta (`200 OK`):**
   ```json
@@ -2588,16 +2837,18 @@ sequenceDiagram
 ---
 
 #### 5.4 `GET /receipt/today` (ou `/receipt/active`)
+
 **Objetivo:** Retorna o recebimento em andamento de hoje na filial do usuário logado com todos os itens já recebidos.
 
 - **Método:** `GET`
-- **Query Params:** `local` *(int, opcional)*
+- **Query Params:** `local` _(int, opcional)_
 - **Resposta quando há recebimento em andamento:** Objeto completo do recebimento (`ReceiptRead`).
 - **Resposta quando não há recebimento hoje:** `null` com status `200 OK`.
 
 ---
 
 #### 5.5 `GET /receipt/{receipt_id}` (ou `/receipt/id/{receipt_id}`)
+
 **Objetivo:** Retorna um recebimento específico com a lista de todos os seus produtos recebidos e todas as fotos.
 
 - **Método:** `GET`
@@ -2662,19 +2913,21 @@ sequenceDiagram
 ---
 
 #### 5.6 `GET /receipt/`
+
 **Objetivo:** Listagem paginada e filtrável de todos os recebimentos.
 
 - **Método:** `GET`
 - **Query Params:**
-  - `local` *(int)*: Filtrar por filial.
-  - `date` *(date)*: Filtrar por data específica (`YYYY-MM-DD`).
-  - `start_date` *(date)* / `end_date` *(date)*: Intervalo de datas.
-  - `completed` *(bool)*: `true` para finalizados, `false` para abertos.
-  - `limit` *(int, default 100)*, `offset` *(int, default 0)*.
+  - `local` _(int)_: Filtrar por filial.
+  - `date` _(date)_: Filtrar por data específica (`YYYY-MM-DD`).
+  - `start_date` _(date)_ / `end_date` _(date)_: Intervalo de datas.
+  - `completed` _(bool)_: `true` para finalizados, `false` para abertos.
+  - `limit` _(int, default 100)_, `offset` _(int, default 0)_.
 
 ---
 
 #### 5.7 `PATCH /receipt/{receipt_id}/complete` (ou `PATCH /receipt/{receipt_id}`)
+
 **Objetivo:** Finaliza o lote de recebimento e atribui **+10 pontos** no Ranking para o operador.
 
 - **Método:** `PATCH`
@@ -2687,6 +2940,7 @@ sequenceDiagram
 ---
 
 #### 5.8 `PATCH /receipt/{receipt_id}/reopen`
+
 **Objetivo:** Reabre um recebimento previamente finalizado para ajustes operacionais.
 
 - **Método:** `PATCH`
@@ -2694,6 +2948,7 @@ sequenceDiagram
 ---
 
 #### 5.9 `PATCH /receipt/items/{item_id}`
+
 **Objetivo:** Atualizar dados de um produto já recebido (ajustar contagem física, nome, observações, etc.).
 
 - **Método:** `PATCH`
@@ -2709,6 +2964,7 @@ sequenceDiagram
 ---
 
 #### 5.10 `POST /receipt/items/{item_id}/photos`
+
 **Objetivo:** Enviar fotos adicionais para um item já recebido.
 
 - **Método:** `POST`
@@ -2720,6 +2976,7 @@ sequenceDiagram
 ---
 
 #### 5.11 `POST /receipt/items/{item_id}/invoice-photo`
+
 **Objetivo:** Enviar ou substituir a foto da nota fiscal de um item já recebido.
 
 - **Método:** `POST`
@@ -2731,6 +2988,7 @@ sequenceDiagram
 ---
 
 #### 5.12 `DELETE /receipt/items/{item_id}/photos/{photo_id}`
+
 **Objetivo:** Deleta uma foto específica do item e remove o arquivo do disco.
 
 - **Método:** `DELETE`
@@ -2738,6 +2996,7 @@ sequenceDiagram
 ---
 
 #### 5.13 `DELETE /receipt/items/{item_id}`
+
 **Objetivo:** Remove um produto recebido, deleta todas as suas fotos em disco e atualiza a contagem do lote.
 
 - **Método:** `DELETE`
@@ -2745,6 +3004,7 @@ sequenceDiagram
 ---
 
 #### 5.14 `DELETE /receipt/{receipt_id}`
+
 **Objetivo:** Remove o lote completo, todos os produtos, todas as fotos e cancela os pontos concedidos no Ranking.
 
 - **Método:** `DELETE`
@@ -2758,9 +3018,12 @@ sequenceDiagram
 ```typescript
 // 1. Buscar dados do produto ao digitar ou ler código
 async function searchProductForReceipt(code: string, token: string) {
-  const response = await fetch(`/receipt/product-info/${encodeURIComponent(code)}`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
+  const response = await fetch(
+    `/receipt/product-info/${encodeURIComponent(code)}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
   return await response.json();
 }
 
@@ -2770,9 +3033,9 @@ async function openReceipt(local: number, token: string) {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify({ local })
+    body: JSON.stringify({ local }),
   });
   return await response.json();
 }
@@ -2786,9 +3049,9 @@ async function submitReceiptItem({
   quantityPhysical,
   quantitySystem,
   observations,
-  dockPhotos,   // File[]
-  shelfPhotos,  // File[]
-  token
+  dockPhotos, // File[]
+  shelfPhotos, // File[]
+  token,
 }: {
   receiptId?: number;
   productCode?: string;
@@ -2807,21 +3070,22 @@ async function submitReceiptItem({
   formData.append("is_new_product", String(isNewProduct));
   if (productName) formData.append("product_name", productName);
   formData.append("quantity_physical", String(quantityPhysical));
-  if (quantitySystem !== undefined) formData.append("quantity_system", String(quantitySystem));
+  if (quantitySystem !== undefined)
+    formData.append("quantity_system", String(quantitySystem));
   if (observations) formData.append("observations", observations);
 
   // Múltiplas fotos na baia
-  dockPhotos.forEach(file => formData.append("dock_photos", file));
+  dockPhotos.forEach((file) => formData.append("dock_photos", file));
 
   // Múltiplas fotos na prateleira
-  shelfPhotos.forEach(file => formData.append("shelf_photos", file));
+  shelfPhotos.forEach((file) => formData.append("shelf_photos", file));
 
   // receipt_id na query (também aceito como campo do FormData)
   const query = receiptId ? `?receipt_id=${receiptId}` : "";
   const response = await fetch(`/receipt/items${query}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: formData
+    body: formData,
   });
 
   if (!response.ok) {
@@ -2836,7 +3100,7 @@ async function submitReceiptItem({
 async function completeReceipt(receiptId: number, token: string) {
   const response = await fetch(`/receipt/${receiptId}/complete`, {
     method: "PATCH",
-    headers: { Authorization: `Bearer ${token}` }
+    headers: { Authorization: `Bearer ${token}` },
   });
   return await response.json();
 }
@@ -2918,7 +3182,6 @@ interface ReceiptApiService {
    - A filial do token é a mesma usada por `GET /receipt/today` e `GET /receipt/` filtrado, garantindo que o mesmo lote apareça no app Android, no frontend web e no painel administrativo.
    - Se o token não possuir `local` (token antigo), o backend usa a filial `1` como fallback.
 
-
 ---
 
 <a id="doc-admin-receipt"></a>
@@ -2956,14 +3219,14 @@ A rota administrativa permite que usuários com perfil de administrador (`admin 
 
 #### 2.1 Arquivos envolvidos
 
-| Arquivo | Responsabilidade |
-| :--- | :--- |
-| `app/routers/receipt/admin_receipt.py` | Define todas as rotas administrativas de recebimento. |
-| `app/routers/receipt/__init__.py` | Registra o `admin_router` **antes** das rotas dinâmicas. |
-| `app/models/receipt.py` | Modelos de tabela e schemas usados pelas respostas. |
-| `app/routers/receipt/helpers.py` | Formatação de respostas, exclusão de fotos e utilitários. |
-| `app/routers/rank/pointValidation.py` | Regra de validação diária de pontuação. |
-| `main.py` | Inclui o roteador `/receipt` com a dependência `get_current_user`. |
+| Arquivo                                | Responsabilidade                                                   |
+| :------------------------------------- | :----------------------------------------------------------------- |
+| `app/routers/receipt/admin_receipt.py` | Define todas as rotas administrativas de recebimento.              |
+| `app/routers/receipt/__init__.py`      | Registra o `admin_router` **antes** das rotas dinâmicas.           |
+| `app/models/receipt.py`                | Modelos de tabela e schemas usados pelas respostas.                |
+| `app/routers/receipt/helpers.py`       | Formatação de respostas, exclusão de fotos e utilitários.          |
+| `app/routers/rank/pointValidation.py`  | Regra de validação diária de pontuação.                            |
+| `main.py`                              | Inclui o roteador `/receipt` com a dependência `get_current_user`. |
 
 #### 2.2 Como a rota é montada
 
@@ -3042,25 +3305,25 @@ Resposta:
 
 #### 3.2 Respostas de autenticação e autorização
 
-| Situação | Status | `detail` |
-| :--- | :---: | :--- |
-| Token ausente ou inválido | `401` | `Token inválido` |
-| Usuário autenticado sem perfil admin | `403` | `Acesso negado: apenas administradores podem acessar esta funcionalidade.` |
+| Situação                             | Status | `detail`                                                                   |
+| :----------------------------------- | :----: | :------------------------------------------------------------------------- |
+| Token ausente ou inválido            | `401`  | `Token inválido`                                                           |
+| Usuário autenticado sem perfil admin | `403`  | `Acesso negado: apenas administradores podem acessar esta funcionalidade.` |
 
 ---
 
 ### 4. Resumo dos Endpoints
 
-| # | Método | Endpoint | Objetivo | Admin |
-| :-: | :--- | :--- | :--- | :---: |
-| 1 | `GET` | `/receipt/admin/summary` | KPIs consolidados dos recebimentos. | Sim |
-| 2 | `GET` | `/receipt/admin/new-products` | Produtos novos recebidos sem cadastro no ERP. | Sim |
-| 3 | `GET` | `/receipt/admin/` | Listagem administrativa com filtros e paginação. | Sim |
-| 4 | `GET` | `/receipt/admin/{receipt_id}` | Detalhe completo de um recebimento. | Sim |
-| 5 | `POST` | `/receipt/admin/` | Abre um recebimento para outro operador/filial. | Sim |
-| 6 | `PATCH` | `/receipt/admin/{receipt_id}/approve` | Aprova ou reprova um recebimento. | Sim |
-| 7 | `PATCH` | `/receipt/admin/{receipt_id}/force-complete` | Força a finalização do recebimento. | Sim |
-| 8 | `DELETE` | `/receipt/admin/{receipt_id}` | Exclui o recebimento, itens, fotos e pontos. | Sim |
+|  #  | Método   | Endpoint                                     | Objetivo                                         | Admin |
+| :-: | :------- | :------------------------------------------- | :----------------------------------------------- | :---: |
+|  1  | `GET`    | `/receipt/admin/summary`                     | KPIs consolidados dos recebimentos.              |  Sim  |
+|  2  | `GET`    | `/receipt/admin/new-products`                | Produtos novos recebidos sem cadastro no ERP.    |  Sim  |
+|  3  | `GET`    | `/receipt/admin/`                            | Listagem administrativa com filtros e paginação. |  Sim  |
+|  4  | `GET`    | `/receipt/admin/{receipt_id}`                | Detalhe completo de um recebimento.              |  Sim  |
+|  5  | `POST`   | `/receipt/admin/`                            | Abre um recebimento para outro operador/filial.  |  Sim  |
+|  6  | `PATCH`  | `/receipt/admin/{receipt_id}/approve`        | Aprova ou reprova um recebimento.                |  Sim  |
+|  7  | `PATCH`  | `/receipt/admin/{receipt_id}/force-complete` | Força a finalização do recebimento.              |  Sim  |
+|  8  | `DELETE` | `/receipt/admin/{receipt_id}`                | Exclui o recebimento, itens, fotos e pontos.     |  Sim  |
 
 ---
 
@@ -3072,11 +3335,11 @@ Resposta:
 
 **Query params:**
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `local` | `int` | Não | Filtra pela filial. |
-| `start_date` | `date` (`YYYY-MM-DD`) | Não | Data inicial (inclusive). |
-| `end_date` | `date` (`YYYY-MM-DD`) | Não | Data final (inclusive). |
+| Parâmetro    | Tipo                  | Obrigatório | Descrição                 |
+| :----------- | :-------------------- | :---------: | :------------------------ |
+| `local`      | `int`                 |     Não     | Filtra pela filial.       |
+| `start_date` | `date` (`YYYY-MM-DD`) |     Não     | Data inicial (inclusive). |
+| `end_date`   | `date` (`YYYY-MM-DD`) |     Não     | Data final (inclusive).   |
 
 **Exemplo de requisição:**
 
@@ -3105,16 +3368,16 @@ curl "http://localhost:8000/receipt/admin/summary?local=1&start_date=2026-10-01&
 
 **Descrição dos campos:**
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `total_receipts` | `int` | Total de lotes de recebimento no filtro. |
-| `completed_receipts` | `int` | Lotes finalizados (`completed = true`). |
-| `pending_receipts` | `int` | Lotes ainda em andamento (`completed = false`). |
-| `approved_receipts` | `int` | Lotes aprovados pela administração (`approved = true`). |
-| `total_items_received` | `int` | Soma de produtos/itens registrados nos lotes. |
-| `total_units_received` | `float` | Soma de `quantity_physical` de todos os itens. |
-| `total_new_products` | `int` | Itens marcados como produto novo (`is_new_product = true`). |
-| `receipts_by_local` | `object` | Quantidade de lotes por filial. As chaves são serializadas como string no JSON. |
+| Campo                  | Tipo     | Descrição                                                                       |
+| :--------------------- | :------- | :------------------------------------------------------------------------------ |
+| `total_receipts`       | `int`    | Total de lotes de recebimento no filtro.                                        |
+| `completed_receipts`   | `int`    | Lotes finalizados (`completed = true`).                                         |
+| `pending_receipts`     | `int`    | Lotes ainda em andamento (`completed = false`).                                 |
+| `approved_receipts`    | `int`    | Lotes aprovados pela administração (`approved = true`).                         |
+| `total_items_received` | `int`    | Soma de produtos/itens registrados nos lotes.                                   |
+| `total_units_received` | `float`  | Soma de `quantity_physical` de todos os itens.                                  |
+| `total_new_products`   | `int`    | Itens marcados como produto novo (`is_new_product = true`).                     |
+| `receipts_by_local`    | `object` | Quantidade de lotes por filial. As chaves são serializadas como string no JSON. |
 
 ---
 
@@ -3124,13 +3387,13 @@ curl "http://localhost:8000/receipt/admin/summary?local=1&start_date=2026-10-01&
 
 **Query params:**
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `local` | `int` | Não | Filtra pela filial. |
-| `start_date` | `date` | Não | Data inicial. |
-| `end_date` | `date` | Não | Data final. |
-| `limit` | `int` | Não | Máximo de registros (1 a 500, padrão `100`). |
-| `offset` | `int` | Não | Deslocamento da paginação (padrão `0`). |
+| Parâmetro    | Tipo   | Obrigatório | Descrição                                    |
+| :----------- | :----- | :---------: | :------------------------------------------- |
+| `local`      | `int`  |     Não     | Filtra pela filial.                          |
+| `start_date` | `date` |     Não     | Data inicial.                                |
+| `end_date`   | `date` |     Não     | Data final.                                  |
+| `limit`      | `int`  |     Não     | Máximo de registros (1 a 500, padrão `100`). |
+| `offset`     | `int`  |     Não     | Deslocamento da paginação (padrão `0`).      |
 
 **Exemplo de requisição:**
 
@@ -3188,17 +3451,17 @@ curl "http://localhost:8000/receipt/admin/new-products?local=1&limit=50&offset=0
 
 **Query params:**
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `local` | `int` | Não | Filtra pela filial. |
-| `user_id` | `int` | Não | Filtra pelo operador responsável. |
-| `date` | `date` (`YYYY-MM-DD`) | Não | Filtra por data exata do recebimento. |
-| `start_date` | `date` | Não | Data inicial. |
-| `end_date` | `date` | Não | Data final. |
-| `completed` | `bool` | Não | `true` = finalizados; `false` = abertos. |
-| `approved` | `bool` | Não | `true` = aprovados; `false` = não aprovados. |
-| `limit` | `int` | Não | Máximo de registros (1 a 500, padrão `100`). |
-| `offset` | `int` | Não | Deslocamento da paginação (padrão `0`). |
+| Parâmetro    | Tipo                  | Obrigatório | Descrição                                    |
+| :----------- | :-------------------- | :---------: | :------------------------------------------- |
+| `local`      | `int`                 |     Não     | Filtra pela filial.                          |
+| `user_id`    | `int`                 |     Não     | Filtra pelo operador responsável.            |
+| `date`       | `date` (`YYYY-MM-DD`) |     Não     | Filtra por data exata do recebimento.        |
+| `start_date` | `date`                |     Não     | Data inicial.                                |
+| `end_date`   | `date`                |     Não     | Data final.                                  |
+| `completed`  | `bool`                |     Não     | `true` = finalizados; `false` = abertos.     |
+| `approved`   | `bool`                |     Não     | `true` = aprovados; `false` = não aprovados. |
+| `limit`      | `int`                 |     Não     | Máximo de registros (1 a 500, padrão `100`). |
+| `offset`     | `int`                 |     Não     | Deslocamento da paginação (padrão `0`).      |
 
 **Exemplo de requisição:**
 
@@ -3241,8 +3504,8 @@ curl "http://localhost:8000/receipt/admin/?local=1&completed=false&approved=fals
 
 **Path params:**
 
-| Parâmetro | Tipo | Descrição |
-| :--- | :--- | :--- |
+| Parâmetro    | Tipo  | Descrição                  |
+| :----------- | :---- | :------------------------- |
 | `receipt_id` | `int` | ID do lote de recebimento. |
 
 **Exemplo de requisição:**
@@ -3311,9 +3574,9 @@ curl "http://localhost:8000/receipt/admin/42" \
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `404` | `Recebimento não encontrado` |
+| Status | `detail`                     |
+| :----: | :--------------------------- |
+| `404`  | `Recebimento não encontrado` |
 
 ---
 
@@ -3325,12 +3588,12 @@ curl "http://localhost:8000/receipt/admin/42" \
 
 **Body:**
 
-| Campo | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `user_id` | `int` | **Sim** | ID do operador que ficará responsável pelo recebimento. |
-| `local` | `int` | **Sim** | ID/código da filial. |
-| `created_date` | `date` | Não | Data do recebimento. Padrão: data atual UTC. |
-| `observations` | `string` | Não | Observações gerais. Se omitida, o backend registra quem criou. |
+| Campo          | Tipo     | Obrigatório | Descrição                                                      |
+| :------------- | :------- | :---------: | :------------------------------------------------------------- |
+| `user_id`      | `int`    |   **Sim**   | ID do operador que ficará responsável pelo recebimento.        |
+| `local`        | `int`    |   **Sim**   | ID/código da filial.                                           |
+| `created_date` | `date`   |     Não     | Data do recebimento. Padrão: data atual UTC.                   |
+| `observations` | `string` |     Não     | Observações gerais. Se omitida, o backend registra quem criou. |
 
 **Exemplo de requisição:**
 
@@ -3370,9 +3633,9 @@ curl -X POST "http://localhost:8000/receipt/admin/" \
 
 **Regras e erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `404` | `Usuário designado não encontrado` |
+| Status | `detail`                           |
+| :----: | :--------------------------------- |
+| `404`  | `Usuário designado não encontrado` |
 
 - Registra log de auditoria com ação `Cadastrar`.
 - A descrição do log inclui o ID do recebimento, a filial e o nome do operador designado.
@@ -3386,16 +3649,16 @@ curl -X POST "http://localhost:8000/receipt/admin/" \
 
 **Path params:**
 
-| Parâmetro | Tipo | Descrição |
-| :--- | :--- | :--- |
+| Parâmetro    | Tipo  | Descrição                  |
+| :----------- | :---- | :------------------------- |
 | `receipt_id` | `int` | ID do lote de recebimento. |
 
 **Body:**
 
-| Campo | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `approved` | `bool` | Não | `true` aprova (padrão); `false` reprova. |
-| `observations` | `string` | Não | Justificativa/observação da auditoria. É anexada às observações do lote. |
+| Campo          | Tipo     | Obrigatório | Descrição                                                                |
+| :------------- | :------- | :---------: | :----------------------------------------------------------------------- |
+| `approved`     | `bool`   |     Não     | `true` aprova (padrão); `false` reprova.                                 |
+| `observations` | `string` |     Não     | Justificativa/observação da auditoria. É anexada às observações do lote. |
 
 **Exemplo de requisição:**
 
@@ -3416,14 +3679,14 @@ curl -X PATCH "http://localhost:8000/receipt/admin/42/approve" \
 - Aprovar/reprovar é independente de o lote estar finalizado (`completed`).
 - A observação enviada é gravada no formato:
   `[Auditoria Admin {nome_do_admin}]: {observations}`.
-- Se já existirem observações no lote, o texto é concatenado com ` | `.
+- Se já existirem observações no lote, o texto é concatenado com `|`.
 - Registra log de auditoria com ação `Aprovar Recebimento` ou `Desaprovar Recebimento`.
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `404` | `Recebimento não encontrado` |
+| Status | `detail`                     |
+| :----: | :--------------------------- |
+| `404`  | `Recebimento não encontrado` |
 
 ---
 
@@ -3433,15 +3696,15 @@ curl -X PATCH "http://localhost:8000/receipt/admin/42/approve" \
 
 **Path params:**
 
-| Parâmetro | Tipo | Descrição |
-| :--- | :--- | :--- |
+| Parâmetro    | Tipo  | Descrição                  |
+| :----------- | :---- | :------------------------- |
 | `receipt_id` | `int` | ID do lote de recebimento. |
 
 **Query params:**
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `award_points` | `bool` | Não | `true` (padrão) concede os +10 pontos de ranking ao operador; `false` finaliza sem pontuar. |
+| Parâmetro      | Tipo   | Obrigatório | Descrição                                                                                   |
+| :------------- | :----- | :---------: | :------------------------------------------------------------------------------------------ |
+| `award_points` | `bool` |     Não     | `true` (padrão) concede os +10 pontos de ranking ao operador; `false` finaliza sem pontuar. |
 
 **Exemplo de requisição:**
 
@@ -3467,10 +3730,10 @@ curl -X PATCH "http://localhost:8000/receipt/admin/42/force-complete?award_point
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `404` | `Recebimento não encontrado` |
-| `400` | `Este recebimento já se encontra finalizado` |
+| Status | `detail`                                     |
+| :----: | :------------------------------------------- |
+| `404`  | `Recebimento não encontrado`                 |
+| `400`  | `Este recebimento já se encontra finalizado` |
 
 - Registra log de auditoria com ação `Finalizar`.
 
@@ -3482,8 +3745,8 @@ curl -X PATCH "http://localhost:8000/receipt/admin/42/force-complete?award_point
 
 **Path params:**
 
-| Parâmetro | Tipo | Descrição |
-| :--- | :--- | :--- |
+| Parâmetro    | Tipo  | Descrição                  |
+| :----------- | :---- | :------------------------- |
 | `receipt_id` | `int` | ID do lote de recebimento. |
 
 **Exemplo de requisição:**
@@ -3512,9 +3775,9 @@ curl -X DELETE "http://localhost:8000/receipt/admin/42" \
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `404` | `Recebimento não encontrado` |
+| Status | `detail`                     |
+| :----: | :--------------------------- |
+| `404`  | `Recebimento não encontrado` |
 
 > **Atenção:** a exclusão é definitiva e remove arquivos físicos do servidor. Use com cautela em produção.
 
@@ -3710,7 +3973,7 @@ function authHeaders(token: string): Record<string, string> {
 // 1. KPIs do dashboard
 export async function getReceiptSummary(
   token: string,
-  filters: { local?: number; startDate?: string; endDate?: string } = {}
+  filters: { local?: number; startDate?: string; endDate?: string } = {},
 ) {
   const params = new URLSearchParams();
   if (filters.local) params.append("local", String(filters.local));
@@ -3719,7 +3982,7 @@ export async function getReceiptSummary(
 
   const response = await fetch(
     `${API_URL}/receipt/admin/summary?${params.toString()}`,
-    { headers: authHeaders(token) }
+    { headers: authHeaders(token) },
   );
 
   if (!response.ok) {
@@ -3741,7 +4004,7 @@ export async function listAdminReceipts(
     approved?: boolean;
     limit?: number;
     offset?: number;
-  } = {}
+  } = {},
 ) {
   const params = new URLSearchParams();
   if (filters.local) params.append("local", String(filters.local));
@@ -3758,7 +4021,7 @@ export async function listAdminReceipts(
 
   const response = await fetch(
     `${API_URL}/receipt/admin/?${params.toString()}`,
-    { headers: authHeaders(token) }
+    { headers: authHeaders(token) },
   );
 
   if (!response.ok) {
@@ -3791,7 +4054,7 @@ export async function createAdminReceipt(
     local: number;
     created_date?: string;
     observations?: string;
-  }
+  },
 ) {
   const response = await fetch(`${API_URL}/receipt/admin/`, {
     method: "POST",
@@ -3815,7 +4078,7 @@ export async function approveAdminReceipt(
   token: string,
   receiptId: number,
   approved: boolean,
-  observations?: string
+  observations?: string,
 ) {
   const response = await fetch(
     `${API_URL}/receipt/admin/${receiptId}/approve`,
@@ -3826,7 +4089,7 @@ export async function approveAdminReceipt(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ approved, observations }),
-    }
+    },
   );
 
   if (!response.ok) {
@@ -3841,14 +4104,14 @@ export async function approveAdminReceipt(
 export async function forceCompleteAdminReceipt(
   token: string,
   receiptId: number,
-  awardPoints = true
+  awardPoints = true,
 ) {
   const response = await fetch(
     `${API_URL}/receipt/admin/${receiptId}/force-complete?award_points=${awardPoints}`,
     {
       method: "PATCH",
       headers: authHeaders(token),
-    }
+    },
   );
 
   if (!response.ok) {
@@ -3989,12 +4252,12 @@ interface AdminReceiptApiService {
 #### 9.6 Auditoria
 
 | Ação administrativa | Ação registrada em `Log` |
-| :--- | :--- |
-| Abrir recebimento | `Cadastrar` |
-| Aprovar | `Aprovar Recebimento` |
-| Reprovar | `Desaprovar Recebimento` |
-| Forçar finalização | `Finalizar` |
-| Excluir | `Excluir` |
+| :------------------ | :----------------------- |
+| Abrir recebimento   | `Cadastrar`              |
+| Aprovar             | `Aprovar Recebimento`    |
+| Reprovar            | `Desaprovar Recebimento` |
+| Forçar finalização  | `Finalizar`              |
+| Excluir             | `Excluir`                |
 
 > A consulta de KPIs, listagem, produtos novos e detalhe **não** gera log, pois são operações de leitura.
 
@@ -4002,14 +4265,14 @@ interface AdminReceiptApiService {
 
 ### 10. Tabela Geral de Erros
 
-| Status | Quando ocorre | Exemplo de `detail` |
-| :---: | :--- | :--- |
-| `401` | Token ausente, expirado ou inválido. | `Token inválido` |
-| `403` | Usuário autenticado sem perfil admin. | `Acesso negado: apenas administradores podem acessar esta funcionalidade.` |
-| `404` | Recebimento inexistente. | `Recebimento não encontrado` |
-| `404` | Operador designado inexistente na criação. | `Usuário designado não encontrado` |
-| `400` | Tentativa de finalizar lote já finalizado. | `Este recebimento já se encontra finalizado` |
-| `422` | Body/query inválidos (validação automática do FastAPI). | Estrutura detalhada de validação. |
+| Status | Quando ocorre                                           | Exemplo de `detail`                                                        |
+| :----: | :------------------------------------------------------ | :------------------------------------------------------------------------- |
+| `401`  | Token ausente, expirado ou inválido.                    | `Token inválido`                                                           |
+| `403`  | Usuário autenticado sem perfil admin.                   | `Acesso negado: apenas administradores podem acessar esta funcionalidade.` |
+| `404`  | Recebimento inexistente.                                | `Recebimento não encontrado`                                               |
+| `404`  | Operador designado inexistente na criação.              | `Usuário designado não encontrado`                                         |
+| `400`  | Tentativa de finalizar lote já finalizado.              | `Este recebimento já se encontra finalizado`                               |
+| `422`  | Body/query inválidos (validação automática do FastAPI). | Estrutura detalhada de validação.                                          |
 
 ---
 
@@ -4071,16 +4334,16 @@ curl -X DELETE "$BASE/receipt/admin/42" -H "Authorization: Bearer $TOKEN"
 
 ### 13. Diferenças em Relação às Rotas Operacionais
 
-| Aspecto | Rota operacional (`/receipt`) | Rota administrativa (`/receipt/admin`) |
-| :--- | :--- | :--- |
-| Perfil exigido | Qualquer usuário autenticado | Apenas `admin = 1` |
-| Filial | Padrão: filial do usuário logado | Pode filtrar/atuar em qualquer filial |
-| Operador do lote | Usuário logado | Pode ser qualquer usuário (`user_id`) |
-| Criação de lote | Cria para o próprio usuário | Cria para outro operador |
-| Finalização | Exige ao menos 1 item | Pode forçar mesmo sem itens |
-| Aprovação | Não disponível | `approve` / reprovação com justificativa |
-| KPIs e produtos novos | Não disponível | Endpoints dedicados |
-| Exclusão | Sem restrição de perfil | Com estorno de pontos e log administrativo |
+| Aspecto               | Rota operacional (`/receipt`)    | Rota administrativa (`/receipt/admin`)     |
+| :-------------------- | :------------------------------- | :----------------------------------------- |
+| Perfil exigido        | Qualquer usuário autenticado     | Apenas `admin = 1`                         |
+| Filial                | Padrão: filial do usuário logado | Pode filtrar/atuar em qualquer filial      |
+| Operador do lote      | Usuário logado                   | Pode ser qualquer usuário (`user_id`)      |
+| Criação de lote       | Cria para o próprio usuário      | Cria para outro operador                   |
+| Finalização           | Exige ao menos 1 item            | Pode forçar mesmo sem itens                |
+| Aprovação             | Não disponível                   | `approve` / reprovação com justificativa   |
+| KPIs e produtos novos | Não disponível                   | Endpoints dedicados                        |
+| Exclusão              | Sem restrição de perfil          | Com estorno de pontos e log administrativo |
 
 > Para o fluxo completo do operador (produtos, fotos, baia, prateleira, nota fiscal), consulte `README.md#doc-receipt`.
 
@@ -4100,7 +4363,6 @@ curl -X DELETE "$BASE/receipt/admin/42" -H "Authorization: Bearer $TOKEN"
 ---
 
 **Fim da documentação exclusiva da rota `/receipt/admin`.**
-
 
 ---
 
@@ -4137,25 +4399,25 @@ Resumo do novo fluxo:
 
 Todos os três módulos agora devolvem:
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `approval_status` | `"pending"` \| `"approved"` \| `"rejected"` | Situação da aprovação. Novos cadastros = `pending`. |
-| `rejection_reason` | `string \| null` | Motivo digitado pelo admin ao reprovar. `null` quando pendente/aprovado. |
-| `approved_by` | `string \| null` | Nome do administrador que decidiu. |
-| `approved_at` | `datetime \| null` (ISO 8601) | Momento da decisão. |
+| Campo              | Tipo                                        | Descrição                                                                |
+| :----------------- | :------------------------------------------ | :----------------------------------------------------------------------- |
+| `approval_status`  | `"pending"` \| `"approved"` \| `"rejected"` | Situação da aprovação. Novos cadastros = `pending`.                      |
+| `rejection_reason` | `string \| null`                            | Motivo digitado pelo admin ao reprovar. `null` quando pendente/aprovado. |
+| `approved_by`      | `string \| null`                            | Nome do administrador que decidiu.                                       |
+| `approved_at`      | `datetime \| null` (ISO 8601)               | Momento da decisão.                                                      |
 
 Avarias e conferências também passaram a devolver `user_id` (id do operador que cadastrou).
 
 #### 2.2 Novos endpoints administrativos
 
-| Método | Endpoint | Perfil | Objetivo |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/damaged/admin/?approval_status=&local=` | admin | Listar avarias com filtro de aprovação/filial. |
-| `PATCH` | `/damaged/admin/{id}/approve` | admin | Aprovar ou reprovar uma avaria. |
-| `GET` | `/conference/admin/?approval_status=&local=` | admin | Listar conferências com filtro de aprovação/filial. |
-| `PATCH` | `/conference/admin/{id}/approve` | admin | Aprovar ou reprovar uma conferência. |
-| `PATCH` | `/task/admin/tasks/{task_id}/approve` | admin | Aprovar ou reprovar uma task. |
-| `GET` | `/task/admin/tasks/?approval_status=` | admin | A listagem admin existente ganhou o filtro `approval_status`. |
+| Método  | Endpoint                                     | Perfil | Objetivo                                                      |
+| :------ | :------------------------------------------- | :----- | :------------------------------------------------------------ |
+| `GET`   | `/damaged/admin/?approval_status=&local=`    | admin  | Listar avarias com filtro de aprovação/filial.                |
+| `PATCH` | `/damaged/admin/{id}/approve`                | admin  | Aprovar ou reprovar uma avaria.                               |
+| `GET`   | `/conference/admin/?approval_status=&local=` | admin  | Listar conferências com filtro de aprovação/filial.           |
+| `PATCH` | `/conference/admin/{id}/approve`             | admin  | Aprovar ou reprovar uma conferência.                          |
+| `PATCH` | `/task/admin/tasks/{task_id}/approve`        | admin  | Aprovar ou reprovar uma task.                                 |
+| `GET`   | `/task/admin/tasks/?approval_status=`        | admin  | A listagem admin existente ganhou o filtro `approval_status`. |
 
 Todos exigem token JWT com a claim `admin` verdadeira. Usuário autenticado sem perfil admin recebe `403`.
 
@@ -4178,9 +4440,9 @@ Todos exigem token JWT com a claim `admin` verdadeira. Usuário autenticado sem 
 }
 ```
 
-| Campo | Tipo | Obrigatório | Regra |
-| :--- | :--- | :---: | :--- |
-| `approved` | `bool` | Não (padrão `true`) | `true` aprova, `false` reprova. |
+| Campo              | Tipo     |            Obrigatório            | Regra                                                                                    |
+| :----------------- | :------- | :-------------------------------: | :--------------------------------------------------------------------------------------- |
+| `approved`         | `bool`   |        Não (padrão `true`)        | `true` aprova, `false` reprova.                                                          |
 | `rejection_reason` | `string` | **Sim quando `approved = false`** | Texto do motivo. Se vazio/ausente ao reprovar: `400 Motivo da reprovação é obrigatório`. |
 
 Regras da decisão:
@@ -4262,8 +4524,8 @@ Regras da decisão:
 
 `AdminTaskRead` (usado em `GET /task/admin/tasks/` e no PATCH de aprovação) adiciona:
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
+| Campo             | Tipo  | Descrição                                        |
+| :---------------- | :---- | :----------------------------------------------- |
 | `items_confirmed` | `int` | Quantos itens já têm `quantity_real` preenchido. |
 
 ---
@@ -4274,17 +4536,17 @@ Regras da decisão:
 
 **Query params:**
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `approval_status` | `"pending"` \| `"approved"` \| `"rejected"` | Não | Filtra pela situação. Valor inválido → `400`. |
-| `local` | `int` | Não | Filtra pela filial. |
-| `date1` | `date` (`YYYY-MM-DD`) | Não | Data inicial de `damaged_date` (inclusive). |
-| `date2` | `date` (`YYYY-MM-DD`) | Não | Data final de `damaged_date` (inclusive). `date1 > date2` → `400`. |
-| `user_id` | `int` | Não | ID do operador que cadastrou. |
-| `created_by` | `string` | Não | Nome do operador (busca parcial, sem diferenciar maiúsculas). |
-| `product_code` | `string` | Não | Código do produto (busca parcial). |
-| `type` | `int` | Não | Tipo de avaria. |
-| `origin` | `int` | Não | Origem da avaria. |
+| Parâmetro         | Tipo                                        | Obrigatório | Descrição                                                          |
+| :---------------- | :------------------------------------------ | :---------: | :----------------------------------------------------------------- |
+| `approval_status` | `"pending"` \| `"approved"` \| `"rejected"` |     Não     | Filtra pela situação. Valor inválido → `400`.                      |
+| `local`           | `int`                                       |     Não     | Filtra pela filial.                                                |
+| `date1`           | `date` (`YYYY-MM-DD`)                       |     Não     | Data inicial de `damaged_date` (inclusive).                        |
+| `date2`           | `date` (`YYYY-MM-DD`)                       |     Não     | Data final de `damaged_date` (inclusive). `date1 > date2` → `400`. |
+| `user_id`         | `int`                                       |     Não     | ID do operador que cadastrou.                                      |
+| `created_by`      | `string`                                    |     Não     | Nome do operador (busca parcial, sem diferenciar maiúsculas).      |
+| `product_code`    | `string`                                    |     Não     | Código do produto (busca parcial).                                 |
+| `type`            | `int`                                       |     Não     | Tipo de avaria.                                                    |
+| `origin`          | `int`                                       |     Não     | Origem da avaria.                                                  |
 
 **Exemplo:**
 
@@ -4321,11 +4583,11 @@ curl -X PATCH "http://localhost:8000/damaged/admin/42/approve" \
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `403` | `Apenas administradores podem aprovar avarias` |
-| `404` | `Avaria não encontrada` |
-| `400` | `Motivo da reprovação é obrigatório` |
+| Status | `detail`                                       |
+| :----: | :--------------------------------------------- |
+| `403`  | `Apenas administradores podem aprovar avarias` |
+| `404`  | `Avaria não encontrada`                        |
+| `400`  | `Motivo da reprovação é obrigatório`           |
 
 ---
 
@@ -4333,14 +4595,14 @@ curl -X PATCH "http://localhost:8000/damaged/admin/42/approve" \
 
 Mesmos parâmetros de `/damaged/admin/`, com as seguintes diferenças:
 
-| Parâmetro | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `approval_status` | `string` | `pending`, `approved` ou `rejected`. |
-| `local` | `int` | Filial da conferência. |
-| `date1` / `date2` | `date` | Intervalo sobre `date_` (inclusive). `date1 > date2` → `400`. |
-| `user_id` | `int` | ID do operador que cadastrou. |
-| `created_by` | `string` | Nome do operador (busca parcial). |
-| `product_code` | `string` | Código do produto (busca parcial). |
+| Parâmetro         | Tipo     | Descrição                                                     |
+| :---------------- | :------- | :------------------------------------------------------------ |
+| `approval_status` | `string` | `pending`, `approved` ou `rejected`.                          |
+| `local`           | `int`    | Filial da conferência.                                        |
+| `date1` / `date2` | `date`   | Intervalo sobre `date_` (inclusive). `date1 > date2` → `400`. |
+| `user_id`         | `int`    | ID do operador que cadastrou.                                 |
+| `created_by`      | `string` | Nome do operador (busca parcial).                             |
+| `product_code`    | `string` | Código do produto (busca parcial).                            |
 
 Não possui filtro de `type`/`origin` (a conferência não tem esses campos). Retorna lista de `ConferenceRead`, mais recentes primeiro.
 
@@ -4350,11 +4612,11 @@ Mesmo contrato de body do endpoint de avaria.
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `403` | `Apenas administradores podem aprovar conferências` |
-| `404` | `Conferência não encontrada` |
-| `400` | `Motivo da reprovação é obrigatório` |
+| Status | `detail`                                            |
+| :----: | :-------------------------------------------------- |
+| `403`  | `Apenas administradores podem aprovar conferências` |
+| `404`  | `Conferência não encontrada`                        |
+| `400`  | `Motivo da reprovação é obrigatório`                |
 
 ---
 
@@ -4362,13 +4624,13 @@ Mesmo contrato de body do endpoint de avaria.
 
 **Query params:**
 
-| Parâmetro | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `user_id` | `int` | Filtra tasks de um operador. |
-| `completed` | `bool` | `true` concluídas / `false` pendentes de resposta. |
-| `approval_status` | `"pending"` \| `"approved"` \| `"rejected"` | Filtra pela situação de aprovação. |
-| `branch_code` | `int` | Filtra pela filial da task. |
-| `date1` / `date2` | `date` (`YYYY-MM-DD`) | Intervalo sobre `created_date` (inclusive). `date1 > date2` → `400`. |
+| Parâmetro         | Tipo                                        | Descrição                                                            |
+| :---------------- | :------------------------------------------ | :------------------------------------------------------------------- |
+| `user_id`         | `int`                                       | Filtra tasks de um operador.                                         |
+| `completed`       | `bool`                                      | `true` concluídas / `false` pendentes de resposta.                   |
+| `approval_status` | `"pending"` \| `"approved"` \| `"rejected"` | Filtra pela situação de aprovação.                                   |
+| `branch_code`     | `int`                                       | Filtra pela filial da task.                                          |
+| `date1` / `date2` | `date` (`YYYY-MM-DD`)                       | Intervalo sobre `created_date` (inclusive). `date1 > date2` → `400`. |
 
 **Resposta `200 OK`:** lista de `AdminTaskRead`.
 
@@ -4385,11 +4647,11 @@ curl -X PATCH "http://localhost:8000/task/admin/tasks/8/approve" \
 
 **Erros:**
 
-| Status | `detail` |
-| :---: | :--- |
-| `403` | `Only administrators can approve tasks` |
-| `404` | `Task not found` |
-| `400` | `Motivo da reprovação é obrigatório` |
+| Status | `detail`                                |
+| :----: | :-------------------------------------- |
+| `403`  | `Only administrators can approve tasks` |
+| `404`  | `Task not found`                        |
+| `400`  | `Motivo da reprovação é obrigatório`    |
 
 ---
 
@@ -4429,11 +4691,11 @@ sequenceDiagram
 
 ### 7. Regras de pontuação
 
-| Módulo | Ação no ranking | Pontos | Quando é creditado |
-| :--- | :--- | :---: | :--- |
-| Avaria | `Criar Avaria` | **5** | Aprovação da avaria. |
-| Conferência | `Criar Conferência` | **2** | Aprovação da conferência. |
-| Task (conclusão) | `Concluir Task` | **5** | Aprovação **e** task respondida. |
+| Módulo             | Ação no ranking            |     Pontos     | Quando é creditado               |
+| :----------------- | :------------------------- | :------------: | :------------------------------- |
+| Avaria             | `Criar Avaria`             |     **5**      | Aprovação da avaria.             |
+| Conferência        | `Criar Conferência`        |     **2**      | Aprovação da conferência.        |
+| Task (conclusão)   | `Concluir Task`            |     **5**      | Aprovação **e** task respondida. |
 | Task (por produto) | `Conferir produto na task` | **3 por item** | Aprovação **e** task respondida. |
 
 Detalhes importantes:
@@ -4448,13 +4710,13 @@ Detalhes importantes:
 
 ### 8. Tabela geral de erros
 
-| Status | Quando ocorre | Exemplo de `detail` |
-| :---: | :--- | :--- |
-| `400` | Reprovar sem motivo. | `Motivo da reprovação é obrigatório` |
-| `400` | Filtro `approval_status` inválido. | `Status de aprovação inválido` |
-| `401` | Token ausente/expirado. | `Token inválido` |
-| `403` | Usuário sem `admin = 1`. | `Apenas administradores podem aprovar avarias` |
-| `404` | Cadastro inexistente. | `Avaria não encontrada` / `Conferência não encontrada` / `Task not found` |
+| Status | Quando ocorre                      | Exemplo de `detail`                                                       |
+| :----: | :--------------------------------- | :------------------------------------------------------------------------ |
+| `400`  | Reprovar sem motivo.               | `Motivo da reprovação é obrigatório`                                      |
+| `400`  | Filtro `approval_status` inválido. | `Status de aprovação inválido`                                            |
+| `401`  | Token ausente/expirado.            | `Token inválido`                                                          |
+| `403`  | Usuário sem `admin = 1`.           | `Apenas administradores podem aprovar avarias`                            |
+| `404`  | Cadastro inexistente.              | `Avaria não encontrada` / `Conferência não encontrada` / `Task not found` |
 
 ---
 
@@ -4544,21 +4806,23 @@ export async function listPendingDamaged(token: string, local?: number) {
   const params = new URLSearchParams({ approval_status: "pending" });
   if (local) params.append("local", String(local));
   return parse<Damaged[]>(
-    await fetch(`${API_URL}/damaged/admin/?${params}`, { headers: auth(token) })
+    await fetch(`${API_URL}/damaged/admin/?${params}`, {
+      headers: auth(token),
+    }),
   );
 }
 
 export async function decideDamaged(
   token: string,
   id: number,
-  decision: ApprovalDecision
+  decision: ApprovalDecision,
 ) {
   return parse<Damaged>(
     await fetch(`${API_URL}/damaged/admin/${id}/approve`, {
       method: "PATCH",
       headers: { ...auth(token), "Content-Type": "application/json" },
       body: JSON.stringify(decision),
-    })
+    }),
   );
 }
 
@@ -4567,21 +4831,23 @@ export async function listPendingConferences(token: string, local?: number) {
   const params = new URLSearchParams({ approval_status: "pending" });
   if (local) params.append("local", String(local));
   return parse<Conference[]>(
-    await fetch(`${API_URL}/conference/admin/?${params}`, { headers: auth(token) })
+    await fetch(`${API_URL}/conference/admin/?${params}`, {
+      headers: auth(token),
+    }),
   );
 }
 
 export async function decideConference(
   token: string,
   id: number,
-  decision: ApprovalDecision
+  decision: ApprovalDecision,
 ) {
   return parse<Conference>(
     await fetch(`${API_URL}/conference/admin/${id}/approve`, {
       method: "PATCH",
       headers: { ...auth(token), "Content-Type": "application/json" },
       body: JSON.stringify(decision),
-    })
+    }),
   );
 }
 
@@ -4590,21 +4856,21 @@ export async function listPendingTasks(token: string) {
   return parse<TaskItem[]>(
     await fetch(`${API_URL}/task/admin/tasks/?approval_status=pending`, {
       headers: auth(token),
-    })
+    }),
   );
 }
 
 export async function decideTask(
   token: string,
   taskId: number,
-  decision: ApprovalDecision
+  decision: ApprovalDecision,
 ) {
   return parse<TaskItem>(
     await fetch(`${API_URL}/task/admin/tasks/${taskId}/approve`, {
       method: "PATCH",
       headers: { ...auth(token), "Content-Type": "application/json" },
       body: JSON.stringify(decision),
-    })
+    }),
   );
 }
 ```
@@ -4613,11 +4879,11 @@ export async function decideTask(
 
 - **Badge de status** nas listagens e detalhes:
 
-| `approval_status` | Rótulo | Cor sugerida |
-| :--- | :--- | :--- |
-| `pending` | Pendente | amarelo/âmbar |
-| `approved` | Aprovado | verde |
-| `rejected` | Reprovado | vermelho |
+| `approval_status` | Rótulo    | Cor sugerida  |
+| :---------------- | :-------- | :------------ |
+| `pending`         | Pendente  | amarelo/âmbar |
+| `approved`        | Aprovado  | verde         |
+| `rejected`        | Reprovado | vermelho      |
 
 - **Modal de reprovação** com textarea obrigatório (botão confirmar desabilitado com motivo vazio), enviando `{ approved: false, rejection_reason }`.
 - **Somente admin** vê os botões Aprovar/Reprovar (`user.admin` da claim do token).
@@ -4770,6 +5036,7 @@ interface ApprovalApiService {
 ### 12. Checklist de implementação
 
 #### Frontend Web
+
 - [ ] Adicionar `approval_status`, `rejection_reason`, `approved_by`, `approved_at` aos tipos/interfaces.
 - [ ] Exibir badge de status nas listagens de avarias, conferências e tasks.
 - [ ] Criar telas/abas administrativas de pendentes usando os endpoints `/admin/`.
@@ -4779,6 +5046,7 @@ interface ApprovalApiService {
 - [ ] Atualizar o ranking após aprovação (os pontos não aparecem mais no cadastro).
 
 #### Android
+
 - [ ] Adicionar campos e o enum `ApprovalStatus` nas data classes.
 - [ ] Criar chamadas Retrofit para os quatro endpoints de decisão/listagem.
 - [ ] Validar motivo obrigatório na reprovação.
@@ -4824,7 +5092,6 @@ curl -X PATCH "$BASE/task/admin/tasks/8/approve" \
 - Para auditoria, consulte `GET /logs/`: cada decisão registra a ação `Aprovar ...` / `Reprovar ...`, o administrador responsável e o motivo quando houver.
 - Em caso de dúvida sobre o fluxo operacional de cada módulo, consulte também `README.md#doc-api`, `README.md#doc-task` e `README.md#doc-receipt`.
 
-
 ---
 
 <a id="doc-high-value"></a>
@@ -4842,10 +5109,10 @@ curl -X PATCH "$BASE/task/admin/tasks/8/approve" \
 
 Os três cadastros que informam **quantidade** (avaria, conferência e resposta de task) agora têm duas proteções contra erro de digitação:
 
-| # | Proteção | O que faz | Status |
-| :--- | :--- | :--- | :--- |
-| 1 | **Separador decimal obrigatório** | Quantidade enviada como **texto** só é aceita com **vírgula** (`"12,5"`). Qualquer texto com ponto — inclusive `"1.000"` — é **recusado**. | `422 INVALID_DECIMAL_SEPARATOR` |
-| 2 | **Alerta de valor alto** | Calcula `total = |quantidade| × custo unitário` e **recusa** o cadastro quando o total é alto (ou a quantidade é muito maior que a do sistema). O cliente reenvia com confirmação explícita. | `422 HIGH_VALUE_ALERT` |
+| #   | Proteção                          | O que faz                                                                                                                                  | Status                          |
+| :-- | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1   | **Separador decimal obrigatório** | Quantidade enviada como **texto** só é aceita com **vírgula** (`"12,5"`). Qualquer texto com ponto — inclusive `"1.000"` — é **recusado**. | `422 INVALID_DECIMAL_SEPARATOR` |
+| 2   | **Alerta de valor alto**          | Calcula `total =                                                                                                                           | quantidade                      | × custo unitário` e **recusa** o cadastro quando o total é alto (ou a quantidade é muito maior que a do sistema). O cliente reenvia com confirmação explícita. | `422 HIGH_VALUE_ALERT` |
 
 Nada muda no cálculo gravado no banco (`cost`, `cost_total`, `diference`). As proteções são **apenas de validação de entrada** e são **aditivas**: payloads numéricos antigos continuam funcionando.
 
@@ -4858,31 +5125,31 @@ Nada muda no cálculo gravado no banco (`cost`, `cost_total`, `diference`). As p
 #### 2.1 O que é aceito
 
 | Entrada (`quantity`) | Resultado |
-| :--- | :--- |
+| :------------------- | :-------- |
 | `1000` (número JSON) | `1000` ✅ |
 | `12.5` (número JSON) | `12.5` ✅ |
-| `"1000"` (texto) | `1000` ✅ |
-| `"12,5"` (texto) | `12.5` ✅ |
-| `"0,5"` (texto) | `0.5` ✅ |
+| `"1000"` (texto)     | `1000` ✅ |
+| `"12,5"` (texto)     | `12.5` ✅ |
+| `"0,5"` (texto)      | `0.5` ✅  |
 
 #### 2.2 O que é recusado
 
-| Entrada (`quantity`) | Resposta |
-| :--- | :--- |
-| `"1.000"` (texto) | `422 INVALID_DECIMAL_SEPARATOR` |
-| `"12.5"` (texto) | `422 INVALID_DECIMAL_SEPARATOR` |
-| `"1.000,50"` (texto) | `422 INVALID_DECIMAL_SEPARATOR` |
-| `"abc"`, `""` inválido, `NaN`/`Infinity` | `422 INVALID_QUANTITY` |
+| Entrada (`quantity`)                     | Resposta                        |
+| :--------------------------------------- | :------------------------------ |
+| `"1.000"` (texto)                        | `422 INVALID_DECIMAL_SEPARATOR` |
+| `"12.5"` (texto)                         | `422 INVALID_DECIMAL_SEPARATOR` |
+| `"1.000,50"` (texto)                     | `422 INVALID_DECIMAL_SEPARATOR` |
+| `"abc"`, `""` inválido, `NaN`/`Infinity` | `422 INVALID_QUANTITY`          |
 
 **Por que:** `"1.000"` é ambíguo — um cliente pode ler como `1` e outro como `1000`. Recusando o ponto no texto, o operador é obrigado a digitar `1000` (mil) ou `1,0` (um). Números JSON (`12.5`) não têm essa ambiguidade e continuam aceitos.
 
 Campos afetados:
 
-| Endpoint | Campos validados |
-| :--- | :--- |
-| `POST /damaged/` | `quantity` |
-| `POST /conference/` | `quantity_system`, `quantity_real` |
-| `PUT /task/items/` | `quantity_system`, `quantity_real` (de cada item) |
+| Endpoint            | Campos validados                                  |
+| :------------------ | :------------------------------------------------ |
+| `POST /damaged/`    | `quantity`                                        |
+| `POST /conference/` | `quantity_system`, `quantity_real`                |
+| `PUT /task/items/`  | `quantity_system`, `quantity_real` (de cada item) |
 
 #### 2.3 Payload de erro
 
@@ -4924,11 +5191,11 @@ total = |quantidade| × custo_unitário_do_produto
 
 O **custo unitário é sempre `productv2.price`** — o mesmo preço usado para gravar `cost`/`cost_total`. Cada endpoint usa a quantidade que realmente gera impacto financeiro:
 
-| Endpoint | Quantidade usada no alerta | Quantidade de referência | Contexto (`context`) |
-| :--- | :--- | :--- | :--- |
-| `POST /damaged/` | `quantity` | — (avaria não tem quantidade de sistema) | `"damaged"` |
-| `POST /conference/` | `diference` = `quantity_real - quantity_system` | `quantity_system` | `"conference"` |
-| `PUT /task/items/` | `difference` = `quantity_real - quantity_system` | `quantity_system` | `"task_item"` |
+| Endpoint            | Quantidade usada no alerta                       | Quantidade de referência                 | Contexto (`context`) |
+| :------------------ | :----------------------------------------------- | :--------------------------------------- | :------------------- |
+| `POST /damaged/`    | `quantity`                                       | — (avaria não tem quantidade de sistema) | `"damaged"`          |
+| `POST /conference/` | `diference` = `quantity_real - quantity_system`  | `quantity_system`                        | `"conference"`       |
+| `PUT /task/items/`  | `difference` = `quantity_real - quantity_system` | `quantity_system`                        | `"task_item"`        |
 
 O sinal é ignorado no alerta (`|quantidade|`), então diferenças negativas alertam igual.
 
@@ -4936,22 +5203,22 @@ O sinal é ignorado no alerta (`|quantidade|`), então diferenças negativas ale
 
 Dispara se **qualquer** uma das regras for verdadeira:
 
-| Regra (`rules`) | Condição | Padrão |
-| :--- | :--- | :--- |
-| `TOTAL_ALTO` | `total >= HIGH_VALUE_TOTAL_THRESHOLD` | `R$ 10.000,00` |
-| `QUANTIDADE_MUITO_ACIMA_DO_SISTEMA` | `|quantidade| >= quantidade_sistema × HIGH_VALUE_QUANTITY_FACTOR` **e** `total >= HIGH_VALUE_MIN_TOTAL` | fator `100`, mínimo `R$ 100,00` |
-| `DIVERGENCIA_ALTA` | (somente conferência) `|diferença| > HIGH_VALUE_DIFFERENCE_THRESHOLD` | `100` unidades |
+| Regra (`rules`)                     | Condição                              | Padrão         |
+| :---------------------------------- | :------------------------------------ | :------------- | --------------------------------------------------------------------------------------- | ------------------------------- |
+| `TOTAL_ALTO`                        | `total >= HIGH_VALUE_TOTAL_THRESHOLD` | `R$ 10.000,00` |
+| `QUANTIDADE_MUITO_ACIMA_DO_SISTEMA` | `                                     | quantidade     | >= quantidade_sistema × HIGH_VALUE_QUANTITY_FACTOR`**e**`total >= HIGH_VALUE_MIN_TOTAL` | fator `100`, mínimo `R$ 100,00` |
+| `DIVERGENCIA_ALTA`                  | (somente conferência) `               | diferença      | > HIGH_VALUE_DIFFERENCE_THRESHOLD`                                                      | `100` unidades                  |
 
 A segunda regra só existe para conferência e task item (que têm `quantity_system`) e nunca dispara quando a quantidade do sistema é `0` — nesse caso vale só a regra do total.
 
 Limites configuráveis por variável de ambiente (sem deploy de código):
 
-| Variável | Padrão | Efeito |
-| :--- | :--- | :--- |
-| `HIGH_VALUE_TOTAL_THRESHOLD` | `10000` | Valor total (R$) que dispara o alerta. |
-| `HIGH_VALUE_QUANTITY_FACTOR` | `100` | Quantas vezes a quantidade do sistema ainda é considerada normal. |
-| `HIGH_VALUE_MIN_TOTAL` | `100` | Valor mínimo (R$) para a regra da quantidade do sistema. |
-| `HIGH_VALUE_DIFFERENCE_THRESHOLD` | `100` | (Conferência) divergência em unidades que dispara o alerta baseado na quantidade. |
+| Variável                          | Padrão  | Efeito                                                                            |
+| :-------------------------------- | :------ | :-------------------------------------------------------------------------------- |
+| `HIGH_VALUE_TOTAL_THRESHOLD`      | `10000` | Valor total (R$) que dispara o alerta.                                            |
+| `HIGH_VALUE_QUANTITY_FACTOR`      | `100`   | Quantas vezes a quantidade do sistema ainda é considerada normal.                 |
+| `HIGH_VALUE_MIN_TOTAL`            | `100`   | Valor mínimo (R$) para a regra da quantidade do sistema.                          |
+| `HIGH_VALUE_DIFFERENCE_THRESHOLD` | `100`   | (Conferência) divergência em unidades que dispara o alerta baseado na quantidade. |
 
 #### 3.3 Exemplos
 
@@ -4998,23 +5265,23 @@ Limites configuráveis por variável de ambiente (sem deploy de código):
 
 #### 3.4 Campos do payload de alerta
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `code` | `"HIGH_VALUE_ALERT"` | Identificador do alerta. |
-| `context` | `"damaged"` \| `"conference"` \| `"task_item"` | Módulo que disparou (use para o texto do modal). |
-| `message` | `string` | Mensagem pronta para exibir ao operador. |
-| `rules` | `string[]` | `TOTAL_ALTO` e/ou `QUANTIDADE_MUITO_ACIMA_DO_SISTEMA`. |
-| `quantity` | `number` | Quantidade usada no cálculo (valor absoluto). |
-| `unit_cost` | `number` | Preço unitário do produto. |
-| `total` | `number` | `quantity × unit_cost`. |
-| `total_formatted` | `string` | Total já formatado (`"R$ 12.000,00"`). |
-| `unit_cost_formatted` | `string` | Preço unitário formatado (`"R$ 12,00"`). |
-| `limit_total` | `number` | Limite configurado que foi ultrapassado. |
-| `quantity_factor` | `number` | Fator configurado da regra de quantidade. |
-| `difference_limit` | `number \| null` | (Conferência) limite de divergência em unidades que dispara `DIVERGENCIA_ALTA`. |
-| `reference_quantity` | `number \| null` | Quantidade do sistema, quando existir. |
-| `suggested_quantity` | `number \| null` | Sugestão de correção (`quantidade / 1000`) quando a quantidade é múltipla de 1000; senão `null`. **Nunca aplique automaticamente** — apenas ofereça como botão no modal. |
-| `confirm_field` | `"confirm_high_value"` | Nome do campo usado para confirmar. |
+| Campo                 | Tipo                                           | Descrição                                                                                                                                                                |
+| :-------------------- | :--------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `code`                | `"HIGH_VALUE_ALERT"`                           | Identificador do alerta.                                                                                                                                                 |
+| `context`             | `"damaged"` \| `"conference"` \| `"task_item"` | Módulo que disparou (use para o texto do modal).                                                                                                                         |
+| `message`             | `string`                                       | Mensagem pronta para exibir ao operador.                                                                                                                                 |
+| `rules`               | `string[]`                                     | `TOTAL_ALTO` e/ou `QUANTIDADE_MUITO_ACIMA_DO_SISTEMA`.                                                                                                                   |
+| `quantity`            | `number`                                       | Quantidade usada no cálculo (valor absoluto).                                                                                                                            |
+| `unit_cost`           | `number`                                       | Preço unitário do produto.                                                                                                                                               |
+| `total`               | `number`                                       | `quantity × unit_cost`.                                                                                                                                                  |
+| `total_formatted`     | `string`                                       | Total já formatado (`"R$ 12.000,00"`).                                                                                                                                   |
+| `unit_cost_formatted` | `string`                                       | Preço unitário formatado (`"R$ 12,00"`).                                                                                                                                 |
+| `limit_total`         | `number`                                       | Limite configurado que foi ultrapassado.                                                                                                                                 |
+| `quantity_factor`     | `number`                                       | Fator configurado da regra de quantidade.                                                                                                                                |
+| `difference_limit`    | `number \| null`                               | (Conferência) limite de divergência em unidades que dispara `DIVERGENCIA_ALTA`.                                                                                          |
+| `reference_quantity`  | `number \| null`                               | Quantidade do sistema, quando existir.                                                                                                                                   |
+| `suggested_quantity`  | `number \| null`                               | Sugestão de correção (`quantidade / 1000`) quando a quantidade é múltipla de 1000; senão `null`. **Nunca aplique automaticamente** — apenas ofereça como botão no modal. |
+| `confirm_field`       | `"confirm_high_value"`                         | Nome do campo usado para confirmar.                                                                                                                                      |
 
 ---
 
@@ -5022,11 +5289,11 @@ Limites configuráveis por variável de ambiente (sem deploy de código):
 
 O cadastro só é gravado depois de uma confirmação explícita. A forma de enviar muda por endpoint:
 
-| Endpoint | Onde vai `confirm_high_value` |
-| :--- | :--- |
-| `POST /damaged/` | **Body** (junto aos demais campos) |
-| `POST /conference/` | **Body** (junto aos demais campos) |
-| `PUT /task/items/` | **Query string** (o body é uma lista) |
+| Endpoint            | Onde vai `confirm_high_value`         |
+| :------------------ | :------------------------------------ |
+| `POST /damaged/`    | **Body** (junto aos demais campos)    |
+| `POST /conference/` | **Body** (junto aos demais campos)    |
+| `PUT /task/items/`  | **Query string** (o body é uma lista) |
 
 ```http
 PUT /task/items/?confirm_high_value=true
@@ -5175,7 +5442,7 @@ async function parse<T>(response: Response): Promise<T> {
       throw new ValueGuardException(body.detail);
     }
     throw new Error(
-      typeof body?.detail === "string" ? body.detail : "Erro na requisição"
+      typeof body?.detail === "string" ? body.detail : "Erro na requisição",
     );
   }
   return response.json();
@@ -5188,7 +5455,7 @@ async function parse<T>(response: Response): Promise<T> {
 export async function createDamaged(
   token: string,
   payload: DamagedFormPayload,
-  confirmed = false
+  confirmed = false,
 ): Promise<Damaged> {
   return parse<Damaged>(
     await fetch(`${API_URL}/damaged/`, {
@@ -5198,7 +5465,7 @@ export async function createDamaged(
         ...payload,
         confirm_high_value: confirmed,
       }),
-    })
+    }),
   );
 }
 
@@ -5228,7 +5495,7 @@ async function submit(form: DamagedFormPayload) {
 export async function updateTaskItems(
   token: string,
   items: TaskItemAnswer[],
-  confirmed = false
+  confirmed = false,
 ): Promise<UpdateTaskItemsResponse> {
   const query = confirmed ? "?confirm_high_value=true" : "";
   return parse<UpdateTaskItemsResponse>(
@@ -5236,7 +5503,7 @@ export async function updateTaskItems(
       method: "PUT",
       headers: { ...auth(token), "Content-Type": "application/json" },
       body: JSON.stringify(items),
-    })
+    }),
   );
 }
 ```
@@ -5258,7 +5525,8 @@ const toApiQuantity = (value: string) =>
 3. Se preferir enviar **número** no JSON (ex.: `12.5`), envie como número, nunca como texto com ponto:
 
 ```typescript
-const toApiNumber = (raw: string) => Number(raw.replace(/\./g, "").replace(",", "."));
+const toApiNumber = (raw: string) =>
+  Number(raw.replace(/\./g, "").replace(",", "."));
 ```
 
 4. Bloqueie o envio quando o campo contiver ponto **no texto** e mostre a dica abaixo do campo: “Use vírgula para decimais (ex.: 12,5)”.
@@ -5291,11 +5559,11 @@ Ações:
 - Nunca confirme automaticamente, nem reaproveite a confirmação para outro payload: se o operador editar a quantidade/total, o próximo envio deve voltar a pedir confirmação (o servidor alertará de novo).
 - Mantenha o mesmo modal para os três módulos; ajuste apenas o texto pelo `context`.
 
-| `context` | Título sugerido | Texto extra |
-| :--- | :--- | :--- |
-| `damaged` | “Confirmar avaria com valor alto?” | — |
+| `context`    | Título sugerido                               | Texto extra                |
+| :----------- | :-------------------------------------------- | :------------------------- |
+| `damaged`    | “Confirmar avaria com valor alto?”            | —                          |
 | `conference` | “Confirmar conferência com divergência alta?” | “Quantidade do sistema: X” |
-| `task_item` | “Confirmar item com divergência alta?” | “Quantidade do sistema: X” |
+| `task_item`  | “Confirmar item com divergência alta?”        | “Quantidade do sistema: X” |
 
 #### 7.3 Mensagens
 
@@ -5357,20 +5625,21 @@ No app:
 
 ### 9. Tabela de erros
 
-| Status | `detail.code` | Quando ocorre | Ação do frontend |
-| :---: | :--- | :--- | :--- |
-| `422` | `INVALID_DECIMAL_SEPARATOR` | Texto com ponto (`"1.000"`, `"12.5"`). | Focar o campo, mensagem de vírgula. |
-| `422` | `INVALID_QUANTITY` | Texto não numérico / vazio quando obrigatório / não finito. | Focar o campo, mensagem genérica. |
-| `422` | `HIGH_VALUE_ALERT` | Total acima do limite ou quantidade muito acima do sistema. | Modal de confirmação; reenviar com `confirm_high_value`. |
-| `422` | *(array do Pydantic)* | Campo obrigatório ausente, data/枚举 inválidos. | Validação padrão do formulário. |
-| `404` | `"Produto não encontrado"` | Código de produto inexistente. | Avisar e voltar ao campo de produto. |
-| `403` | string | Item de task de outro usuário. | Mensagem de permissão. |
+| Status | `detail.code`               | Quando ocorre                                               | Ação do frontend                                         |
+| :----: | :-------------------------- | :---------------------------------------------------------- | :------------------------------------------------------- |
+| `422`  | `INVALID_DECIMAL_SEPARATOR` | Texto com ponto (`"1.000"`, `"12.5"`).                      | Focar o campo, mensagem de vírgula.                      |
+| `422`  | `INVALID_QUANTITY`          | Texto não numérico / vazio quando obrigatório / não finito. | Focar o campo, mensagem genérica.                        |
+| `422`  | `HIGH_VALUE_ALERT`          | Total acima do limite ou quantidade muito acima do sistema. | Modal de confirmação; reenviar com `confirm_high_value`. |
+| `422`  | _(array do Pydantic)_       | Campo obrigatório ausente, data/枚举 inválidos.             | Validação padrão do formulário.                          |
+| `404`  | `"Produto não encontrado"`  | Código de produto inexistente.                              | Avisar e voltar ao campo de produto.                     |
+| `403`  | string                      | Item de task de outro usuário.                              | Mensagem de permissão.                                   |
 
 ---
 
 ### 10. Checklist de implementação
 
 #### Frontend Web
+
 - [ ] Máscara/teclado decimal com vírgula nos campos `quantity`, `quantity_system`, `quantity_real`.
 - [ ] Converter texto para número antes de enviar **ou** enviar número (nunca texto com ponto).
 - [ ] Tratar `422` com `detail` objeto (`code`, `message`, `field`).
@@ -5380,6 +5649,7 @@ No app:
 - [ ] Resetar a confirmação quando o operador alterar a quantidade.
 
 #### Android
+
 - [ ] `KeyboardType.Decimal` + `NumberFormat` pt-BR.
 - [ ] `confirm_high_value` no body (`DamagedCreateBody`, `ConferenceCreateBody`) e como `@Query` em `PUT /task/items/`.
 - [ ] `AlertDialog` de confirmação com os campos formatados do payload.
@@ -5395,7 +5665,6 @@ No app:
 - A validação fica em `app/core/value_guard.py` (`parse_quantity`, `evaluate_high_value`, `ensure_not_high_value`) e é compartilhada pelos três módulos.
 - Para o detalhamento de cada módulo, consulte também `README.md#doc-api`, `README.md#doc-task` e `README.md#doc-approval`.
 
-
 ---
 
 <a id="doc-erp"></a>
@@ -5410,37 +5679,37 @@ A lógica de carregamento dos arquivos, aplicação do resultado e gravação do
 
 ### Arquivos criados
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `app/models/erp_json_file.py` | Modelo `ERPJsonFile` — controle dos arquivos JSON ingeridos (id, filename, content_hash, erp_type, filedata, imported_at) |
-| `app/models/erpcrosscheckmatch.py` | Modelo `ERPCrosscheckMatch` — registro de cada cruzamento encontrado (record_id, record_type, match_type, product_code, product_name, num_mov, dt_mov, quantity, cost_unit, cod_filial, erp_local, match_date) |
-| `app/routers/external/erp_crosscheck/parsers.py` | Parsers para JSON de ajuste e avaria: parse de data (`dd/MM/yyyy` e ISO `yyyy-MM-dd`), números JSON nativos e strings pt-BR, estruturas `ERPAdjustmentLine` e `ERPAvariaItem` |
-| `app/routers/external/erp_crosscheck/crosscheck.py` | Lógica pura e reutilizável de cruzamento: `find_erp_adjustment_matches`, `find_erp_avaria_matches`, `CrosscheckMatch`, `date_matches`, `product_code_key`, `local_key`, ordenação determinística dos matches |
-| `app/routers/external/erp_crosscheck/service.py` | **Serviço compartilhado**: loaders (`load_adjustments`, `load_avarias`), `apply_match`, `clear_match`, `save_match` (idempotente), `task_item_context`, `task_item_verification_date`, `reset_pending_crosscheck` |
-| `app/routers/external/erp_crosscheck/router.py` | Router com rotas de upload/GET/DELETE do JSON, aplicação do cruzamento, consulta de matches |
-| `app/database/migrations.py` | Funções `ensure_approval_columns` e `ensure_erp_crosscheck_columns` — adicionam colunas de aprovação/ERP e criam as tabelas `ERPJsonFile` e `ERPCrosscheckMatch` |
+| Arquivo                                             | Responsabilidade                                                                                                                                                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/models/erp_json_file.py`                       | Modelo `ERPJsonFile` — controle dos arquivos JSON ingeridos (id, filename, content_hash, erp_type, filedata, imported_at)                                                                                         |
+| `app/models/erpcrosscheckmatch.py`                  | Modelo `ERPCrosscheckMatch` — registro de cada cruzamento encontrado (record_id, record_type, match_type, product_code, product_name, num_mov, dt_mov, quantity, cost_unit, cod_filial, erp_local, match_date)    |
+| `app/routers/external/erp_crosscheck/parsers.py`    | Parsers para JSON de ajuste e avaria: parse de data (`dd/MM/yyyy` e ISO `yyyy-MM-dd`), números JSON nativos e strings pt-BR, estruturas `ERPAdjustmentLine` e `ERPAvariaItem`                                     |
+| `app/routers/external/erp_crosscheck/crosscheck.py` | Lógica pura e reutilizável de cruzamento: `find_erp_adjustment_matches`, `find_erp_avaria_matches`, `CrosscheckMatch`, `date_matches`, `product_code_key`, `local_key`, ordenação determinística dos matches      |
+| `app/routers/external/erp_crosscheck/service.py`    | **Serviço compartilhado**: loaders (`load_adjustments`, `load_avarias`), `apply_match`, `clear_match`, `save_match` (idempotente), `task_item_context`, `task_item_verification_date`, `reset_pending_crosscheck` |
+| `app/routers/external/erp_crosscheck/router.py`     | Router com rotas de upload/GET/DELETE do JSON, aplicação do cruzamento, consulta de matches                                                                                                                       |
+| `app/database/migrations.py`                        | Funções `ensure_approval_columns` e `ensure_erp_crosscheck_columns` — adicionam colunas de aprovação/ERP e criam as tabelas `ERPJsonFile` e `ERPCrosscheckMatch`                                                  |
 
 ### Rotas adicionadas
 
 Todas as rotas têm o prefixo `/external/erp/json` e exigem autenticação via Bearer token (`Authorization: Bearer <access_token>`). Além disso, **todas exigem usuário administrador** (`admin = 1`); usuários comuns recebem **403**.
 
-| Método | Rota | Descrição | Admin |
-|---|---|---|---|
-| `POST` | `/external/erp/json/upload` | Ingere um JSON de ajuste ou avaria | Sim |
-| `GET` | `/external/erp/json/files` | Lista os arquivos ingeridos | Sim |
-| `DELETE` | `/external/erp/json/files/{file_id}` | Remove um arquivo ingerido | Sim |
-| `POST` | `/external/erp/json/apply` | Limpa e reaplica o cruzamento (pendentes + itens de task aprovados) | Sim |
-| `GET` | `/external/erp/json/matches` | Consulta os matches de um registro | Sim |
+| Método   | Rota                                 | Descrição                                                           | Admin |
+| -------- | ------------------------------------ | ------------------------------------------------------------------- | ----- |
+| `POST`   | `/external/erp/json/upload`          | Ingere um JSON de ajuste ou avaria                                  | Sim   |
+| `GET`    | `/external/erp/json/files`           | Lista os arquivos ingeridos                                         | Sim   |
+| `DELETE` | `/external/erp/json/files/{file_id}` | Remove um arquivo ingerido                                          | Sim   |
+| `POST`   | `/external/erp/json/apply`           | Limpa e reaplica o cruzamento (pendentes + itens de task aprovados) | Sim   |
+| `GET`    | `/external/erp/json/matches`         | Consulta os matches de um registro                                  | Sim   |
 
 #### Códigos de erro comuns
 
-| Código | Quando ocorre |
-|---|---|
-| `401` | Token ausente, inválido ou expirado |
-| `403` | Usuário autenticado, mas não é administrador |
-| `400` | Parâmetro/arquivo inválido (JSON inválido, data inválida, `erp_type` inválido, arquivo vazio) |
-| `404` | Arquivo ERP não encontrado no `DELETE` |
-| `422` | Parâmetro obrigatório ausente ou com tipo incorreto (validação automática do FastAPI) |
+| Código | Quando ocorre                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------- |
+| `401`  | Token ausente, inválido ou expirado                                                           |
+| `403`  | Usuário autenticado, mas não é administrador                                                  |
+| `400`  | Parâmetro/arquivo inválido (JSON inválido, data inválida, `erp_type` inválido, arquivo vazio) |
+| `404`  | Arquivo ERP não encontrado no `DELETE`                                                        |
+| `422`  | Parâmetro obrigatório ausente ou com tipo incorreto (validação automática do FastAPI)         |
 
 ---
 
@@ -5452,10 +5721,10 @@ Ingere um JSON exportado do ERP e grava o conteúdo bruto no banco.
 
 **Campos do formulário:**
 
-| Campo | Tipo | Obrigatório | Descrição |
-|---|---|---|---|
-| `file` | arquivo | Sim | Conteúdo do JSON exportado do ERP. |
-| `erp_type` | string | Não | `ajuste` ou `avaria`. Quando omitido, o tipo é inferido pelo nome do arquivo (`avaria`/`transf` → avaria; `ajust`/`mov`/`estoque` → ajuste). |
+| Campo      | Tipo    | Obrigatório | Descrição                                                                                                                                    |
+| ---------- | ------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`     | arquivo | Sim         | Conteúdo do JSON exportado do ERP.                                                                                                           |
+| `erp_type` | string  | Não         | `ajuste` ou `avaria`. Quando omitido, o tipo é inferido pelo nome do arquivo (`avaria`/`transf` → avaria; `ajust`/`mov`/`estoque` → ajuste). |
 
 **Comportamento:**
 
@@ -5552,8 +5821,8 @@ Remove um arquivo ingerido do banco (remove apenas o registro/referência, não 
 
 **Parâmetro de rota:**
 
-| Parâmetro | Tipo | Descrição |
-|---|---|---|
+| Parâmetro | Tipo    | Descrição                                    |
+| --------- | ------- | -------------------------------------------- |
 | `file_id` | inteiro | ID retornado no upload ou pelo `GET /files`. |
 
 **Comportamento:**
@@ -5627,10 +5896,10 @@ Lista os cruzamentos ERP já calculados para um registro específico.
 
 **Parâmetros de query:**
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-|---|---|---|---|
-| `record_id` | inteiro | Sim | ID do registro no sistema (conferência, avaria ou item de task). |
-| `record_type` | string | Sim | Tipo do registro: `conference`, `damaged` ou `task_item`. |
+| Parâmetro     | Tipo    | Obrigatório | Descrição                                                        |
+| ------------- | ------- | ----------- | ---------------------------------------------------------------- |
+| `record_id`   | inteiro | Sim         | ID do registro no sistema (conferência, avaria ou item de task). |
+| `record_type` | string  | Sim         | Tipo do registro: `conference`, `damaged` ou `task_item`.        |
 
 **Exemplo de requisição:**
 
@@ -5706,6 +5975,7 @@ curl "$BASE/matches?record_id=42&record_type=conference" \
 ### Modelos atualizados
 
 #### Conference (tabela + Read)
+
 - `erp_adjustment_match` (bool, default False)
 - `erp_num_mov` (str, nullable)
 - `erp_dt_mov` (date, nullable)
@@ -5715,6 +5985,7 @@ curl "$BASE/matches?record_id=42&record_type=conference" \
 - `erp_local` (str, nullable)
 
 #### DamagedProduct (tabela + Read)
+
 - `erp_avaria_match` (bool, default False)
 - `erp_num_mov` (str, nullable)
 - `erp_dt_mov` (date, nullable)
@@ -5724,6 +5995,7 @@ curl "$BASE/matches?record_id=42&record_type=conference" \
 - `erp_local` (str, nullable)
 
 #### TaskItem (tabela + Read)
+
 - `erp_adjustment_match` (bool, default False)
 - `erp_num_mov` (str, nullable)
 - `erp_dt_mov` (date, nullable)
@@ -5735,15 +6007,19 @@ curl "$BASE/matches?record_id=42&record_type=conference" \
 ### Integração com aprovação
 
 #### admin_approve_damaged
+
 Ao aprovar uma avaria pending, se ainda não houver `erp_avaria_match`, aplica o cruzamento ERP de avaria (filial comparada com `CodFilial`/`CodFilialDest` do JSON; `LocalDestino` é descritivo). O match encontrado preenche os campos `erp_*` da avaria e é persistido em `ERPCrosscheckMatch`.
 
 #### admin_approve_conference
+
 Ao aprovar uma conferência pending, se ainda não houver `erp_adjustment_match`, aplica o cruzamento ERP de ajuste (filial comparada ao `CodFilial` do JSON; `CodLocal` é ignorado). O match encontrado preenche os campos `erp_*` da conferência e é persistido em `ERPCrosscheckMatch`.
 
 #### admin_approve_task
+
 Ao aprovar uma task pending, aplica o cruzamento ERP de ajuste em cada item que ainda não tenha `erp_adjustment_match`. Cada item que encontrar match: preenche os campos `erp_*` + grava em `ERPCrosscheckMatch`.
 
 #### apply_erp_crosscheck (rota dedicada)
+
 Limpa e reaplica o cruzamento ERP nos registros pendentes de conferência/avaria e nos itens de task de tasks pendentes ou aprovadas, útil após upload/remoção de JSON ou para preencher itens antigos.
 
 ### Critério de igualdade
@@ -5777,11 +6053,11 @@ A quantidade do ERP é comparada com a quantidade do sistema **em magnitude** (o
 | |qtd_sistema| - |qtd_erp| | <= 0,10 * |qtd_erp|
 ```
 
-| Tipo | Quantidade do sistema | Quantidade do ERP |
-|---|---|---|
-| Conferência | `Conference.diference` (`quantity_real - quantity_system`) | `QtdAjuste` |
-| Item de task | `TaskItem.difference` (`quantity_real - quantity_system`) | `QtdAjuste` |
-| Avaria | `DamagedProduct.quantity` | `QtdTransferida` |
+| Tipo         | Quantidade do sistema                                      | Quantidade do ERP |
+| ------------ | ---------------------------------------------------------- | ----------------- |
+| Conferência  | `Conference.diference` (`quantity_real - quantity_system`) | `QtdAjuste`       |
+| Item de task | `TaskItem.difference` (`quantity_real - quantity_system`)  | `QtdAjuste`       |
+| Avaria       | `DamagedProduct.quantity`                                  | `QtdTransferida`  |
 
 Regras de borda:
 
@@ -5840,9 +6116,11 @@ Para conferência e task item (JSON de ajuste) o `CodLocal` **não** é usado: a
 ### Parse dos JSON
 
 #### Ajuste (`Ajustes.json`)
+
 1 linha por movimento. Campos: `CodFilial, NomeFilial, NumMov, DtMov, CodLocal, NomeLocal, CODPRODUTO, NOMEPRODUTO, UnidItemMov, QtdAjuste, CustoUnitario, Observacoes`.
 
 #### Avaria (`REVENDA - AVARIA.json`)
+
 1 objeto por item de transferência. Campos: `CodFilial, NumMov, DtMov, TipoMov, LocalOrigem, CodFilialDest, LocalDestino, CODPRODUTO, NOMEPRODUTO, UnidItemMov, QtdTransferida, CustoUnitario`.
 
 #### Exemplo validado
@@ -5850,7 +6128,15 @@ Para conferência e task item (JSON de ajuste) o `CodLocal` **não** é usado: a
 Ajuste do ERP:
 
 ```json
-{"CodFilial":"03","NumMov":"4759","DtMov":"24/11/2026","CodLocal":"01","CODPRODUTO":"5604","QtdAjuste":"-1","CustoUnitario":"4,0129"}
+{
+  "CodFilial": "03",
+  "NumMov": "4759",
+  "DtMov": "24/11/2026",
+  "CodLocal": "01",
+  "CODPRODUTO": "5604",
+  "QtdAjuste": "-1",
+  "CustoUnitario": "4,0129"
+}
 ```
 
 Conferência cadastrada (id 51308): `product_code = "5604"`, `local = 3`, `date_ = 2026-11-24`, `diference = -1`.
@@ -5858,6 +6144,7 @@ Conferência cadastrada (id 51308): `product_code = "5604"`, `local = 3`, `date_
 Resultado após a correção: **1 cruzamento** (`NumMov 4759`, `dt_mov 2026-11-24`, `qtd -1`, `CodFilial 03`), pois a quantidade `-1` também confere com `QtdAjuste = -1`. Antes batia em zero por causa do `CodLocal "01"` vs `local 3`.
 
 #### Formatação lida
+
 - `DtMov`: `"dd/MM/yyyy"` (ex: `"24/11/2026"`). Também aceita ISO `yyyy-MM-dd` por tolerância.
 - Campos numéricos podem vir como **número JSON** (`17.4`) ou como **string pt-BR** (ex: `"8,1665"`, `"1.234,56"`, `"-7"`).
   - Se não houver vírgula na string, o ponto é tratado como separador decimal (`"17.4"` → `17.4`).
@@ -5867,12 +6154,15 @@ Resultado após a correção: **1 cruzamento** (`NumMov 4759`, `dt_mov 2026-11-2
 ### Banco
 
 #### Tabela `ERPJsonFile`
+
 Controle dos arquivos ingeridos. `content_hash` (SHA-256 do conteúdo bruto) para detectar duplicata.
 
 #### Tabela `ERPCrosscheckMatch`
+
 Registro de cada cruzamento encontrado. Persiste o match aplicado ao registro, com gravação idempotente (`num_mov` + `cod_filial` por registro).
 
 #### Migração automática
+
 `ensure_erp_crosscheck_columns(engine)` é chamada em `main.py` após `ensure_approval_columns`. Adiciona colunas faltantes em Conference, DamagedProduct, TaskItem e cria as tabelas ERPJsonFile e ERPCrosscheckMatch se não existirem. Compatível com PostgreSQL (SERIAL, BYTEA) e SQLite (sem SERIAL, BYTEA mapeado).
 
 `ensure_approval_columns(engine)` garante as colunas de aprovação (`approval_status`, `rejection_reason`, `approved_by`, `approved_at`) nas tabelas que já existiam antes da feature, evitando erro de boot em bancos antigos.
@@ -5937,7 +6227,6 @@ docker build -t apicaico .
 docker compose up -d --build
 ```
 
-
 ---
 
 <a id="doc-weekly"></a>
@@ -5956,20 +6245,20 @@ terminam no mês seguinte.
 
 ### 1. Visão geral
 
-| Item | Valor |
-| :--- | :--- |
-| Método | `GET` |
-| Rota | `/target/conference/weekly/{month}` |
-| Autenticação | Bearer Token (JWT) |
-| Módulo | Metas (`/target`) |
-| Meta semanal padrão | `150` conferências |
+| Item                | Valor                               |
+| :------------------ | :---------------------------------- |
+| Método              | `GET`                               |
+| Rota                | `/target/conference/weekly/{month}` |
+| Autenticação        | Bearer Token (JWT)                  |
+| Módulo              | Metas (`/target`)                   |
+| Meta semanal padrão | `150` conferências                  |
 
 #### Fontes contabilizadas
 
-| Origem | Tabela | Data usada na contagem | Regra |
-| :--- | :--- | :--- | :--- |
-| Conferência avulsa | `conference` | `date_` | Conta 1 por registro |
-| Item de task | `taskitem` + `productverification` | `productverification.created_date` (ou `taskitem.created_date` quando não houver verificação) | Conta 1 por item com `quantity_real` preenchido |
+| Origem             | Tabela                             | Data usada na contagem                                                                        | Regra                                           |
+| :----------------- | :--------------------------------- | :-------------------------------------------------------------------------------------------- | :---------------------------------------------- |
+| Conferência avulsa | `conference`                       | `date_`                                                                                       | Conta 1 por registro                            |
+| Item de task       | `taskitem` + `productverification` | `productverification.created_date` (ou `taskitem.created_date` quando não houver verificação) | Conta 1 por item com `quantity_real` preenchido |
 
 > **Estoque negativo:** registros com `quantity_system < 0` **não entram** na
 > quantidade que vale para a meta. Eles são somados separadamente em
@@ -5982,17 +6271,17 @@ terminam no mês seguinte.
 
 #### Path params
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :---: | :--- |
-| `month` | string | Sim | Mês no formato `YYYY-MM` (ex.: `2025-10`). |
+| Parâmetro | Tipo   | Obrigatório | Descrição                                  |
+| :-------- | :----- | :---------: | :----------------------------------------- |
+| `month`   | string |     Sim     | Mês no formato `YYYY-MM` (ex.: `2025-10`). |
 
 #### Query params
 
-| Parâmetro | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| `user_id` | int | usuário logado | ID do usuário consultado. Sem o parâmetro, usa o usuário autenticado. Apenas admin pode consultar outro usuário. |
-| `all_users` | bool | `false` | Quando `true`, agrega as conferências e tasks de **todos** os usuários. Apenas admin. |
-| `meta_semanal` | int (>= 1) | `150` | Meta semanal usada no cálculo de `faltam`/`atingiu_meta`. |
+| Parâmetro      | Tipo       | Padrão         | Descrição                                                                                                        |
+| :------------- | :--------- | :------------- | :--------------------------------------------------------------------------------------------------------------- |
+| `user_id`      | int        | usuário logado | ID do usuário consultado. Sem o parâmetro, usa o usuário autenticado. Apenas admin pode consultar outro usuário. |
+| `all_users`    | bool       | `false`        | Quando `true`, agrega as conferências e tasks de **todos** os usuários. Apenas admin.                            |
+| `meta_semanal` | int (>= 1) | `150`          | Meta semanal usada no cálculo de `faltam`/`atingiu_meta`.                                                        |
 
 ---
 
@@ -6007,9 +6296,9 @@ terminam no mês seguinte.
    mais 6 dias. Por isso `periodo_inicio`/`periodo_fim` podem pertencer a meses
    vizinhos.
    Exemplo para `2025-10`:
-   * `periodo_inicio`: `2025-09-26`
-   * `periodo_fim`: `2025-11-06`
-   * 6 semanas: `26/09-02/10`, `03/10-09/10`, `10/10-16/10`,
+   - `periodo_inicio`: `2025-09-26`
+   - `periodo_fim`: `2025-11-06`
+   - 6 semanas: `26/09-02/10`, `03/10-09/10`, `10/10-16/10`,
      `17/10-23/10`, `24/10-30/10`, `31/10-06/11`.
 3. **Total do mês**
    `total_mes` soma **apenas os dias que pertencem ao mês selecionado**. É
@@ -6022,8 +6311,8 @@ terminam no mês seguinte.
    `taskitem.created_date`.
 5. **Escopo por usuário**
    Por padrão, o resumo considera apenas o usuário autenticado:
-   * conferências: `conference.created_by == nome do usuário`;
-   * tasks: `task.user_id == id do usuário`.
+   - conferências: `conference.created_by == nome do usuário`;
+   - tasks: `task.user_id == id do usuário`.
 6. **Duplicidade**
    Cada item de task é contado no máximo uma vez, mesmo que exista mais de um
    registro de verificação para o mesmo item.
@@ -6091,45 +6380,45 @@ Authorization: Bearer <token_jwt>
 
 #### Campos da resposta
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `mes` | string | Mês consultado (`YYYY-MM`). |
-| `meta_semanal` | int | Meta semanal usada no cálculo. |
-| `periodo_inicio` | date | Início da primeira semana exibida (`YYYY-MM-DD`). Pode ser do mês anterior. |
-| `periodo_fim` | date | Fim da última semana exibida (`YYYY-MM-DD`). Pode ser do mês seguinte. |
-| `total_mes` | int | Total conferido dentro do mês selecionado (sem negativos). |
-| `total_semanas` | int | Quantidade de semanas exibidas para o mês. |
-| `semanas_com_meta_batida` | int | Quantas semanas atingiram `meta_semanal`. |
-| `progresso_percentual` | int | `semanas_com_meta_batida / total_semanas * 100`, limitado a 100. |
-| `semanas` | array | Lista de semanas (sexta a quinta). |
+| Campo                     | Tipo   | Descrição                                                                   |
+| :------------------------ | :----- | :-------------------------------------------------------------------------- |
+| `mes`                     | string | Mês consultado (`YYYY-MM`).                                                 |
+| `meta_semanal`            | int    | Meta semanal usada no cálculo.                                              |
+| `periodo_inicio`          | date   | Início da primeira semana exibida (`YYYY-MM-DD`). Pode ser do mês anterior. |
+| `periodo_fim`             | date   | Fim da última semana exibida (`YYYY-MM-DD`). Pode ser do mês seguinte.      |
+| `total_mes`               | int    | Total conferido dentro do mês selecionado (sem negativos).                  |
+| `total_semanas`           | int    | Quantidade de semanas exibidas para o mês.                                  |
+| `semanas_com_meta_batida` | int    | Quantas semanas atingiram `meta_semanal`.                                   |
+| `progresso_percentual`    | int    | `semanas_com_meta_batida / total_semanas * 100`, limitado a 100.            |
+| `semanas`                 | array  | Lista de semanas (sexta a quinta).                                          |
 
 #### Campos de cada semana
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `numero` | int | Número sequencial da semana no mês (1, 2, 3...). |
-| `inicio` | string | Dia inicial no formato `DD/MM`. |
-| `fim` | string | Dia final no formato `DD/MM`. |
-| `periodo` | string | Período formatado: `DD/MM - DD/MM`. |
-| `quantidade` | int | Total válido para a meta (`conferencias + tasks`). |
-| `conferencias` | int | Quantas vieram de `/conference`. |
-| `tasks` | int | Quantas vieram de itens de `/task`. |
-| `quantidade_negativos` | int | Estoque negativo (informativo, fora da meta). |
-| `meta_semana` | int | Meta daquela semana. |
-| `faltam` | int | Quanto falta para a meta (`max(meta_semana - quantidade, 0)`). |
-| `atingiu_meta` | bool | `true` quando `quantidade >= meta_semana`. |
+| Campo                  | Tipo   | Descrição                                                      |
+| :--------------------- | :----- | :------------------------------------------------------------- |
+| `numero`               | int    | Número sequencial da semana no mês (1, 2, 3...).               |
+| `inicio`               | string | Dia inicial no formato `DD/MM`.                                |
+| `fim`                  | string | Dia final no formato `DD/MM`.                                  |
+| `periodo`              | string | Período formatado: `DD/MM - DD/MM`.                            |
+| `quantidade`           | int    | Total válido para a meta (`conferencias + tasks`).             |
+| `conferencias`         | int    | Quantas vieram de `/conference`.                               |
+| `tasks`                | int    | Quantas vieram de itens de `/task`.                            |
+| `quantidade_negativos` | int    | Estoque negativo (informativo, fora da meta).                  |
+| `meta_semana`          | int    | Meta daquela semana.                                           |
+| `faltam`               | int    | Quanto falta para a meta (`max(meta_semana - quantidade, 0)`). |
+| `atingiu_meta`         | bool   | `true` quando `quantidade >= meta_semana`.                     |
 
 ---
 
 ### 6. Erros
 
-| Código | Situação | `detail` |
-| :---: | :--- | :--- |
-| `400` | `month` fora do formato `YYYY-MM` | `Formato inválido. Use YYYY-MM (ex: 2025-10).` |
-| `401` | Token ausente/expirado | `Token inválido` |
-| `403` | Não-admin consultando outro `user_id` | `You do not have permission to view another user's summary` |
-| `403` | Não-admin usando `all_users=true` | `Only administrators can aggregate all users` |
-| `404` | `user_id` inexistente | `User not found` |
+| Código | Situação                              | `detail`                                                    |
+| :----: | :------------------------------------ | :---------------------------------------------------------- |
+| `400`  | `month` fora do formato `YYYY-MM`     | `Formato inválido. Use YYYY-MM (ex: 2025-10).`              |
+| `401`  | Token ausente/expirado                | `Token inválido`                                            |
+| `403`  | Não-admin consultando outro `user_id` | `You do not have permission to view another user's summary` |
+| `403`  | Não-admin usando `all_users=true`     | `Only administrators can aggregate all users`               |
+| `404`  | `user_id` inexistente                 | `User not found`                                            |
 
 ---
 
@@ -6174,11 +6463,11 @@ setResumo(data);
 
 O componente passa a usar diretamente:
 
-* `data.meta_semanal` no lugar de `META_SEMANAL`;
-* `data.total_mes` no lugar de `totalMensal`;
-* `data.semanas_com_meta_batida` e `data.total_semanas` no lugar do cálculo local;
-* `data.progresso_percentual` na barra de progresso;
-* `data.semanas` na tabela (campos `quantidade`, `quantidade_negativos`,
+- `data.meta_semanal` no lugar de `META_SEMANAL`;
+- `data.total_mes` no lugar de `totalMensal`;
+- `data.semanas_com_meta_batida` e `data.total_semanas` no lugar do cálculo local;
+- `data.progresso_percentual` na barra de progresso;
+- `data.semanas` na tabela (campos `quantidade`, `quantidade_negativos`,
   `meta_semana`, `faltam`, `atingiu_meta`).
 
 > Se precisar exibir a origem das conferências, use `conferencias` e `tasks` de
@@ -6193,31 +6482,31 @@ O componente passa a usar diretamente:
 Versão administrativa da mesma conferência semanal. Exige `admin` e permite
 consultar **todos os usuários** ou um usuário específico.
 
-| Item | Valor |
-| :--- | :--- |
-| Método | `GET` |
-| Rota | `/target/admin/conference/weekly/{month}` |
-| Autenticação | Bearer Token (**apenas admin**) |
+| Item         | Valor                                     |
+| :----------- | :---------------------------------------- |
+| Método       | `GET`                                     |
+| Rota         | `/target/admin/conference/weekly/{month}` |
+| Autenticação | Bearer Token (**apenas admin**)           |
 
 ##### Parâmetros
 
-| Parâmetro | Tipo | Padrão | Descrição |
-| :--- | :--- | :--- | :--- |
-| `month` (path) | string | — | Mês no formato `YYYY-MM`. |
-| `user_id` | int | — | Quando informado, o consolidado e o detalhamento ficam restritos a esse usuário. Quando omitido, o consolidado inclui todos os usuários e o detalhamento lista cada um. |
-| `include_empty` | bool | `false` | Inclui no detalhamento usuários sem nenhum movimento no período. Ignorado quando `user_id` é informado. |
-| `meta_semanal` | int (>= 1) | `150` | Meta semanal usada no cálculo. |
+| Parâmetro       | Tipo       | Padrão  | Descrição                                                                                                                                                               |
+| :-------------- | :--------- | :------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `month` (path)  | string     | —       | Mês no formato `YYYY-MM`.                                                                                                                                               |
+| `user_id`       | int        | —       | Quando informado, o consolidado e o detalhamento ficam restritos a esse usuário. Quando omitido, o consolidado inclui todos os usuários e o detalhamento lista cada um. |
+| `include_empty` | bool       | `false` | Inclui no detalhamento usuários sem nenhum movimento no período. Ignorado quando `user_id` é informado.                                                                 |
+| `meta_semanal`  | int (>= 1) | `150`   | Meta semanal usada no cálculo.                                                                                                                                          |
 
 ##### Comportamento
 
-* **Sem `user_id`**: `consolidado` = soma de todos os usuários; `usuarios` =
+- **Sem `user_id`**: `consolidado` = soma de todos os usuários; `usuarios` =
   resumo individual de cada usuário com movimento no período.
-* **Com `user_id`**: `consolidado` e `usuarios` referem-se apenas àquele
+- **Com `user_id`**: `consolidado` e `usuarios` referem-se apenas àquele
   usuário.
-* Um usuário com apenas estoque negativo também é considerado “com movimento”
+- Um usuário com apenas estoque negativo também é considerado “com movimento”
   e aparece no detalhamento (com `total_mes = 0` e
   `quantidade_negativos > 0`).
-* As regras de contagem, semanas de sexta a quinta e cruzamento de meses são
+- As regras de contagem, semanas de sexta a quinta e cruzamento de meses são
   idênticas às da rota não administrativa.
 
 ##### Exemplo
@@ -6284,24 +6573,23 @@ Authorization: Bearer <token_jwt>
 
 ##### Erros
 
-| Código | Situação | `detail` |
-| :---: | :--- | :--- |
-| `400` | `month` fora do formato `YYYY-MM` | `Formato inválido. Use YYYY-MM (ex: 2025-10).` |
-| `401` | Token ausente/expirado | `Token inválido` |
-| `403` | Usuário não é admin | `Only administrators can access the weekly conference summary` |
-| `404` | `user_id` inexistente | `User not found` |
+| Código | Situação                          | `detail`                                                       |
+| :----: | :-------------------------------- | :------------------------------------------------------------- |
+| `400`  | `month` fora do formato `YYYY-MM` | `Formato inválido. Use YYYY-MM (ex: 2025-10).`                 |
+| `401`  | Token ausente/expirado            | `Token inválido`                                               |
+| `403`  | Usuário não é admin               | `Only administrators can access the weekly conference summary` |
+| `404`  | `user_id` inexistente             | `User not found`                                               |
 
 ---
 
 ### 9. Observações
 
-* A rota é **somente leitura**: não grava nada no banco.
-* A meta padrão é `150`, mas pode ser alterada por requisição via `meta_semanal`
+- A rota é **somente leitura**: não grava nada no banco.
+- A meta padrão é `150`, mas pode ser alterada por requisição via `meta_semanal`
   sem impactar as demais rotas.
-* O cálculo de datas usa o calendário do servidor, sem conversão de fuso, pois
+- O cálculo de datas usa o calendário do servidor, sem conversão de fuso, pois
   `conference.date_`, `taskitem.created_date` e
   `productverification.created_date` são datas (`date`), não timestamps.
-
 
 ---
 
@@ -6359,11 +6647,11 @@ A regra dos 30 dias vale **por filial** e também para o que está **pendente**:
 }
 ```
 
-Campo | Tipo | Descrição
-:--- | :--- | :---
-`quantity` | int | Quantidade de produtos a sortear.
-`branch_code` | int | Filial do estoque.
-`days` | int (opcional) | Janela de bloqueio em dias. Padrão: `30`. Deve ser `>= 1`. Aplica-se, naquela filial, às verificações de task, às conferências manuais (`/conference`) e aos itens de tasks ainda pendentes (tasks abertas de qualquer usuário, exceto as reprovadas).
+| Campo         | Tipo           | Descrição                                                                                                                                                                                                                                              |
+| :------------ | :------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quantity`    | int            | Quantidade de produtos a sortear.                                                                                                                                                                                                                      |
+| `branch_code` | int            | Filial do estoque.                                                                                                                                                                                                                                     |
+| `days`        | int (opcional) | Janela de bloqueio em dias. Padrão: `30`. Deve ser `>= 1`. Aplica-se, naquela filial, às verificações de task, às conferências manuais (`/conference`) e aos itens de tasks ainda pendentes (tasks abertas de qualquer usuário, exceto as reprovadas). |
 
 **Resposta `200 OK`:**
 
@@ -6392,18 +6680,19 @@ Campo | Tipo | Descrição
 }
 ```
 
-Campo | Tipo | Descrição
-:--- | :--- | :---
-`task.id` | int | ID da task gerada (use com `GET /task/items/{task_id}`)
-`task.completed` | bool | `false` enquanto pendente; vira `true` ao responder
-`items[].id` | int | **ID do produto** (NÃO usar no PUT)
-`items[].code` / `.external_id` | str/int | Códigos do produto p/ exibição/busca
-`items[].last_verification` | date\|null | Última verificação registrada (pode ser `null`)
-`items[].stock_quantity` | decimal | Quantidade em estoque **daquela filial** (`branch_code` da task) no momento da criação
+| Campo                           | Tipo       | Descrição                                                                              |
+| :------------------------------ | :--------- | :------------------------------------------------------------------------------------- |
+| `task.id`                       | int        | ID da task gerada (use com `GET /task/items/{task_id}`)                                |
+| `task.completed`                | bool       | `false` enquanto pendente; vira `true` ao responder                                    |
+| `items[].id`                    | int        | **ID do produto** (NÃO usar no PUT)                                                    |
+| `items[].code` / `.external_id` | str/int    | Códigos do produto p/ exibição/busca                                                   |
+| `items[].last_verification`     | date\|null | Última verificação registrada (pode ser `null`)                                        |
+| `items[].stock_quantity`        | decimal    | Quantidade em estoque **daquela filial** (`branch_code` da task) no momento da criação |
 
 **Erros:**
-* `400 Bad Request` — `quantity` <= 0, ou maior que o nº de produtos disponíveis (a resposta detalha quantos estão disponíveis).
-* `404 Not Found` — `"No products pending verification"`: não há produtos na filial com estoque > 0 e pendentes de conferência dentro da janela configurada de dias.
+
+- `400 Bad Request` — `quantity` <= 0, ou maior que o nº de produtos disponíveis (a resposta detalha quantos estão disponíveis).
+- `404 Not Found` — `"No products pending verification"`: não há produtos na filial com estoque > 0 e pendentes de conferência dentro da janela configurada de dias.
 
 ---
 
@@ -6429,9 +6718,10 @@ Igual ao anterior, porém o admin informa para **qual usuário** a task será di
 **Resposta `200 OK`:** idêntica ao `POST /task/`, mas com `task.user_id` e `task.user_name` do usuário-alvo.
 
 **Erros:**
-* `403 Forbidden` — `"Only administrators can generate tasks for other users"` (admin = 0).
-* `404 Not Found` — `"User not found"` (`user_id` inexistente).
-* `400 Bad Request` / `404` — mesmas regras de disponibilidade de produtos acima.
+
+- `403 Forbidden` — `"Only administrators can generate tasks for other users"` (admin = 0).
+- `404 Not Found` — `"User not found"` (`user_id` inexistente).
+- `400 Bad Request` / `404` — mesmas regras de disponibilidade de produtos acima.
 
 ---
 
@@ -6454,14 +6744,16 @@ Permite ao admin criar uma task **escolhendo exatamente quais produtos** o opera
 **Resposta `200 OK`:** idêntica ao `POST /task/`, com `task.user_id`/`task.user_name` do usuário-alvo e `items` na mesma ordem dos códigos informados.
 
 **Regras:**
-* Códigos duplicados são ignorados (mantém a ordem e o primeiro).
-* `task.quantity` = quantidade de códigos válidos.
-* Todos os códigos devem existir em `productv2` (campo `code`).
+
+- Códigos duplicados são ignorados (mantém a ordem e o primeiro).
+- `task.quantity` = quantidade de códigos válidos.
+- Todos os códigos devem existir em `productv2` (campo `code`).
 
 **Erros:**
-* `400 Bad Request` — `"At least one product code is required"` (lista vazia).
-* `404 Not Found` — `"User not found"` ou `"Products not found for codes: C-999"` (código(s) inexistente(s)).
-* `403 Forbidden` — não-admin.
+
+- `400 Bad Request` — `"At least one product code is required"` (lista vazia).
+- `404 Not Found` — `"User not found"` ou `"Products not found for codes: C-999"` (código(s) inexistente(s)).
+- `403 Forbidden` — não-admin.
 
 ---
 
@@ -6472,8 +6764,9 @@ Lista as tasks de **todos os usuários** (ou filtradas), com indicador de itens 
 **Restrição:** apenas usuários com `admin = 1`.
 
 **Query Params (todos opcionais):**
-* `user_id` (int) — filtra tasks de um usuário específico.
-* `completed` (bool: `true`/`false`) — filtra apenas concluídas ou apenas pendentes.
+
+- `user_id` (int) — filtra tasks de um usuário específico.
+- `completed` (bool: `true`/`false`) — filtra apenas concluídas ou apenas pendentes.
 
 **Resposta `200 OK`:** lista da mais recente para a mais antiga:
 
@@ -6492,14 +6785,15 @@ Lista as tasks de **todos os usuários** (ou filtradas), com indicador de itens 
 ]
 ```
 
-Campo | Tipo | Descrição
-:--- | :--- | :---
-`quantity` | int | Total de itens da task
-`items_confirmed` | int | Quantos itens já foram respondidos (`quantity_real` preenchido) — 0 = nada confirmado
-`completed` | bool | `true` quando todos os itens foram respondidos
+| Campo             | Tipo | Descrição                                                                             |
+| :---------------- | :--- | :------------------------------------------------------------------------------------ |
+| `quantity`        | int  | Total de itens da task                                                                |
+| `items_confirmed` | int  | Quantos itens já foram respondidos (`quantity_real` preenchido) — 0 = nada confirmado |
+| `completed`       | bool | `true` quando todos os itens foram respondidos                                        |
 
 **Erros:**
-* `403 Forbidden` — não-admin.
+
+- `403 Forbidden` — não-admin.
 
 ---
 
@@ -6518,8 +6812,9 @@ Exclui uma task, seus **itens** e os **registros de verificação** (`productver
 ```
 
 **Erros:**
-* `404 Not Found` — `"Task not found"`.
-* `403 Forbidden` — não-admin.
+
+- `404 Not Found` — `"Task not found"`.
+- `403 Forbidden` — não-admin.
 
 ---
 
@@ -6579,24 +6874,25 @@ Retorna os **itens da task** (os produtos que devem ser conferidos). É a fonte 
 ]
 ```
 
-Campo | Tipo | Descrição
-:--- | :--- | :---
-`id` | int | **ID do item da task** — use no PUT de resposta
-`product_external_id` | int | Vínculo interno do produto (FK). **Não é o código exibido ao usuário.**
-`code` | str\|null | **Código do produto** — é este que deve ser exibido. Vem do mesmo registro de produto do `product_name`, então nunca divergem.
-`product_name` | str | Nome exibido ao operador
-`quantity_system` | decimal\|null | Qtd. do sistema (preenchida após responder)
-`quantity_real` | decimal\|null | Qtd. real conferida
-`difference` | decimal\|null | `quantity_real - quantity_system`
-`cost` | decimal\|null | Custo unitário: preço do produto (`productv2.price`), mesma regra do cadastro de avaria
-`cost_total` | decimal\|null | `difference × cost`, arredondado a 2 casas decimais (mesma regra da avaria)
-`stock_quantity` | decimal | Quantidade em estoque da filial da task (útil p/ exibir a referência do sistema antes de conferir)
+| Campo                 | Tipo          | Descrição                                                                                                                      |
+| :-------------------- | :------------ | :----------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | int           | **ID do item da task** — use no PUT de resposta                                                                                |
+| `product_external_id` | int           | Vínculo interno do produto (FK). **Não é o código exibido ao usuário.**                                                        |
+| `code`                | str\|null     | **Código do produto** — é este que deve ser exibido. Vem do mesmo registro de produto do `product_name`, então nunca divergem. |
+| `product_name`        | str           | Nome exibido ao operador                                                                                                       |
+| `quantity_system`     | decimal\|null | Qtd. do sistema (preenchida após responder)                                                                                    |
+| `quantity_real`       | decimal\|null | Qtd. real conferida                                                                                                            |
+| `difference`          | decimal\|null | `quantity_real - quantity_system`                                                                                              |
+| `cost`                | decimal\|null | Custo unitário: preço do produto (`productv2.price`), mesma regra do cadastro de avaria                                        |
+| `cost_total`          | decimal\|null | `difference × cost`, arredondado a 2 casas decimais (mesma regra da avaria)                                                    |
+| `stock_quantity`      | decimal       | Quantidade em estoque da filial da task (útil p/ exibir a referência do sistema antes de conferir)                             |
 
 > **`code` ≠ `product_external_id`.** Em ~19% do catálogo os dois valores são diferentes (ex.: `code = "12414"`, `external_id = 12275`). Exibir o `product_external_id` como código mostra o produto errado. O `code` é `null` só se o produto tiver sido removido de `productv2` (órfão).
 
 **Erros:**
-* `403 Forbidden` — a task não pertence ao usuário logado (e não é admin).
-* `404 Not Found` — `"Task not found"`.
+
+- `403 Forbidden` — a task não pertence ao usuário logado (e não é admin).
+- `404 Not Found` — `"Task not found"`.
 
 ---
 
@@ -6626,8 +6922,9 @@ O endpoint é **idempotente**: reenviar a mesma requisição não duplica nada. 
 ```
 
 **Campos por item:**
-* `id` (**obrigatório**): ID do item obtido em `GET /task/items/{task_id}`.
-* `quantity_system` / `quantity_real` (decimal): quantidades conferidas. Para produto **sem estoque físico**, basta enviar `quantity_real: 0` (a diferença fica negativa e o produto é marcado como verificado mesmo assim).
+
+- `id` (**obrigatório**): ID do item obtido em `GET /task/items/{task_id}`.
+- `quantity_system` / `quantity_real` (decimal): quantidades conferidas. Para produto **sem estoque físico**, basta enviar `quantity_real: 0` (a diferença fica negativa e o produto é marcado como verificado mesmo assim).
 
 **Resposta `200 OK`:**
 
@@ -6638,11 +6935,11 @@ O endpoint é **idempotente**: reenviar a mesma requisição não duplica nada. 
     {
       "id": 1,
       "task_id": 1,
-    "product_external_id": 12275,
-    "product_inactive": false,
-    "code": "12414",
-    "product_name": "Produto 5",
-    "quantity_system": "10.0000000000",
+      "product_external_id": 12275,
+      "product_inactive": false,
+      "code": "12414",
+      "product_name": "Produto 5",
+      "quantity_system": "10.0000000000",
       "quantity_real": "9.0000000000",
       "difference": "-1.0000000000",
       "cost_total": null,
@@ -6653,27 +6950,29 @@ O endpoint é **idempotente**: reenviar a mesma requisição não duplica nada. 
 ```
 
 **Regras:**
-* Ao responder itens de uma task, a task é marcada como `completed = true` e a quantidade (`task.quantity`) é recalculada.
-* Só o **dono da task** (ou admin) pode responder — itens de outra pessoa retornam `403`.
-* **Pontuação (1ª conclusão)**: o usuário que conclui a task recebe **+5 pontos** ("Concluir Task") **+3 pontos por produto** da task ("Conferir produto na task"). Na mesma filial, um mesmo produto já premiado nos últimos 5 dias não pontua de novo. Reenvios não pontuam novamente. Se a task for excluída pelo admin, os pontos são estornados.
-* **Idempotência**: reenviar o mesmo payload devolve `200 OK` com exatamente o mesmo corpo e não altera nenhum dado — nem `productverification`, nem pontuação.
+
+- Ao responder itens de uma task, a task é marcada como `completed = true` e a quantidade (`task.quantity`) é recalculada.
+- Só o **dono da task** (ou admin) pode responder — itens de outra pessoa retornam `403`.
+- **Pontuação (1ª conclusão)**: o usuário que conclui a task recebe **+5 pontos** ("Concluir Task") **+3 pontos por produto** da task ("Conferir produto na task"). Na mesma filial, um mesmo produto já premiado nos últimos 5 dias não pontua de novo. Reenvios não pontuam novamente. Se a task for excluída pelo admin, os pontos são estornados.
+- **Idempotência**: reenviar o mesmo payload devolve `200 OK` com exatamente o mesmo corpo e não altera nenhum dado — nem `productverification`, nem pontuação.
 
 **Erros:**
-* `400 Bad Request` — corpo vazio ou item sem `id`.
-* `403 Forbidden` — `"You do not have permission to edit this item"`.
-* `404 Not Found` — item ou task inexistente.
+
+- `400 Bad Request` — corpo vazio ou item sem `id`.
+- `403 Forbidden` — `"You do not have permission to edit this item"`.
+- `404 Not Found` — item ou task inexistente.
 
 ---
 
 ### 7. Resumo de Códigos de Resposta
 
-| Código | Significado |
-| :---: | :--- |
-| `200` | Sucesso |
-| `400` | Requisição inválida (quantity inválida, sem itens, item sem id) |
-| `401` | Token ausente/expirado |
-| `403` | Sem permissão (não-admin, task de outro usuário) |
-| `404` | Não encontrado (produtos pendentes, usuário, task ou item) |
+| Código | Significado                                                     |
+| :----: | :-------------------------------------------------------------- |
+| `200`  | Sucesso                                                         |
+| `400`  | Requisição inválida (quantity inválida, sem itens, item sem id) |
+| `401`  | Token ausente/expirado                                          |
+| `403`  | Sem permissão (não-admin, task de outro usuário)                |
+| `404`  | Não encontrado (produtos pendentes, usuário, task ou item)      |
 
 ---
 
@@ -6685,7 +6984,6 @@ O endpoint é **idempotente**: reenviar a mesma requisição não duplica nada. 
 4. **Atualização da tela**: após o PUT, o `GET /task/` refletirá `completed = true` na task.
 5. **Valores decimais**: os campos de quantidade são decimal e podem vir como string no JSON da resposta (ex.: `"10.0000000000"`). Trate como número no app.
 
-
 ---
 
 <a id="doc-task-export"></a>
@@ -6693,16 +6991,20 @@ O endpoint é **idempotente**: reenviar a mesma requisição não duplica nada. 
 ## Parte 12 — Exportação de planilha de Task Items e Conference
 
 ### Rota
+
 `GET /task/export`
 
 ### Objetivo
+
 Gerar uma planilha Excel contendo os registros de:
+
 - `Task Item` de tarefas finalizadas (`Task.completed = true`)
 - `Conference` registradas pelo usuário no período informado
 
 A exportação considera somente itens de task que já foram finalizados e filtrados pela data do período escolhido.
 
 ### Autenticação
+
 A rota exige o token JWT do usuário autenticado no cabeçalho:
 
 ```http
@@ -6710,11 +7012,12 @@ Authorization: Bearer <token>
 ```
 
 ### Parâmetros
-| Nome | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :--- | :--- |
-| `date_from` | `date` | Sim | Data inicial do intervalo (`YYYY-MM-DD`). |
-| `date_to` | `date` | Sim | Data final do intervalo (`YYYY-MM-DD`). |
-| `user_id` | `int` | Não | ID do usuário a ser exportado. Se ausente, usa o usuário autenticado. |
+
+| Nome        | Tipo   | Obrigatório | Descrição                                                             |
+| :---------- | :----- | :---------- | :-------------------------------------------------------------------- |
+| `date_from` | `date` | Sim         | Data inicial do intervalo (`YYYY-MM-DD`).                             |
+| `date_to`   | `date` | Sim         | Data final do intervalo (`YYYY-MM-DD`).                               |
+| `user_id`   | `int`  | Não         | ID do usuário a ser exportado. Se ausente, usa o usuário autenticado. |
 
 Exemplo:
 
@@ -6729,10 +7032,13 @@ GET /task/export?date_from=2026-10-01&date_to=2026-10-31&user_id=15
 ```
 
 ### Retorno
+
 A resposta retorna um arquivo Excel em formato `.xlsx` com cabeçalho de download.
 
 #### Planilha gerada
+
 A aba `Relatorio` contém colunas como:
+
 - `categoria`
 - `data`
 - `user_id`
@@ -6749,6 +7055,7 @@ A aba `Relatorio` contém colunas como:
 - `created_by`
 
 ### Regras aplicadas
+
 - `Task Item`: inclui somente itens de tarefas com `Task.completed = true`.
 - `Task Item`: considera apenas itens com `quantity_real` preenchido.
 - `Task Item`: usa a data da verificação do item, ou a data de criação do item quando não houver verificação registrada.
@@ -6757,12 +7064,12 @@ A aba `Relatorio` contém colunas como:
 - Usuários não administradores só podem exportar seus próprios dados.
 
 ### Exemplo de resposta
+
 ```http
 200 OK
 Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 Content-Disposition: attachment; filename="relatorio_joao_2026-10-01_2026-10-31.xlsx"
 ```
-
 
 ---
 
@@ -6771,6 +7078,7 @@ Content-Disposition: attachment; filename="relatorio_joao_2026-10-01_2026-10-31.
 ## Parte 13 — README Exclusivo — Exportação Administrativa de Task Items e Conference (`/task/admin/export`)
 
 ### Visão geral
+
 Esta rota é exclusiva para administradores e gera um arquivo Excel com os registros de:
 
 - `Task Item` de tarefas finalizadas (`Task.completed = true`)
@@ -6782,6 +7090,7 @@ A exportação administrativa pode ser feita para:
 - todos os usuários, quando `user_id` não é informado
 
 ### Autenticação
+
 A rota exige token JWT válido e perfil de administrador:
 
 ```http
@@ -6797,29 +7106,35 @@ Se o usuário autenticado não for administrador, a rota responde com:
 ```
 
 ### Endpoint
+
 ```http
 GET /task/admin/export
 ```
 
 ### Query params
-| Nome | Tipo | Obrigatório | Descrição |
-| :--- | :--- | :--- | :--- |
-| `date_from` | `date` | Sim | Data inicial do período (`YYYY-MM-DD`). |
-| `date_to` | `date` | Sim | Data final do período (`YYYY-MM-DD`). |
-| `user_id` | `int` | Não | ID do usuário para exportar apenas um operador. Se omitido, exporta todos os usuários. |
+
+| Nome        | Tipo   | Obrigatório | Descrição                                                                              |
+| :---------- | :----- | :---------- | :------------------------------------------------------------------------------------- |
+| `date_from` | `date` | Sim         | Data inicial do período (`YYYY-MM-DD`).                                                |
+| `date_to`   | `date` | Sim         | Data final do período (`YYYY-MM-DD`).                                                  |
+| `user_id`   | `int`  | Não         | ID do usuário para exportar apenas um operador. Se omitido, exporta todos os usuários. |
 
 ### Exemplos
+
 #### Exportar todos os usuários
+
 ```http
 GET /task/admin/export?date_from=2026-10-01&date_to=2026-10-31
 ```
 
 #### Exportar um usuário específico
+
 ```http
 GET /task/admin/export?date_from=2026-10-01&date_to=2026-10-31&user_id=15
 ```
 
 ### Comportamento
+
 - Inclui somente `Task Item` de tarefas finalizadas.
 - Inclui somente itens de task com `quantity_real` preenchido.
 - Usa a data da verificação do item, ou a data de criação do item quando a verificação ainda não foi registrada.
@@ -6828,16 +7143,20 @@ GET /task/admin/export?date_from=2026-10-01&date_to=2026-10-31&user_id=15
 - Caso `user_id` informado não exista, retorna `404 Not Found`.
 
 ### Retorno
+
 A resposta retorna um arquivo Excel (.xlsx) com download do navegador.
 
 #### Nome do arquivo
+
 - Usuário específico:
   `relatorio_admin_<usuario>_<date_from>_<date_to>.xlsx`
 - Todos os usuários:
   `relatorio_admin_todos_usuarios_<date_from>_<date_to>.xlsx`
 
 #### Planilha
+
 A aba `Relatorio` contém as colunas:
+
 - `categoria`
 - `data`
 - `user_id`
@@ -6854,8 +7173,8 @@ A aba `Relatorio` contém as colunas:
 - `created_by`
 
 ### Observação
-A rota administrativa complementa a rota do operador `GET /task/export`, que exporta somente os próprios dados do usuário autenticado.
 
+A rota administrativa complementa a rota do operador `GET /task/export`, que exporta somente os próprios dados do usuário autenticado.
 
 ---
 
@@ -6877,12 +7196,12 @@ O comportamento principal é: **cada palavra digitada é buscada como `%PALAVRA%
 
 Exemplo:
 
-| Consulta digitada | O que é aplicado no banco |
-| :--- | :--- |
-| `arroz camil` | `nome LIKE '%arroz%' AND nome LIKE '%camil%'` |
-| `camil arroz` | `nome LIKE '%arroz%' AND nome LIKE '%camil%'` |
-| `acucar` | Encontra `AÇÚCAR` (busca sem acentos) |
-| `arroz 1kg` | `nome LIKE '%arroz%' AND nome LIKE '%1kg%'` |
+| Consulta digitada | O que é aplicado no banco                     |
+| :---------------- | :-------------------------------------------- |
+| `arroz camil`     | `nome LIKE '%arroz%' AND nome LIKE '%camil%'` |
+| `camil arroz`     | `nome LIKE '%arroz%' AND nome LIKE '%camil%'` |
+| `acucar`          | Encontra `AÇÚCAR` (busca sem acentos)         |
+| `arroz 1kg`       | `nome LIKE '%arroz%' AND nome LIKE '%1kg%'`   |
 
 #### Recursos da busca
 
@@ -6910,13 +7229,13 @@ Exemplo:
 
 #### 2.1 Parâmetros (Query String)
 
-| Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
-| :--- | :--- | :---: | :--- | :--- |
-| `q` | `string` | **Sim** | — | Nome ou parte do nome do produto. Mínimo 1 e máximo 200 caracteres. Cada palavra é buscada como `%palavra%`. |
-| `local` | `int` | Não | `null` | Código da filial. Quando informado, retorna `quantity_system` com o estoque atual do produto na filial. |
-| `limit` | `int` | Não | `20` | Quantidade máxima de itens retornados. Aceita de `1` a `100`. |
-| `offset` | `int` | Não | `0` | Quantidade de registros a pular (paginação). |
-| `match_all` | `bool` | Não | `true` | `true` = todas as palavras devem existir no nome. `false` = basta que qualquer palavra exista. |
+| Parâmetro   | Tipo     | Obrigatório | Padrão | Descrição                                                                                                    |
+| :---------- | :------- | :---------: | :----- | :----------------------------------------------------------------------------------------------------------- |
+| `q`         | `string` |   **Sim**   | —      | Nome ou parte do nome do produto. Mínimo 1 e máximo 200 caracteres. Cada palavra é buscada como `%palavra%`. |
+| `local`     | `int`    |     Não     | `null` | Código da filial. Quando informado, retorna `quantity_system` com o estoque atual do produto na filial.      |
+| `limit`     | `int`    |     Não     | `20`   | Quantidade máxima de itens retornados. Aceita de `1` a `100`.                                                |
+| `offset`    | `int`    |     Não     | `0`    | Quantidade de registros a pular (paginação).                                                                 |
+| `match_all` | `bool`   |     Não     | `true` | `true` = todas as palavras devem existir no nome. `false` = basta que qualquer palavra exista.               |
 
 #### 2.2 Regras de normalização dos termos
 
@@ -6956,27 +7275,27 @@ Exemplo:
 
 #### 3.2 Campos da resposta
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `query` | `string` | Consulta original enviada em `q`. |
-| `terms` | `string[]` | Termos normalizados efetivamente usados na busca. Útil para exibir “resultados para...”. |
-| `total` | `int` | Total de produtos que atendem à busca (considerando todos os filtros), independente da paginação. |
-| `limit` | `int` | Limite aplicado na página atual. |
-| `offset` | `int` | Deslocamento aplicado na página atual. |
-| `items` | `object[]` | Lista de produtos da página. |
+| Campo    | Tipo       | Descrição                                                                                         |
+| :------- | :--------- | :------------------------------------------------------------------------------------------------ |
+| `query`  | `string`   | Consulta original enviada em `q`.                                                                 |
+| `terms`  | `string[]` | Termos normalizados efetivamente usados na busca. Útil para exibir “resultados para...”.          |
+| `total`  | `int`      | Total de produtos que atendem à busca (considerando todos os filtros), independente da paginação. |
+| `limit`  | `int`      | Limite aplicado na página atual.                                                                  |
+| `offset` | `int`      | Deslocamento aplicado na página atual.                                                            |
+| `items`  | `object[]` | Lista de produtos da página.                                                                      |
 
 #### 3.3 Campos de cada item (`items[]`)
 
-| Campo | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `id` | `int` | ID interno do produto (`productv2.id`). |
-| `code` | `string` | Código oficial do produto no sistema. |
-| `external_id` | `int` | ID externo do produto (ERP). |
-| `name` | `string` | Nome/descrição do produto. |
-| `price` | `float` | Preço cadastrado. |
-| `last_verification` | `date \| null` | Data da última verificação do produto. |
-| `quantity_system` | `float \| null` | Estoque atual na filial informada em `local`. Retorna `null` quando `local` não é enviado. |
-| `barcodes` | `string[]` | Códigos de barras vinculados ao produto (ordenados). |
+| Campo               | Tipo            | Descrição                                                                                  |
+| :------------------ | :-------------- | :----------------------------------------------------------------------------------------- |
+| `id`                | `int`           | ID interno do produto (`productv2.id`).                                                    |
+| `code`              | `string`        | Código oficial do produto no sistema.                                                      |
+| `external_id`       | `int`           | ID externo do produto (ERP).                                                               |
+| `name`              | `string`        | Nome/descrição do produto.                                                                 |
+| `price`             | `float`         | Preço cadastrado.                                                                          |
+| `last_verification` | `date \| null`  | Data da última verificação do produto.                                                     |
+| `quantity_system`   | `float \| null` | Estoque atual na filial informada em `local`. Retorna `null` quando `local` não é enviado. |
+| `barcodes`          | `string[]`      | Códigos de barras vinculados ao produto (ordenados).                                       |
 
 ---
 
@@ -7051,11 +7370,11 @@ Recomendação: aplicar **debounce de 300 ms** e enviar `limit` baixo para evita
 
 ### 5. Códigos de Erro
 
-| Status | Situação | Exemplo de `detail` |
-| :---: | :--- | :--- |
-| `400` | `q` sem nenhum termo válido após normalização (ex.: apenas pontuação) | `Informe ao menos uma palavra válida para a busca.` |
-| `401` | Token ausente, inválido ou expirado | — |
-| `422` | Parâmetros inválidos (ex.: `q` vazio, `limit > 100`, `offset < 0`) | Erro de validação padrão do FastAPI |
+| Status | Situação                                                              | Exemplo de `detail`                                 |
+| :----: | :-------------------------------------------------------------------- | :-------------------------------------------------- |
+| `400`  | `q` sem nenhum termo válido após normalização (ex.: apenas pontuação) | `Informe ao menos uma palavra válida para a busca.` |
+| `401`  | Token ausente, inválido ou expirado                                   | —                                                   |
+| `422`  | Parâmetros inválidos (ex.: `q` vazio, `limit > 100`, `offset < 0`)    | Erro de validação padrão do FastAPI                 |
 
 Resposta de erro `400`:
 
@@ -7097,7 +7416,12 @@ type ProductSearchResponse = {
 async function searchProducts(
   query: string,
   token: string,
-  options: { local?: number; limit?: number; offset?: number; matchAll?: boolean } = {}
+  options: {
+    local?: number;
+    limit?: number;
+    offset?: number;
+    matchAll?: boolean;
+  } = {},
 ): Promise<ProductSearchResponse> {
   const params = new URLSearchParams({
     q: query,
@@ -7202,12 +7526,12 @@ interface ProductSearchApi {
 
 ### 8. Relação com as Demais Rotas de Produtos
 
-| Rota | Uso |
-| :--- | :--- |
-| `GET /v2/products/search` | Descobrir produtos por nome (esta rota). |
-| `GET /v2/products/{code}` | Obter detalhes completos de um produto por código, incluindo todos os códigos de barras e estoques de todas as filiais. |
-| `GET /v2/products/barcode/{barcode}` | Localizar um produto por código de barras. |
-| `GET /receipt/product-info/{code}` | Auto-completar o formulário de recebimento a partir do código escolhido. |
+| Rota                                 | Uso                                                                                                                     |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `GET /v2/products/search`            | Descobrir produtos por nome (esta rota).                                                                                |
+| `GET /v2/products/{code}`            | Obter detalhes completos de um produto por código, incluindo todos os códigos de barras e estoques de todas as filiais. |
+| `GET /v2/products/barcode/{barcode}` | Localizar um produto por código de barras.                                                                              |
+| `GET /receipt/product-info/{code}`   | Auto-completar o formulário de recebimento a partir do código escolhido.                                                |
 
 Fluxo sugerido para o recebimento:
 
@@ -7223,15 +7547,14 @@ Fluxo sugerido para o recebimento:
 
 ### 9. Arquivos Envolvidos
 
-| Arquivo | Responsabilidade |
-| :--- | :--- |
-| `app/routers/v2/product_search.py` | Implementação da rota de busca, normalização de termos e montagem da resposta. |
-| `app/models/productsv2.py` | Modelos `ProductSearchItem` e `ProductSearchResponse`. |
-| `app/routers/v2/productsv2.py` | Registro do router de busca **antes** de `/{code}` para evitar conflito de rotas. |
-| `app/database/__init__.py` | Sessão do banco de dados. |
+| Arquivo                            | Responsabilidade                                                                  |
+| :--------------------------------- | :-------------------------------------------------------------------------------- |
+| `app/routers/v2/product_search.py` | Implementação da rota de busca, normalização de termos e montagem da resposta.    |
+| `app/models/productsv2.py`         | Modelos `ProductSearchItem` e `ProductSearchResponse`.                            |
+| `app/routers/v2/productsv2.py`     | Registro do router de busca **antes** de `/{code}` para evitar conflito de rotas. |
+| `app/database/__init__.py`         | Sessão do banco de dados.                                                         |
 
 > **Importante:** a rota de busca precisa continuar registrada antes de `GET /v2/products/{code}`. Caso contrário, `search` seria interpretado como um código de produto.
-
 
 ---
 
@@ -7288,6 +7611,7 @@ Abaixo estão **4 tipos** independentes. Podem ser combinados. Cada um altera a 
 **Mudança:** substituir pontos fixos por um **score composto** com fatores ponderados (soma 100%), onde cada fator só pontua se gates mínimos forem atendidos.
 
 Exemplo de fatores para conferência/avaria/task:
+
 - Accuracy (acurácia): peso 40% — baseado em `difference` vs. tolerância, erros de cadastro, retrabalho.
 - Throughput (volume): peso 25% — quantidade de itens processados corretamente.
 - Timeliness (prazo): peso 15% — dentro do prazo da task/recebimento.
@@ -7295,11 +7619,13 @@ Exemplo de fatores para conferência/avaria/task:
 - Collaboration/Team: peso 10% — apoio a colegas, mentoria, revisão.
 
 **Quality gates (bloqueiam pontos):**
+
 - Se houver erro crítico (ex.: `difference` fora da tolerância sem justificativa) → 0 pontos naquele item.
 - Se safety checklist não concluído → 0 pontos naquele turno/ação.
 - Se cadastro reprovado → estorno (já existe).
 
 **Impacto no sistema:**
+
 - Pontos deixam de ser inteiros fixos e passam a ser **decimais calculados** (ex.: 0–5 por ação).
 - Necessário armazenar **score components** (breakdown) para transparência/auditoria.
 - Frontend passa a exibir "por que" a pontuação foi X.
@@ -7309,12 +7635,14 @@ Exemplo de fatores para conferência/avaria/task:
 **Mudança:** ajustar pontos pelo **tempo padrão** da tarefa e aplicar **ganhos decrescentes** e **tetos** diários/semanais.
 
 Componentes:
+
 1. **Pontos base por standard time**: `pontos = base × (tempo padrão da tarefa / tempo médio)`, com clamp (min/max) para evitar extremos.
 2. **Diminishing returns**: a N-ésima ação do mesmo tipo no dia vale menos (ex.: 100%, 80%, 60%, floor 30%).
 3. **Caps**: teto diário/semanal por usuário e por tipo de ação (ex.: max 50 pts/dia em conferência).
 4. **Anti-farm por janela**: janela de anti-duplicidade dinâmica (ex.: por produto+filial+semana) em vez de dias fixos.
 
 **Impacto no sistema:**
+
 - Requer **tabela de tempos padrão** por tipo de tarefa/produto (ou estimativa por dificuldade).
 - `Validation_Point_Rank` passa a considerar contagem no período e aplicar fator.
 - Ranking de volume puro deixa de dominar.
@@ -7324,11 +7652,13 @@ Componentes:
 **Mudança:** em vez de pontos absolutos, usar **percentil dentro do grupo** (filial/turno/período) e adicionar **componente de equipe**.
 
 Componentes:
+
 1. **Percentil**: a pontuação final do período = posição relativa do operador dentro do grupo (ex.: top 10% = 100 pts, mediano = 50).
 2. **Componente de equipe**: parte da pontuação individual (ex.: 20%) depende do resultado agregado da equipe (accuracy média, zero incidentes).
 3. **Calibração**: gestor pode ajustar dentro de banda (ex.: ±10%) com justificativa, registrada em auditoria.
 
 **Impacto no sistema:**
+
 - Requer **fechamento de período** (mensal/semanal) para calcular percentis.
 - Ranking deixa de ser em tempo real absoluto; pode coexistir com "pontos de atividade" em tempo real.
 - Reduz competição tóxica e incentiva mentoria (stars distribuídos).
@@ -7338,12 +7668,14 @@ Componentes:
 **Mudança:** pontos antigos perdem peso ao longo do tempo; revisão humana para casos excepcionais; painel transparente.
 
 Componentes:
+
 1. **Decay**: pontos com mais de X dias perdem Y% por semana (ex.: meia-vida de 30 dias), evitando que ranking histórico congele.
 2. **Revisão por pares/supervisor**: ações de alto impacto (ex.: avaria de alto valor) exigem confirmação de segundo operador/supervisor para pontuar (4-eyes).
 3. **Transparência**: cada `Point_Rank` expõe `score_breakdown` (fatores, pesos, gates, fatores de normalização) e motivo de não pontuação.
 4. **Feedback loop**: operador vê "por que não pontuou" e "como melhorar" (mensagens acionáveis).
 
 **Impacto no sistema:**
+
 - Requer recalcular pontuação efetiva sob demanda (decay) ou job periódico.
 - Aumenta carga de revisão humana; deve ser aplicado só a ações de alto risco/valor.
 
@@ -7386,7 +7718,6 @@ Componentes:
 4. Piloto em uma filial por 30 dias; medir métricas da seção 5.
 5. Só então implementar (fora do escopo deste documento).
 
-
 ---
 
 <a id="doc-stock-tools"></a>
@@ -7408,20 +7739,20 @@ As listagens devolvem somente código e nome do produto. A listagem por PDF
 também devolve o saldo lido do PDF. O estoque do sistema não é lido, e a filial
 não é necessária nas listagens nem nas exportações.
 
-| Campo | Tipo | Descrição |
-| --- | --- | --- |
-| `code` | string | Código do produto no cadastro. |
-| `external_id` | int | ID externo do produto. |
-| `name` | string | Nome do produto. |
-| `pdf_stock` | float ou nulo | Saldo lido do PDF. Só aparece na listagem por PDF. |
+| Campo         | Tipo          | Descrição                                          |
+| ------------- | ------------- | -------------------------------------------------- |
+| `code`        | string        | Código do produto no cadastro.                     |
+| `external_id` | int           | ID externo do produto.                             |
+| `name`        | string        | Nome do produto.                                   |
+| `pdf_stock`   | float ou nulo | Saldo lido do PDF. Só aparece na listagem por PDF. |
 
 Cada listagem também devolve:
 
-| Campo | Descrição |
-| --- | --- |
-| `total` | Quantidade de produtos encontrados. |
-| `missing_codes` | Códigos enviados que não existem no cadastro. |
-| `items` | Lista de produtos na ordem dos códigos recebidos. |
+| Campo           | Descrição                                         |
+| --------------- | ------------------------------------------------- |
+| `total`         | Quantidade de produtos encontrados.               |
+| `missing_codes` | Códigos enviados que não existem no cadastro.     |
+| `items`         | Lista de produtos na ordem dos códigos recebidos. |
 
 A ordem dos códigos é mantida, e códigos repetidos aparecem uma vez só.
 
@@ -7430,7 +7761,7 @@ A ordem dos códigos é mantida, e códigos repetidos aparecem uma vez só.
 As rotas de Excel, PDF e impressão usam as mesmas colunas:
 
 | Código | Produto | Estoque atual | Estoque físico | Diferença |
-| --- | --- | --- | --- | --- |
+| ------ | ------- | ------------- | -------------- | --------- |
 
 Nas ferramentas de frutas e verduras e de texto livre, as colunas **Estoque
 atual**, **Estoque físico** e **Diferença** ficam em branco.
@@ -7439,10 +7770,10 @@ Na ferramenta de PDF, o saldo lido do PDF pode preencher **Estoque atual**, mas
 só quando o usuário pedir. O padrão é sem saldo. As colunas **Estoque físico** e
 **Diferença** ficam sempre em branco.
 
-| Rota | Resultado |
-| --- | --- |
-| `.../excel` | Arquivo `.xlsx`. |
-| `.../pdf` | Arquivo `.pdf` em A4. |
+| Rota        | Resultado                                                                   |
+| ----------- | --------------------------------------------------------------------------- |
+| `.../excel` | Arquivo `.xlsx`.                                                            |
+| `.../pdf`   | Arquivo `.pdf` em A4.                                                       |
 | `.../print` | Página HTML pronta para imprimir. Mostra também os códigos não encontrados. |
 
 As rotas de exportação não guardam estado no servidor. Elas recebem os códigos
@@ -7509,11 +7840,11 @@ encontrados no cadastro.
 
 #### Exportações
 
-| Método | Rota | Parâmetros |
-| --- | --- | --- |
-| GET | `/stock-tools/fruits-vegetables/excel` | nenhum |
-| GET | `/stock-tools/fruits-vegetables/pdf` | nenhum |
-| GET | `/stock-tools/fruits-vegetables/print` | nenhum |
+| Método | Rota                                   | Parâmetros |
+| ------ | -------------------------------------- | ---------- |
+| GET    | `/stock-tools/fruits-vegetables/excel` | nenhum     |
+| GET    | `/stock-tools/fruits-vegetables/pdf`   | nenhum     |
+| GET    | `/stock-tools/fruits-vegetables/print` | nenhum     |
 
 As três colunas de estoque saem em branco.
 
@@ -7564,9 +7895,9 @@ O saldo é o último número da linha do item. Exemplo:
 
 Envio `multipart/form-data`:
 
-| Campo | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
-| `file` | arquivo | sim | PDF do ERP. |
+| Campo  | Tipo    | Obrigatório | Descrição   |
+| ------ | ------- | ----------- | ----------- |
+| `file` | arquivo | sim         | PDF do ERP. |
 
 Exemplo:
 
@@ -7602,25 +7933,25 @@ saldo no fim da linha.
 
 Erros:
 
-| Código | Motivo |
-| --- | --- |
-| `400` | PDF vazio, com mais de 20 MB, protegido por senha, sem texto ou inválido. |
-| `422` | Nenhum código de produto encontrado no PDF. |
+| Código | Motivo                                                                    |
+| ------ | ------------------------------------------------------------------------- |
+| `400`  | PDF vazio, com mais de 20 MB, protegido por senha, sem texto ou inválido. |
+| `422`  | Nenhum código de produto encontrado no PDF.                               |
 
 #### Exportações
 
-| Método | Rota | Parâmetros |
-| --- | --- | --- |
-| GET | `/stock-tools/product-listing/excel` | `codes`, `include_pdf_stock`, `pdf_stock` |
-| GET | `/stock-tools/product-listing/pdf` | `codes`, `include_pdf_stock`, `pdf_stock` |
-| GET | `/stock-tools/product-listing/print` | `codes`, `include_pdf_stock`, `pdf_stock`, `source` |
+| Método | Rota                                 | Parâmetros                                          |
+| ------ | ------------------------------------ | --------------------------------------------------- |
+| GET    | `/stock-tools/product-listing/excel` | `codes`, `include_pdf_stock`, `pdf_stock`           |
+| GET    | `/stock-tools/product-listing/pdf`   | `codes`, `include_pdf_stock`, `pdf_stock`           |
+| GET    | `/stock-tools/product-listing/print` | `codes`, `include_pdf_stock`, `pdf_stock`, `source` |
 
-| Parâmetro | Tipo | Padrão | Uso |
-| --- | --- | --- | --- |
-| `codes` | lista | obrigatório | Códigos da listagem. |
-| `include_pdf_stock` | booleano | `false` | Preenche **Estoque atual** com o saldo do PDF. |
-| `pdf_stock` | lista | vazio | Saldo no formato `CODIGO=VALOR`. |
-| `source` | string | vazio | Nome do PDF de origem na impressão. |
+| Parâmetro           | Tipo     | Padrão      | Uso                                            |
+| ------------------- | -------- | ----------- | ---------------------------------------------- |
+| `codes`             | lista    | obrigatório | Códigos da listagem.                           |
+| `include_pdf_stock` | booleano | `false`     | Preenche **Estoque atual** com o saldo do PDF. |
+| `pdf_stock`         | lista    | vazio       | Saldo no formato `CODIGO=VALOR`.               |
+| `source`            | string   | vazio       | Nome do PDF de origem na impressão.            |
 
 `source` aparece no cabeçalho da impressão.
 
@@ -7735,17 +8066,17 @@ produtos encontrados no cadastro.
 
 Erro:
 
-| Código | Motivo |
-| --- | --- |
-| `422` | Nenhum código encontrado no texto. Mensagem: "Nenhum código de produto encontrado no texto. Coloque um código por linha ou marque cada código com *." |
+| Código | Motivo                                                                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `422`  | Nenhum código encontrado no texto. Mensagem: "Nenhum código de produto encontrado no texto. Coloque um código por linha ou marque cada código com \*." |
 
 #### Exportações
 
-| Método | Rota | Parâmetros |
-| --- | --- | --- |
-| GET | `/stock-tools/text-listing/excel` | `codes` |
-| GET | `/stock-tools/text-listing/pdf` | `codes` |
-| GET | `/stock-tools/text-listing/print` | `codes` |
+| Método | Rota                              | Parâmetros |
+| ------ | --------------------------------- | ---------- |
+| GET    | `/stock-tools/text-listing/excel` | `codes`    |
+| GET    | `/stock-tools/text-listing/pdf`   | `codes`    |
+| GET    | `/stock-tools/text-listing/print` | `codes`    |
 
 As três colunas de estoque saem em branco.
 
@@ -7764,35 +8095,35 @@ Resposta igual à resposta de task das frutas e verduras, com a mensagem
 
 ### Variáveis de ambiente
 
-| Variável | Padrão | Uso |
-| --- | --- | --- |
-| `DATABASE_URL` | `postgresql+psycopg2://user:password@localhost/banco` | Banco da API. |
-| `MARITACA_API_KEY` | vazio | Chave da IA. Sem ela, a lista de texto usa só as regras. |
-| `MARITACA_BASE_URL` | `https://chat.maritaca.ai/api` | Endereço da API da Maritaca. |
-| `MARITACA_MODEL` | `sabia-4` | Modelo usado na leitura do texto. |
+| Variável            | Padrão                                                | Uso                                                      |
+| ------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| `DATABASE_URL`      | `postgresql+psycopg2://user:password@localhost/banco` | Banco da API.                                            |
+| `MARITACA_API_KEY`  | vazio                                                 | Chave da IA. Sem ela, a lista de texto usa só as regras. |
+| `MARITACA_BASE_URL` | `https://chat.maritaca.ai/api`                        | Endereço da API da Maritaca.                             |
+| `MARITACA_MODEL`    | `sabia-4`                                             | Modelo usado na leitura do texto.                        |
 
 O arquivo `.envexample` na raiz mostra todas as variáveis, inclusive as de
 alerta de valor alto e de cruzamento com o ERP.
 
 ### Erros comuns
 
-| Código | Motivo |
-| --- | --- |
-| `400` | Nenhum código na query (`codes`), `pdf_stock` inválido, PDF inválido ou usuário sem filial no token. |
-| `401` | Token ausente ou inválido. |
-| `404` | Nenhum produto encontrado ao criar a task. |
-| `422` | Nenhum código encontrado no texto, no PDF ou na lista. |
+| Código | Motivo                                                                                               |
+| ------ | ---------------------------------------------------------------------------------------------------- |
+| `400`  | Nenhum código na query (`codes`), `pdf_stock` inválido, PDF inválido ou usuário sem filial no token. |
+| `401`  | Token ausente ou inválido.                                                                           |
+| `404`  | Nenhum produto encontrado ao criar a task.                                                           |
+| `422`  | Nenhum código encontrado no texto, no PDF ou na lista.                                               |
 
 ### Arquivos do código
 
-| Arquivo | Conteúdo |
-| --- | --- |
-| `app/routers/stock_tools/__init__.py` | Registra o prefixo `/stock-tools`. |
-| `app/routers/stock_tools/listing.py` | Montagem da listagem, Excel, PDF, impressão e criação de task. |
-| `app/routers/stock_tools/fruit_vegetables.py` | Rotas de frutas e verduras. |
-| `app/routers/stock_tools/fruit_vegetable_codes.py` | Lista fixa dos 198 códigos. |
-| `app/routers/stock_tools/product_listing.py` | Rotas da listagem por PDF. |
-| `app/routers/stock_tools/pdf_codes.py` | Leitura dos códigos e do saldo do PDF. |
-| `app/routers/stock_tools/text_listing.py` | Rotas da listagem por texto. |
-| `app/routers/stock_tools/text_codes.py` | Leitura dos códigos do texto, fallback de IA e zeros à esquerda. |
-| `app/models/stock_tools.py` | Modelos de entrada e saída das rotas. |
+| Arquivo                                            | Conteúdo                                                         |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| `app/routers/stock_tools/__init__.py`              | Registra o prefixo `/stock-tools`.                               |
+| `app/routers/stock_tools/listing.py`               | Montagem da listagem, Excel, PDF, impressão e criação de task.   |
+| `app/routers/stock_tools/fruit_vegetables.py`      | Rotas de frutas e verduras.                                      |
+| `app/routers/stock_tools/fruit_vegetable_codes.py` | Lista fixa dos 198 códigos.                                      |
+| `app/routers/stock_tools/product_listing.py`       | Rotas da listagem por PDF.                                       |
+| `app/routers/stock_tools/pdf_codes.py`             | Leitura dos códigos e do saldo do PDF.                           |
+| `app/routers/stock_tools/text_listing.py`          | Rotas da listagem por texto.                                     |
+| `app/routers/stock_tools/text_codes.py`            | Leitura dos códigos do texto, fallback de IA e zeros à esquerda. |
+| `app/models/stock_tools.py`                        | Modelos de entrada e saída das rotas.                            |
