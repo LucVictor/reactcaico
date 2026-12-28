@@ -1,4 +1,4 @@
-export type ThemeId = "natal" | "ano-novo" | "none";
+export type ThemeId = "ano-novo" | "none";
 
 export interface FestiveThemeOption {
   id: ThemeId;
@@ -18,12 +18,6 @@ export const FESTIVE_THEMES: FestiveThemeOption[] = [
     label: "Escuro",
     description: "Visual escuro padrão, sem efeitos festivos",
     emoji: "🌙",
-  },
-  {
-    id: "natal",
-    label: "Natal",
-    description: "Neve, luzes e brilho natalino",
-    emoji: "🎄",
   },
   {
     id: "ano-novo",

@@ -15,7 +15,6 @@ export function ThemeLogo({
   return (
     <span className={`theme-logo ${className}`.trim()}>
       <img src={src} alt={alt} width={width} />
-      <span className="theme-logo__hat" aria-hidden="true" />
       <span className="theme-logo__sparkle" aria-hidden="true">
         ✦
       </span>

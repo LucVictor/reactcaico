@@ -26,8 +26,7 @@
         } catch (error) {
           stored = null;
         }
-        var valid =
-          stored === "natal" || stored === "ano-novo" || stored === "none";
+        var valid = stored === "ano-novo" || stored === "none";
         root.dataset.theme = valid ? stored : "none";
       })();
     </script>

@@ -69,7 +69,7 @@ describe("ThemeProvider", () => {
   });
 
   it("restores a stored festive theme while keeping dark mode", async () => {
-    localStorage.setItem(THEME_STORAGE_KEY, "natal");
+    localStorage.setItem(THEME_STORAGE_KEY, "ano-novo");
 
     render(
       <ThemeProvider>
@@ -77,9 +77,9 @@ describe("ThemeProvider", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText("natal:true")).toBeInTheDocument();
+    expect(screen.getByText("ano-novo:true")).toBeInTheDocument();
     await waitFor(() => {
-      expect(document.documentElement.dataset.theme).toBe("natal");
+      expect(document.documentElement.dataset.theme).toBe("ano-novo");
     });
     expect(document.documentElement).toHaveClass("dark");
     expect(localStorage.getItem(FLOWBITE_THEME_MODE_KEY)).toBe("dark");
@@ -101,10 +101,25 @@ describe("ThemeProvider", () => {
     expect(document.documentElement).toHaveClass("dark");
   });
 
+  it("falls back to the default dark theme for the removed Christmas theme", async () => {
+    localStorage.setItem(THEME_STORAGE_KEY, "natal");
+
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText("none:false")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.documentElement.dataset.theme).toBe("none");
+    });
+    expect(document.documentElement).toHaveClass("dark");
+  });
+
   it("offers only dark-compatible themes and labels the default as Escuro", () => {
     expect(FESTIVE_THEMES.map((theme) => theme.id)).toEqual([
       "none",
-      "natal",
       "ano-novo",
     ]);
     expect(FESTIVE_THEMES.find((theme) => theme.id === "none")?.label).toBe(

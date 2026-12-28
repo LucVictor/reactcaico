@@ -21,14 +21,9 @@ function readStoredTheme(): ThemeId {
 }
 
 function updateDocumentBranding(theme: ThemeId) {
-  const isNatal = theme === "natal";
   const isAnoNovo = theme === "ano-novo";
 
-  document.title = isNatal
-    ? "🎄 Estoque Caicó"
-    : isAnoNovo
-      ? "🎆 Estoque Caicó"
-      : "Estoque Caicó";
+  document.title = isAnoNovo ? "🎆 Estoque Caicó" : "Estoque Caicó";
 
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!icon) return;
@@ -38,8 +33,7 @@ function updateDocumentBranding(theme: ThemeId) {
     return;
   }
 
-  const emoji = isNatal ? "🎄" : "🎆";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${emoji}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🎆</text></svg>`;
   icon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
