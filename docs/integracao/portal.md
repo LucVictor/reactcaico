@@ -7,10 +7,14 @@ Leia antes de mexer em qualquer pasta.
 
 ```
 reactcaico/
-  package.json       apenas o comando "npm run dev" da raiz (sem dependências)
+  package.json       comandos "npm run dev" e "npm run build" da raiz (sem dependências)
   scripts/
     dev.mjs          sobe portal, web e mobile juntos
+    build.mjs        compila os dois apps e monta dist/
     vite.portal.config.mjs  serve o portal e encaminha /web/ e /mobile/
+  Dockerfile         build completo e Nginx em um container
+  nginx.conf         rotas, fallback de SPA e cache do container
+  .dockerignore      arquivos que não entram no build Docker
   portal/            tela de escolha da versão (estático, sem build)
     index.html
     styles.css
@@ -52,7 +56,7 @@ reactcaico/
    `node_modules`, `.env`, `vite.config.ts` e `dist/`.
 2. **Não usar npm workspaces** nem mover dependências para a raiz. `web/` usa React 19 e
    `mobile/` usa React 18; os dois não podem compartilhar o mesmo `node_modules`.
-   O `package.json` da raiz só tem o comando `dev`; não tem dependências nem workspaces.
+   O `package.json` da raiz só tem os comandos `dev` e `build`; não tem dependências nem workspaces.
 3. **Não importar arquivos entre apps.** Nada em `web/` importa de `mobile/` ou `portal/`,
    e vice-versa. Se a regra for igual nas duas versões (endpoint, texto), copie e documente.
 4. Cada app roda e compila na própria pasta:
@@ -161,21 +165,57 @@ a referência atualizada).
 
 ## 7. Como gerar e publicar
 
+Na raiz do projeto, rode um único comando:
+
 ```bash
-cd web && npm run build        # gera web/dist
-cd mobile && npm run build     # gera mobile/dist
+npm run build
 ```
 
-Monte a pasta publicada assim:
+Ele compila `web/` e `mobile/` cada um na própria pasta e monta `dist/` assim:
 
 ```
-publicado/
+dist/
   index.html, app.js, config.js, styles.css, logo.png   (conteúdo de portal/)
   web/                                                  (conteúdo de web/dist)
   mobile/                                               (conteúdo de mobile/dist)
 ```
 
-- `web/dist` deve ser servido com fallback de SPA (qualquer rota desconhecida em `/web/...`
+Publique o conteúdo de `dist/` na raiz do domínio. O script fica em `scripts/build.mjs` e
+não compartilha código nem dependências entre os apps. Os builds individuais
+(`cd web && npm run build` e `cd mobile && npm run build`) continuam funcionando.
+
+### Docker
+
+O `Dockerfile` da raiz compila as duas versões e serve tudo com Nginx em um único container:
+portal em `/`, desktop em `/web/` e celular em `/mobile/`.
+
+```bash
+docker build -t caico-frontend .
+docker run --rm -p 8080:80 caico-frontend
+# abrir http://localhost:8080/
+```
+
+O build usa como padrão a API `https://apicaico.caicodistribuidora.com`. Para trocar os
+endereços no momento do build:
+
+```bash
+docker build -t caico-frontend \
+  --build-arg VITE_API_URL=https://api.exemplo.com \
+  --build-arg VITE_API_BASE_URL=https://api.exemplo.com/ \
+  --build-arg VITE_PORTAL_URL=/ .
+```
+
+Arquivos do Docker:
+
+- `Dockerfile`: etapa de build com Node 22 e etapa final com `nginx:alpine`.
+- `nginx.conf`: serve `dist/`, fallback de SPA para `/web/`, `/escolher` e cache de assets.
+- `.dockerignore`: deixa de fora `node_modules`, `dist`, `.env`, `.git` e documentação.
+
+O Nginx escuta a porta 80 do container. Use `-p` para escolher a porta do computador.
+As variáveis `VITE_*` são lidas no build e ficam gravadas nos arquivos estáticos; por isso
+são argumentos do `docker build`, não do `docker run`. O `.env` local não entra na imagem.
+
+- `dist/web/` deve ser servido com fallback de SPA (qualquer rota desconhecida em `/web/...`
   devolve `/web/index.html`).
 - `mobile` usa hash, então não precisa de fallback.
 - No CORS da API, libere a origem pública do domínio (ex.: `https://estoque.caicodistribuidora.com`).
@@ -183,9 +223,12 @@ publicado/
   `mobile/` em `localStorage["ferramentas_estoque_session"]`. Entrar em uma versão não
   autentica a outra.
 
-## 8. Checklist antes de publicar
+## 9. Checklist antes de publicar
 
 - [ ] `npm run dev` na raiz abre portal em `/` e os apps em `/web/` e `/mobile/`
+- [ ] `npm run build` na raiz gera `dist/` com portal, `/web/` e `/mobile/`
+- [ ] `docker build -t caico-frontend .` conclui sem erro
+- [ ] `docker run --rm -p 8080:80 caico-frontend` abre o portal em `http://localhost:8080/`
 - [ ] `cd web && npm run verify`
 - [ ] `cd mobile && npm run build`
 - [ ] `portal/config.js` com os endereços finais

@@ -126,7 +126,8 @@ Regras completas em `docs/integracao/portal.md`.
 
 | Pasta | Conteúdo | Endereço publicado |
 | --- | --- | --- |
-| `package.json` e `scripts/` | Comando `npm run dev` que sobe os três juntos (sem dependências) | — |
+| `package.json` e `scripts/` | Comandos `npm run dev` e `npm run build` da raiz (sem dependências) | — |
+| `Dockerfile`, `nginx.conf`, `.dockerignore` | Container que compila e serve portal, desktop e celular | `:80` no container |
 | `portal/` | Tela de escolha da versão (estática, sem build) | `/` |
 | `web/` | Frontend desktop (React 19, Vite 7, Flowbite) | `/web/` |
 | `mobile/` | Frontend celular (React 18, Vite 6, CSS próprio) | `/mobile/` |
@@ -166,19 +167,46 @@ O comando fica no `package.json` da raiz e usa `scripts/dev.mjs`. Ele não tem d
 
 ## Build e validação
 
-Desktop (`web/`):
+Build completo pela raiz (gera `dist/` com o portal na raiz e as versões em `/web/` e
+`/mobile/`):
 
 ```bash
 npm run build
+```
+
+Validação do desktop (`web/`):
+
+```bash
+cd web
 npm run lint
 npm run verify
 ```
 
-Celular (`mobile/`):
+O build individual de cada app também funciona na própria pasta (`npm run build` em
+`web/` e em `mobile/`).
+
+## Docker
+
+O `Dockerfile` da raiz compila o portal, o desktop e o celular e serve tudo com Nginx em um
+único container:
 
 ```bash
-npm run build
+docker build -t caico-frontend .
+docker run --rm -p 8080:80 caico-frontend
+# abrir http://localhost:8080/
 ```
+
+Para trocar a URL da API no build:
+
+```bash
+docker build -t caico-frontend \
+  --build-arg VITE_API_URL=https://api.exemplo.com \
+  --build-arg VITE_API_BASE_URL=https://api.exemplo.com/ \
+  --build-arg VITE_PORTAL_URL=/ .
+```
+
+As variáveis `VITE_*` são gravadas nos arquivos estáticos durante o build. O `.env` local
+não entra na imagem. Detalhes em `docs/integracao/portal.md`, seção 7.
 
 ## Observações importantes
 
