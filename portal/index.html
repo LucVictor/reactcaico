@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A3161" />
+    <title>Caicó Estoque — Escolher versão</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="portal">
+      <img src="logo.png" alt="Logo Caicó Distribuidora" class="logo" />
+      <p class="brand">CAICÓ DISTRIBUIDORA</p>
+      <h1>Caicó Estoque</h1>
+      <p class="subtitle">Qual versão você quer acessar?</p>
+
+      <div class="options">
+        <button type="button" class="option" data-version="desktop">
+          <span class="option-icon" aria-hidden="true">🖥️</span>
+          <span class="option-title">Computador</span>
+          <span class="option-desc">Versão completa.</span>
+        </button>
+
+        <button type="button" class="option" data-version="mobile">
+          <span class="option-icon" aria-hidden="true">📱</span>
+          <span class="option-title">Celular</span>
+          <span class="option-desc"
+            >Versão adaptada para usar no telefone.</span
+          >
+        </button>
+      </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

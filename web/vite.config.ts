@@ -6,6 +6,8 @@ import flowbiteReact from "flowbite-react/plugin/vite";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Publicado na subpasta /web/ do domínio do portal.
+  base: "/web/",
   // The Flowbite plugin starts a file watcher in configureServer that keeps
   // Vitest's Vite servers alive, so it is only enabled outside tests.
   plugins: [

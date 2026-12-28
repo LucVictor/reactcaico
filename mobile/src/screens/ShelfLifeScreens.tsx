@@ -1,0 +1,411 @@
+import { useEffect, useRef, useState } from 'react'
+import { shelfLifeRepository, productRepository, localRepository } from '../api/repositories'
+import { ProductInfo, type ShelfLifeItem, type LocalItem } from '../api/models'
+import { useNav, useScanResult, Routes } from '../nav'
+import {
+  ConfirmDeleteDialog, DateField, Dialog, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard,
+  Field, Icon, PrimaryButton, ProductCodeField, RefreshRow, Spinner, type ProductCodeMode,
+} from '../ui/components'
+import {
+  daysUntil, expiryLabel, formatNumber, formatQuantityInput, parseDecimalInput, prettyDate,
+  sanitizeDecimalInput, todayIso,
+} from '../core/format'
+import { clearDraft, readDraft, DraftWriter } from '../drafts'
+import type { Session } from '../session'
+
+// ---------------- Lista de vencimentos ----------------
+
+export function ShelfLifeListScreen({ session }: { session: Session }) {
+  const { push } = useNav()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [items, setItems] = useState<ShelfLifeItem[]>([])
+  const [locals, setLocals] = useState<LocalItem[]>([])
+  const [maxLocalId, setMaxLocalId] = useState(-1)
+  const [localFilter, setLocalFilter] = useState<number | null>(session.local > 0 ? session.local : null)
+  const [confirmDelete, setConfirmDelete] = useState<ShelfLifeItem | null>(null)
+  const [editing, setEditing] = useState<ShelfLifeItem | null>(null)
+  const [editingText, setEditingText] = useState('')
+  const [editError, setEditError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const isAdmin = session.admin === 1
+  const sessionLocal = session.local
+  const initialised = useRef(false)
+
+  const load = async () => {
+    setLoading(true)
+    setError(null)
+    const result = await shelfLifeRepository.list()
+    if (result.ok) {
+      setItems([...result.data].sort((a, b) => a.shelflifeDate.localeCompare(b.shelflifeDate)))
+    } else {
+      setError(result.message)
+    }
+    setLoading(false)
+  }
+
+  const loadLocals = async () => {
+    const result = await localRepository.list()
+    if (result.ok) {
+      setLocals(result.data)
+      setMaxLocalId((prev) => result.data.reduce((m, l) => Math.max(m, l.id), prev))
+    }
+  }
+
+  useEffect(() => {
+    if (initialised.current) return
+    initialised.current = true
+    if (maxLocalId < sessionLocal) setMaxLocalId(sessionLocal)
+    load()
+    loadLocals()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const localName = (id: number) => locals.find((l) => l.id === id)?.name ?? `Filial ${id}`
+
+  const localOptions = (): { key: string; label: string }[] => {
+    const base = locals.map((l) => ({ key: String(l.id), label: l.name }))
+    const out: { key: string; label: string }[] = [{ key: '', label: 'Todos os locais' }]
+    if (base.length === 0 && maxLocalId >= 0) out.push({ key: String(maxLocalId), label: `Filial ${maxLocalId}` })
+    return [...out, ...base]
+  }
+
+  const visibleItems = localFilter === null ? items : items.filter((i) => i.local === localFilter)
+  const canManage = (item: ShelfLifeItem) => isAdmin || item.local === sessionLocal
+
+  const requestDelete = (item: ShelfLifeItem) => {
+    if (!canManage(item)) { setError('Você só pode alterar vencimentos da sua filial.'); return }
+    setConfirmDelete(item)
+  }
+
+  const confirmDeleteNow = async () => {
+    const target = confirmDelete
+    if (!target) return
+    if (!canManage(target)) {
+      setConfirmDelete(null)
+      setError('Você só pode alterar vencimentos da sua filial.')
+      return
+    }
+    setConfirmDelete(null)
+    setBusy(true)
+    await shelfLifeRepository.delete(target.id)
+    await load()
+    setBusy(false)
+  }
+
+  const requestEdit = (item: ShelfLifeItem) => {
+    if (!canManage(item)) { setError('Você só pode alterar vencimentos da sua filial.'); return }
+    setEditing(item)
+    setEditingText(formatQuantityInput(item.quantity))
+    setEditError(null)
+  }
+
+  const dismissEdit = () => {
+    setEditing(null)
+    setEditingText('')
+    setEditError(null)
+  }
+
+  const confirmEdit = async () => {
+    const target = editing
+    if (!target) return
+    if (!canManage(target)) {
+      dismissEdit()
+      setError('Você só pode alterar vencimentos da sua filial.')
+      return
+    }
+    const quantity = parseDecimalInput(editingText)
+    if (quantity === null || quantity <= 0) {
+      setEditError('Informe uma quantidade válida.')
+      return
+    }
+    dismissEdit()
+    setBusy(true)
+    await shelfLifeRepository.editQuantity(target.id, quantity)
+    await load()
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <div className="screen-col">
+        <RefreshRow onRefresh={() => { load(); loadLocals() }} refreshing={loading} subtitle="Vencimentos registrados" />
+
+        {localOptions().length > 1 && (
+          <div style={{ padding: '0 16px' }}>
+            <DropdownField
+              label="Filtrar por filial"
+              selectedKey={localFilter !== null ? String(localFilter) : ''}
+              options={localOptions()}
+              onKeyChange={(k) => setLocalFilter(k === '' ? null : Number(k))}
+            />
+          </div>
+        )}
+        <div className="spacer-4" />
+
+        <div style={{ padding: '0 16px' }}>
+          <PrimaryButton text="Novo vencimento" onClick={() => push(Routes.SHELF_NEW)} />
+        </div>
+        <div className="spacer-8" />
+
+        {error ? (
+          <>
+            <ErrorCard message={error} />
+            <div className="spacer-12" />
+            <PrimaryButton text="Tentar novamente" onClick={load} />
+            <div className="spacer-16" />
+          </>
+        ) : loading && visibleItems.length === 0 ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}><Spinner /></div>
+        ) : visibleItems.length === 0 ? (
+          <EmptyState
+            icon="event_note"
+            title="Nenhum vencimento"
+            subtitle="Registre o vencimento de produtos para acompanhar a validade."
+          />
+        ) : (
+          <div>
+            {visibleItems.map((item) => {
+              const days = daysUntil(item.shelflifeDate)
+              const urgent = days !== null && days <= 7
+              const warn = days !== null && days >= 8 && days <= 15
+              const accentStyle = urgent
+                ? { color: 'var(--on-error-container)', fontWeight: 700 }
+                : warn ? { color: 'var(--tertiary)' } : { color: 'var(--on-surface-variant)' }
+              return (
+                <div key={item.id} className={`card mx my${urgent ? ' error-container' : ''}`}>
+                  <div className="row" style={{ padding: '12px 4px 12px 16px' }}>
+                    <div className="grow">
+                      <div className="t-title-medium semibold">{item.productName ?? `Produto ${item.productCode}`}</div>
+                      <div className="spacer-4" />
+                      <div className="t-body-small muted">Código {item.productCode} • Qtd. {formatNumber(item.quantity)}</div>
+                      <div className="spacer-4" />
+                      <div className="t-body-small" style={accentStyle}>
+                        Vencimento: {prettyDate(item.shelflifeDate)} • {expiryLabel(item.shelflifeDate)}
+                      </div>
+                      <div className="spacer-4" />
+                      <div className="t-label-small outline-text">Filial: {localName(item.local)}</div>
+                    </div>
+                    {canManage(item) && (
+                      <>
+                        <button type="button" className="icon-btn primary" onClick={() => requestEdit(item)} aria-label="Editar quantidade">
+                          <Icon name="edit" filled />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => requestDelete(item)}
+                          aria-label="Excluir"
+                          style={{ color: urgent ? 'var(--on-error-container)' : 'var(--error)' }}
+                        >
+                          <Icon name="delete" filled />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {confirmDelete && (
+        <ConfirmDeleteDialog
+          title="Excluir vencimento?"
+          message={`Produto ${confirmDelete.productCode} — vencimento ${prettyDate(confirmDelete.shelflifeDate)}. Esta ação não pode ser desfeita.`}
+          onConfirm={confirmDeleteNow}
+          onDismiss={() => setConfirmDelete(null)}
+        />
+      )}
+
+      {editing && (
+        <Dialog onDismiss={dismissEdit}>
+          <h2 className="dialog-title">Editar quantidade</h2>
+          <div className="t-body-medium" style={{ marginBottom: 12 }}>{editing.productName ?? `Produto ${editing.productCode}`}</div>
+          <Field
+            label="Quantidade"
+            value={editingText}
+            onChange={(v) => setEditingText(sanitizeDecimalInput(v).slice(0, 14))}
+            inputMode="decimal"
+            onEnter={confirmEdit}
+          />
+          {editError && <div className="error-text t-body-small" style={{ marginTop: 8 }}>{editError}</div>}
+          <div className="dialog-actions">
+            <button type="button" className="btn btn-text neutral" onClick={dismissEdit}>Cancelar</button>
+            <button type="button" className="btn btn-text" onClick={confirmEdit}>Salvar</button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  )
+}
+
+// ---------------- Novo vencimento ----------------
+
+interface ShelfLifeDraftData {
+  mode: string
+  productCode: string
+  quantity: string
+  shelflifeDate: string
+}
+
+export function ShelfLifeFormScreen({ session }: { session: Session }) {
+  const { push, pop } = useNav()
+  const [mode, setMode] = useState<ProductCodeMode>('CODE')
+  const [productCode, setProductCode] = useState('')
+  const [quantity, setQuantity] = useState('')
+  const [shelflifeDate, setShelflifeDate] = useState(todayIso())
+  const [product, setProduct] = useState<ProductInfo | null>(null)
+  const [lookingUp, setLookingUp] = useState(false)
+  const [lookupError, setLookupError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [draftRestoredAt, setDraftRestoredAt] = useState<number | null>(null)
+  const draftWriter = useRef(new DraftWriter())
+  const userId = session.userId
+  const inited = useRef(false)
+
+  useEffect(() => {
+    if (inited.current) return
+    inited.current = true
+    const draft = readDraft<ShelfLifeDraftData>(userId, 'shelflife')
+    if (draft) {
+      const d = draft.payload
+      if (d.mode === 'CODE' || d.mode === 'BARCODE') setMode(d.mode)
+      setProductCode(d.productCode ?? '')
+      setQuantity(sanitizeDecimalInput(d.quantity ?? ''))
+      if (d.shelflifeDate) setShelflifeDate(d.shelflifeDate)
+      setDraftRestoredAt(draft.updatedAt)
+    }
+  }, [userId])
+
+  useEffect(() => {
+    if (!saved) return
+    const t = window.setTimeout(() => pop(), 1200)
+    return () => window.clearTimeout(t)
+  }, [saved, pop])
+
+  const saveDraft = (next: Partial<ShelfLifeDraftData> = {}) => {
+    draftWriter.current.schedule(userId, 'shelflife', {
+      mode, productCode, quantity, shelflifeDate, ...next,
+    })
+  }
+
+  const doLookup = async (code: string, fromBarcode: boolean) => {
+    if (!code.trim()) { setLookupError('Informe o código do produto.'); return }
+    setLookingUp(true)
+    setLookupError(null)
+    const result = await productRepository.lookupSmart(code, fromBarcode)
+    if (result.ok) {
+      setProduct(result.data)
+      if (result.data.code?.trim()) setProductCode(result.data.code)
+    } else {
+      setProduct(null)
+      setLookupError(result.message)
+    }
+    setLookingUp(false)
+  }
+
+  const onProductCodeChange = (v: string) => {
+    const next = v.slice(0, 15)
+    setProductCode(next)
+    if (product) setProduct(null)
+    setLookupError(null)
+    saveDraft({ productCode: next })
+  }
+
+  const onModeSelected = (m: ProductCodeMode) => {
+    const changed = m !== mode
+    setMode(m)
+    setLookupError(null)
+    saveDraft({ mode: m })
+    if (changed && productCode.trim()) doLookup(productCode.trim(), m === 'BARCODE')
+  }
+
+  const onQuantityChange = (v: string) => {
+    const next = sanitizeDecimalInput(v).slice(0, 14)
+    setQuantity(next)
+    saveDraft({ quantity: next })
+  }
+
+  useScanResult((code) => {
+    const next = code.slice(0, 15)
+    setMode('BARCODE')
+    setProductCode(next)
+    setProduct(null)
+    setLookupError(null)
+    saveDraft({ mode: 'BARCODE', productCode: next })
+    doLookup(next, true)
+  })
+
+  const submit = async () => {
+    if (saving || saved) return
+    const code = productCode.trim()
+    const qty = parseDecimalInput(quantity)
+    if (!code) { setError('Informe o código do produto.'); return }
+    if (qty === null || qty <= 0) { setError('Informe uma quantidade válida.'); return }
+    if (!shelflifeDate) { setError('Informe a data de vencimento.'); return }
+    setSaving(true)
+    setError(null)
+    const result = await shelfLifeRepository.create(code, qty, shelflifeDate, session.local)
+    if (result.ok) {
+      draftWriter.current.clear(userId, 'shelflife')
+      clearDraft(userId, 'shelflife')
+      setSaved(true)
+    } else setError(result.message)
+    setSaving(false)
+  }
+
+  return (
+    <div className="screen-pad screen-col">
+      {saved ? (
+        <div className="card primary-container pad" style={{ alignItems: 'center', display: 'flex', flexDirection: 'column' }}>
+          <Icon name="check_circle" filled className="primary-text" />
+          <div className="spacer-8" />
+          <span className="t-title-medium">Vencimento registrado com sucesso!</span>
+        </div>
+      ) : (
+        <>
+          {draftRestoredAt !== null && (
+            <>
+              <DraftRestoredBanner updatedAt={draftRestoredAt} />
+              <div className="spacer-12" />
+            </>
+          )}
+
+          <ProductCodeField
+            code={productCode}
+            onCodeChange={onProductCodeChange}
+            product={product}
+            lookupError={lookupError}
+            lookingUp={lookingUp}
+            onLookup={() => doLookup(productCode.trim(), mode === 'BARCODE')}
+            onScan={() => push(Routes.SCANNER)}
+            label="Código do produto"
+            mode={mode}
+            onModeChange={onModeSelected}
+          />
+          <div className="spacer-12" />
+
+          <Field label="Quantidade" value={quantity} onChange={onQuantityChange} inputMode="decimal" />
+          <div className="spacer-12" />
+
+          <DateField label="Data de vencimento" value={shelflifeDate} onValueChange={(v) => { setShelflifeDate(v); saveDraft({ shelflifeDate: v }) }} />
+          <div className="spacer-20" />
+
+          {error && (
+            <>
+              <ErrorCard message={error} />
+              <div className="spacer-16" />
+            </>
+          )}
+
+          <PrimaryButton text="Salvar vencimento" onClick={submit} loading={saving} />
+          <div className="spacer-32" />
+        </>
+      )}
+    </div>
+  )
+}

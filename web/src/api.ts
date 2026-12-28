@@ -29,9 +29,11 @@ api.interceptors.response.use(
       console.warn("⛔ Sessão expirada ou token inválido.");
       clearUser();
 
-      // redireciona se não estiver na página de login
-      if (window.location.pathname !== "/login") {
-        window.location.href = "/login";
+      // redireciona se não estiver na página de login (respeita a base /web/)
+      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const loginPath = `${base}/login`;
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath;
       }
     }
 

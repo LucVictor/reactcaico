@@ -119,6 +119,23 @@ Usuários com perfil administrativo podem acessar rotas como:
   - pages/ - telas e componentes por módulo
   - static/ - assets estáticos como logos e imagens
 
+## Estrutura do repositório
+
+O projeto tem duas versões independentes e um portal de escolha. Não misture código entre as pastas.
+Regras completas em `docs/integracao/portal.md`.
+
+| Pasta | Conteúdo | Endereço publicado |
+| --- | --- | --- |
+| `package.json` e `scripts/` | Comando `npm run dev` que sobe os três juntos (sem dependências) | — |
+| `portal/` | Tela de escolha da versão (estática, sem build) | `/` |
+| `web/` | Frontend desktop (React 19, Vite 7, Flowbite) | `/web/` |
+| `mobile/` | Frontend celular (React 18, Vite 6, CSS próprio) | `/mobile/` |
+
+- Cada app tem seu próprio `package.json`, `node_modules`, `.env` e `vite.config.ts`.
+- Não importe arquivos de uma pasta em outra.
+- A escolha do portal fica em `localStorage["caico:portal:versao"]` (`desktop` ou `mobile`).
+- Os dois apps têm o botão “Trocar de versão” no menu.
+
 ## Requisitos
 
 - Node.js 20+ recomendado
@@ -126,31 +143,41 @@ Usuários com perfil administrativo podem acessar rotas como:
 
 ## Como rodar localmente
 
-1. Instale as dependências:
+Instale as dependências de cada versão uma vez (cada uma na própria pasta):
 
 ```bash
-npm install
+cd web && npm install
+cd ../mobile && npm install
 ```
 
-2. Crie um arquivo .env na raiz do projeto com a URL da API backend:
-
-```env
-VITE_API_URL=http://localhost:3000
-```
-
-3. Inicie o servidor de desenvolvimento:
+Depois, na raiz do projeto, rode um único comando:
 
 ```bash
 npm run dev
 ```
 
-4. Acesse a aplicação no endereço informado pelo Vite.
+Ele inicia o portal, a versão desktop e a versão celular juntos, na mesma origem:
+
+- Portal: `http://127.0.0.1:3000/`
+- Desktop (`web/`): `http://127.0.0.1:3000/web/`
+- Celular (`mobile/`): `http://127.0.0.1:3000/mobile/`
+
+O comando fica no `package.json` da raiz e usa `scripts/dev.mjs`. Ele não tem dependênciase não mistura o código das pastas. Cada app ainda pode rodar sozinho com `npm run dev`na própria pasta (veja `web/` e `mobile/README.md`), mas o fluxo completo pelo portal épelo comando da raiz. Se a API bloquear a origem local no CORS, libere`http://127.0.0.1:3000` e `http://localhost:3000` no backend.
 
 ## Build e validação
+
+Desktop (`web/`):
 
 ```bash
 npm run build
 npm run lint
+npm run verify
+```
+
+Celular (`mobile/`):
+
+```bash
+npm run build
 ```
 
 ## Observações importantes

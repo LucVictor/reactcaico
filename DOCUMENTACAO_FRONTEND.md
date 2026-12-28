@@ -1,5 +1,7 @@
 # 📚 Documentação Completa do Frontend — Caicó Estoque
 
+> **Nota (integração):** esta documentação descreve a versão desktop, que agora fica na pasta `web/`. Os caminhos citados como `src/` correspondem a `web/src/`. A versão celular fica em `mobile/` e o portal de escolha em `portal/`. Regras em `docs/integracao/portal.md`.
+
 Esta documentação contém todas as especificações técnicas, regras de negócio, fluxos de usuário e requisições à API necessárias para a recriação do frontend do zero.
 
 ---

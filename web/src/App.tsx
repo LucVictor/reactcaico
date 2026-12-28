@@ -7,6 +7,7 @@ import { useAuthStore } from "./store/authStore";
 import { ThemeEffects } from "./theme/ThemeEffects";
 
 function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
   const checkToken = useAuthStore.getState().checkTokenValidity;
 
   useEffect(() => {
@@ -14,7 +15,7 @@ function App() {
   }, [checkToken]);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <ThemeEffects />
       <Routes>
         {routes.map(({ path, element, protected: isProtected, adminOnly }) => {

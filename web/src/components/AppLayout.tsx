@@ -78,6 +78,18 @@ export default function AppLayout({ children }: AppLayoutProps) {
     navigate("/login");
   };
 
+  const changeVersion = () => {
+    try {
+      localStorage.removeItem("caico:portal:versao");
+    } catch {
+      // Armazenamento indisponível: segue para o portal.
+    }
+    window.location.href =
+      import.meta.env.VITE_PORTAL_URL ||
+      import.meta.env.BASE_URL.replace(/web\/$/, "") ||
+      "/";
+  };
+
   // Carrega locais
   useEffect(() => {
     async function fetchLocais() {
@@ -357,6 +369,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
             )}
 
             <ThemeMenuItems />
+
+            <DropdownItem onClick={changeVersion}>
+              Trocar de versão
+            </DropdownItem>
 
             <DropdownDivider />
 
