@@ -38,7 +38,7 @@ export async function request<T = any>(
   const session = sessionManager.session
 
   if (auth && session && isExpired(session)) {
-    sessionManager.logout()
+    sessionManager.logout(false)
     throw new ApiError('Token expirado', { code: 401 })
   }
 
@@ -79,9 +79,15 @@ export async function request<T = any>(
 
   if (!response.ok) {
     if (response.status === 401 && !isLogin) {
-      sessionManager.logout()
+      sessionManager.logout(false)
     }
-    throw new ApiError(fromHttp(response.status, text || null), {
+    let message = fromHttp(response.status, text || null)
+    if (response.status === 429) {
+      const retryAfter = Number(response.headers.get('Retry-After'))
+      const minutos = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter / 60) : 15
+      message = `Muitas tentativas de login. Tente novamente em ${minutos} minuto(s).`
+    }
+    throw new ApiError(message, {
       code: response.status,
       notFound: response.status === 404,
     })

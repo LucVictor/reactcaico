@@ -35,7 +35,9 @@ export function fromHttp(code: number, errorBody: string | null): string {
   if (code === 403) return detail ?? 'Acesso negado para esta operação.'
   if (code === 404) return detail ?? 'Registro não encontrado.'
   if (code === 409) return detail ?? 'Conflito: o registro já existe.'
+  if (code === 413) return detail ?? 'Arquivo grande demais. Reduza ou comprima o arquivo.'
   if (code === 422) return detail ?? 'Dados inválidos. Revise os campos.'
+  if (code === 429) return detail ?? 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
   if (code >= 500 && code <= 599) return `Erro no servidor (${code}). Tente novamente em instantes.`
   return detail ?? `Erro inesperado (${code}).`
 }

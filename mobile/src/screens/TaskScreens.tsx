@@ -129,12 +129,13 @@ interface TaskNewDraftData {
 export function TaskNewScreen({ session }: { session: Session }) {
   const { push, replaceTop } = useNav()
   const isAdmin = session.admin === 1
+  const fixedBranchKey = session.local > 0 ? String(session.local) : null
   const [quantity, setQuantity] = useState('')
   const [days, setDays] = useState('')
   const [targetUserId, setTargetUserId] = useState('')
   const [customMode, setCustomMode] = useState(false)
   const [productCodesInput, setProductCodesInput] = useState('')
-  const [branchKey, setBranchKey] = useState<string | null>(session.local > 0 ? String(session.local) : null)
+  const [branchKey, setBranchKey] = useState<string | null>(fixedBranchKey)
   const [locals, setLocals] = useState<LocalItem[]>([])
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -188,6 +189,10 @@ export function TaskNewScreen({ session }: { session: Session }) {
     return out
   }
 
+  const localName = (id: number) => locals.find((l) => l.id === id)?.name ?? `Filial ${id}`
+  // Usuário comum só gera tarefa para a própria filial; admin pode escolher.
+  const effectiveBranchKey = isAdmin ? branchKey : fixedBranchKey
+
   const onTaskCreated = (task: TaskHeader) => {
     draftWriter.current.clear(userId, 'task_new')
     clearDraft(userId, 'task_new')
@@ -196,8 +201,11 @@ export function TaskNewScreen({ session }: { session: Session }) {
 
   const generate = async () => {
     if (generating) return
-    const branch = branchKey ? parseInt(branchKey, 10) : NaN
-    if (Number.isNaN(branch)) { setError('Selecione a filial.'); return }
+    const branch = effectiveBranchKey ? parseInt(effectiveBranchKey, 10) : NaN
+    if (Number.isNaN(branch)) {
+      setError(isAdmin ? 'Selecione a filial.' : 'Sua filial não foi identificada no perfil. Saia e entre novamente.')
+      return
+    }
 
     if (isAdmin && customMode) {
       const target = targetUserId ? parseInt(targetUserId, 10) : NaN
@@ -260,12 +268,20 @@ export function TaskNewScreen({ session }: { session: Session }) {
       </div>
       <div className="spacer-16" />
 
-      <DropdownField
-        label="Filial"
-        selectedKey={branchKey ?? ''}
-        options={branchOptions()}
-        onKeyChange={(k) => { setBranchKey(k === '' ? null : k); setError(null); saveDraft({ branchKey: k === '' ? null : k }) }}
-      />
+      {isAdmin ? (
+        <DropdownField
+          label="Filial"
+          selectedKey={branchKey ?? ''}
+          options={branchOptions()}
+          onKeyChange={(k) => { setBranchKey(k === '' ? null : k); setError(null); saveDraft({ branchKey: k === '' ? null : k }) }}
+        />
+      ) : (
+        <Field
+          label="Filial"
+          value={session.local > 0 ? localName(session.local) : 'Filial não identificada'}
+          readOnly
+        />
+      )}
       <div className="spacer-12" />
 
       {isAdmin && (

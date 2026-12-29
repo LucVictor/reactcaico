@@ -506,6 +506,8 @@ export function stockOccurrenceFrom(json: any): StockOccurrence {
       }))
     : []
   const audioUrl = str(json, 'audio_url', 'audioUrl')
+  const transcriptionStatus = str(json, 'transcription_status', 'transcriptionStatus') ?? 'sem_audio'
+  const audioTranscription = str(json, 'audio_transcription', 'audioTranscription')
   return {
     id: intOrNull(json, 'id') ?? -1,
     userId: intOrNull(json, 'user_id', 'userId') ?? -1,
@@ -515,12 +517,13 @@ export function stockOccurrenceFrom(json: any): StockOccurrence {
     storageLocation: str(json, 'storage_location', 'storageLocation'),
     description: str(json, 'description'),
     audioUrl,
-    audioTranscription: str(json, 'audio_transcription', 'audioTranscription'),
-    transcriptionStatus: str(json, 'transcription_status', 'transcriptionStatus') ?? 'sem_audio',
+    audioTranscription,
+    transcriptionStatus,
     managerNotified: intOrNull(json, 'manager_notified', 'managerNotified') === 1,
     products,
     photos,
-    hasAudio: !!(audioUrl && audioUrl.trim()),
+    // Com transcrição "ok" o backend apaga o áudio (audio_url = null), mas o relato continua.
+    hasAudio: !!(audioUrl?.trim() || transcriptionStatus !== 'sem_audio' || audioTranscription?.trim()),
   }
 }
 

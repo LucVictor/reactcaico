@@ -54,7 +54,9 @@ export function ConferenceListScreen({ session }: { session: Session }) {
     if (locals.length === 0 && localFilter !== null) out.push({ key: String(localFilter), label: `Filial ${localFilter}` })
     return out
   }
-  const visibleItems = localFilter === null ? items : items.filter((i) => i.local === localFilter)
+  // Usuário comum fica sempre preso à própria filial; só admin troca o filtro.
+  const activeLocalFilter = canChangeLocal ? localFilter : (session.local > 0 ? session.local : null)
+  const visibleItems = activeLocalFilter === null ? items : items.filter((i) => i.local === activeLocalFilter)
 
   const deleteItem = async () => {
     const target = deletingItem

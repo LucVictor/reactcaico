@@ -72,7 +72,9 @@ export function DamagedListScreen({ session }: { session: Session }) {
     return out
   }
 
-  const visibleItems = localFilter === null ? items : items.filter((i) => i.local === localFilter)
+  // Usuário comum fica sempre preso à própria filial; só admin troca o filtro.
+  const activeLocalFilter = canChangeLocal ? localFilter : (session.local > 0 ? session.local : null)
+  const visibleItems = activeLocalFilter === null ? items : items.filter((i) => i.local === activeLocalFilter)
 
   const loadPhotos = async (damagedId: number) => {
     setPhotosLoading(true)

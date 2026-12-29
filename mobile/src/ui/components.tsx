@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type ImgHTMLAttributes } from 'react'
 import { ProductInfo } from '../api/models'
 import { formatNumber, prettyDate, prettyDateTime } from '../core/format'
 import { API_BASE_URL } from '../config'
-import { photoUrl, type Session } from '../session'
+import { photoUrl, sessionManager, type Session } from '../session'
 
 export function Icon({ name, filled, size, className, style }: {
   name: string; filled?: boolean; size?: number; className?: string; style?: CSSProperties
@@ -496,7 +496,71 @@ export function ProductResultCard({ product, highlightBranch, localName }: {
   )
 }
 
+// ---------------- Arquivos protegidos (/uploads exige Bearer) ----------------
+
+function resolveMediaUrl(pathOrUrl: string): string {
+  const raw = pathOrUrl.trim()
+  if (!raw) return ''
+  if (/^(https?:|blob:|data:)/i.test(raw)) return raw
+  return API_BASE_URL.replace(/\/+$/, '') + '/' + raw.replace(/^\/+/, '')
+}
+
+export async function fetchProtectedBlob(pathOrUrl: string): Promise<Blob> {
+  const url = resolveMediaUrl(pathOrUrl)
+  if (!url) throw new Error('Arquivo inválido')
+  const token = sessionManager.session?.token
+  const response = await fetch(url, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  })
+  if (response.status === 401) sessionManager.logout(false)
+  if (!response.ok) throw new Error(`Falha ao carregar arquivo (${response.status})`)
+  return response.blob()
+}
+
+export async function fetchProtectedObjectUrl(pathOrUrl: string): Promise<string> {
+  const blob = await fetchProtectedBlob(pathOrUrl)
+  return URL.createObjectURL(blob)
+}
+
+/** Devolve um blob: autenticado para o caminho informado; blob:/data: locais passam direto. */
+export function useProtectedUrl(path?: string | null): string | null {
+  const [url, setUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    let objectUrl: string | null = null
+    const raw = path?.trim()
+    if (!raw) { setUrl(null); return }
+    if (/^(blob:|data:)/i.test(raw)) { setUrl(raw); return }
+    setUrl(null)
+    fetchProtectedObjectUrl(raw)
+      .then((created) => {
+        if (active) { objectUrl = created; setUrl(created) }
+        else URL.revokeObjectURL(created)
+      })
+      .catch(() => { if (active) setUrl(null) })
+    return () => {
+      active = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [path])
+
+  return url
+}
+
+export function ProtectedImage({ path, fallback, alt = '', ...rest }: Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
+  path?: string | null
+  fallback?: string
+}) {
+  const url = useProtectedUrl(path)
+  const src = url ?? fallback ?? ''
+  if (!src) return null
+  return <img {...rest} src={src} alt={alt} />
+}
+
 export function AudioPlayerButton({ src, label = 'Ouvir áudio' }: { src: string; label?: string }) {
+  const audioSrc = useProtectedUrl(src)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [state, setState] = useState<'idle' | 'loading' | 'playing'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -505,8 +569,9 @@ export function AudioPlayerButton({ src, label = 'Ouvir áudio' }: { src: string
     return () => {
       audioRef.current?.pause()
       audioRef.current = null
+      setState('idle')
     }
-  }, [src])
+  }, [audioSrc])
 
   const stop = () => {
     const a = audioRef.current
@@ -517,10 +582,11 @@ export function AudioPlayerButton({ src, label = 'Ouvir áudio' }: { src: string
 
   const toggle = () => {
     if (state !== 'idle') { stop(); return }
+    if (!audioSrc) { setError('Não foi possível carregar o áudio.'); return }
     setError(null)
     setState('loading')
     try {
-      const a = new Audio(src)
+      const a = new Audio(audioSrc)
       audioRef.current = a
       a.addEventListener('canplaythrough', () => { setState('playing'); a.play().catch(() => { setError('Falha ao reproduzir o áudio.'); stop() }) }, { once: true })
       a.addEventListener('ended', () => { setState('idle'); audioRef.current = null })
@@ -545,7 +611,7 @@ export function AudioPlayerButton({ src, label = 'Ouvir áudio' }: { src: string
 
 export function ProfileAvatar({ session, size = 40 }: { session: Session; size?: number }) {
   const [failed, setFailed] = useState(false)
-  const url = photoUrl(session)
+  const url = useProtectedUrl(photoUrl(session))
   useEffect(() => setFailed(false), [url])
   return (
     <div style={{
@@ -564,6 +630,5 @@ export function ProfileAvatar({ session, size = 40 }: { session: Session; size?:
 
 export function fullPhotoUrl(url?: string | null): string {
   if (!url) return ''
-  if (url.startsWith('http://') || url.startsWith('https://')) return url
-  return API_BASE_URL.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '')
+  return resolveMediaUrl(url)
 }

@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './config'
+import { boolOrNull, intOrNull, str } from './core/json'
 
 /** Duração máxima da sessão, alinhada à validade do token no backend. */
 export const SESSION_TIMEOUT_HOURS = 2
@@ -42,6 +43,74 @@ export function photoUrl(session: Session): string | null {
   return API_BASE_URL.replace(/\/+$/, '') + '/' + photo.replace(/^\/+/, '')
 }
 
+interface ProfileResponse {
+  username?: string | null
+  email?: string | null
+  name?: string | null
+  profile_photo?: string | null
+  local?: number | string | null
+  admin?: boolean | number | string | null
+}
+
+class ProfileFetchError extends Error {
+  status: number | null
+  constructor(message: string, status: number | null = null) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** Busca o perfil autenticado. Filial, nome, e-mail, foto e admin vêm daqui, não do JWT. */
+async function fetchProfile(token: string): Promise<ProfileResponse> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 15_000)
+  let response: Response
+  try {
+    response = await fetch(API_BASE_URL.replace(/\/+$/, '') + '/profile/', {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+  } catch (e: any) {
+    window.clearTimeout(timer)
+    if (e?.name === 'AbortError') {
+      throw new ProfileFetchError('Tempo esgotado ao carregar o perfil. Tente novamente.')
+    }
+    throw new ProfileFetchError('Sem conexão com a internet. Verifique sua rede.')
+  }
+  window.clearTimeout(timer)
+
+  if (response.status === 401) throw new ProfileFetchError('Sessão expirada. Faça login novamente.', 401)
+  if (!response.ok) throw new ProfileFetchError('Não foi possível carregar os dados do seu perfil.', response.status)
+
+  let raw: any
+  try {
+    raw = await response.json()
+  } catch {
+    throw new ProfileFetchError('Resposta inválida ao carregar o perfil.')
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new ProfileFetchError('Resposta inválida ao carregar o perfil.')
+  }
+  return raw as ProfileResponse
+}
+
+function applyProfile(base: Session, raw: ProfileResponse): Session {
+  const local = intOrNull(raw, 'local')
+  const admin = boolOrNull(raw, 'admin')
+  const username = str(raw, 'username')
+  const name = str(raw, 'name') ?? username
+  return {
+    ...base,
+    username: username ?? base.username,
+    name: name ?? base.name,
+    email: str(raw, 'email') ?? base.email,
+    local: local !== null ? local : base.local,
+    admin: admin !== null ? (admin ? 1 : 0) : base.admin,
+    profilePhoto: str(raw, 'profile_photo') ?? base.profilePhoto,
+  }
+}
+
 function decodeJwtPayload(token: string): any {
   const parts = token.split('.')
   if (parts.length < 2) throw new Error('Token JWT inválido')
@@ -60,15 +129,16 @@ export function sessionFromToken(token: string): Session {
   let admin = 0
   if (typeof p.admin === 'boolean') admin = p.admin ? 1 : 0
   else if (typeof p.admin === 'number') admin = p.admin
+  // Nome, e-mail, filial e foto são carregados de GET /profile/ (não confiar no JWT).
   return {
     token,
     userId: typeof p.id === 'number' ? p.id : -1,
     username: typeof p.sub === 'string' ? p.sub : '',
-    name: typeof p.name === 'string' ? p.name : '',
-    email: typeof p.email === 'string' ? p.email : '',
-    local: typeof p.local === 'number' ? p.local : -1,
+    name: '',
+    email: '',
+    local: -1,
     admin,
-    profilePhoto: typeof p.profile_photo === 'string' ? p.profile_photo : null,
+    profilePhoto: null,
     exp,
   }
 }
@@ -123,14 +193,36 @@ class SessionManager {
     const stored = readStored()
     if (stored && !isExpired(stored)) {
       this.current = stored
-      this._state = { status: 'authed', session: stored }
+      this._state = { status: 'loading' }
+      void this.refreshProfile(stored)
     } else {
       if (stored) clearStored()
       this._state = { status: 'guest' }
     }
     this.timer = window.setInterval(() => {
-      if (this.current && isExpired(this.current)) this.logout()
+      if (this.current && isExpired(this.current)) this.logout(false)
     }, 15_000)
+  }
+
+  private async refreshProfile(base: Session) {
+    try {
+      const raw = await fetchProfile(base.token)
+      if (!this.current || this.current.token !== base.token) return
+      const updated = applyProfile(this.current, raw)
+      writeStored(updated)
+      this.current = updated
+      this._state = { status: 'authed', session: updated }
+      this.emit()
+    } catch (e: any) {
+      if (!this.current || this.current.token !== base.token) return
+      if (e instanceof ProfileFetchError && e.status === 401) {
+        this.logout(false)
+        return
+      }
+      // Sem conexão momentânea: mantém a sessão salva para não derrubar o usuário.
+      this._state = { status: 'authed', session: base }
+      this.emit()
+    }
   }
 
   get state(): SessionState {
@@ -150,17 +242,19 @@ class SessionManager {
     this.listeners.forEach((l) => l(this._state))
   }
 
-  login(token: string): Session {
+  async login(token: string): Promise<Session> {
     let parsed: Session
     try {
       parsed = sessionFromToken(token)
     } catch {
       throw new Error('Token inválido. Faça login novamente.')
     }
+    // Só conclui o login depois de obter a filial e o perfil real do usuário.
+    const raw = await fetchProfile(token)
     const nowSec = Math.floor(Date.now() / 1000)
     const loginDeadline = nowSec + SESSION_TIMEOUT_HOURS * 3600
     const effectiveExp = parsed.exp <= 0 ? loginDeadline : Math.min(parsed.exp, loginDeadline)
-    const session = { ...parsed, exp: effectiveExp }
+    const session = applyProfile({ ...parsed, exp: effectiveExp }, raw)
     writeStored(session)
     this.current = session
     this._state = { status: 'authed', session }
@@ -168,11 +262,19 @@ class SessionManager {
     return session
   }
 
-  logout() {
+  logout(revoke = true) {
+    const token = this.current?.token
     clearStored()
     this.current = null
     this._state = { status: 'guest' }
     this.emit()
+    // Revoga o token no servidor. A sessão local é apagada mesmo se a chamada falhar.
+    if (revoke && token) {
+      void fetch(API_BASE_URL.replace(/\/+$/, '') + '/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => { /* sem rede: sessão local já foi encerrada */ })
+    }
   }
 }
 

@@ -42,7 +42,7 @@ export const authRepository = {
     const token = result.data?.access_token
     if (typeof token !== 'string' || !token.trim()) return err('Resposta de login inválida.')
     try {
-      sessionManager.login(token)
+      await sessionManager.login(token)
       return ok(null)
     } catch (e: any) {
       return err(e?.message ?? 'Erro ao processar a sessão.')

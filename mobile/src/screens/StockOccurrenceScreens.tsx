@@ -51,7 +51,7 @@ export function StockOccurrenceListScreen({ session }: { session: Session }) {
     const result = await stockOccurrenceRepository.list({
       startDate: start,
       endDate: end,
-      localId: canFilterLocal ? filter ?? null : null,
+      localId: canFilterLocal ? filter ?? null : (session.local > 0 ? session.local : null),
     })
     if (result.ok) setItems(result.data)
     else setError(result.message)
@@ -71,11 +71,14 @@ export function StockOccurrenceListScreen({ session }: { session: Session }) {
     { key: '', label: 'Todas as filiais' },
     ...locals.map((l) => ({ key: String(l.id), label: l.name })),
   ]
+  // Usuário comum fica sempre preso à própria filial; só admin troca o filtro.
+  const activeLocalFilter = canFilterLocal ? localFilter : (session.local > 0 ? session.local : null)
+  const visibleItems = activeLocalFilter === null ? items : items.filter((i) => i.local === activeLocalFilter)
   const hasDateFilter = !!(startDate || endDate)
 
   return (
     <div className="screen-col">
-      <RefreshRow onRefresh={() => load()} refreshing={loading} subtitle={`Ocorrências de estoque • ${items.length} registro(s)`} />
+      <RefreshRow onRefresh={() => load()} refreshing={loading} subtitle={`Ocorrências de estoque • ${visibleItems.length} registro(s)`} />
 
       <div style={{ padding: '0 16px' }}>
         {canFilterLocal && (
@@ -135,9 +138,9 @@ export function StockOccurrenceListScreen({ session }: { session: Session }) {
           <div className="spacer-12" />
           <PrimaryButton text="Tentar novamente" onClick={() => load()} />
         </div>
-      ) : loading && items.length === 0 ? (
+      ) : loading && visibleItems.length === 0 ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}><Spinner /></div>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <EmptyState
           icon="report"
           title="Nenhuma ocorrência registrada"
@@ -145,7 +148,7 @@ export function StockOccurrenceListScreen({ session }: { session: Session }) {
         />
       ) : (
         <div>
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <button
               key={item.id}
               type="button"

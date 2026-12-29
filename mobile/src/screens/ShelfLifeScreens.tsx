@@ -29,6 +29,7 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
   const [editError, setEditError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const isAdmin = session.admin === 1
+  const canChangeLocal = isAdmin
   const sessionLocal = session.local
   const initialised = useRef(false)
 
@@ -70,8 +71,10 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
     return [...out, ...base]
   }
 
-  const visibleItems = localFilter === null ? items : items.filter((i) => i.local === localFilter)
-  const canManage = (item: ShelfLifeItem) => isAdmin || item.local === sessionLocal
+  // Usuário comum fica sempre preso à própria filial; só admin troca o filtro.
+  const activeLocalFilter = canChangeLocal ? localFilter : (sessionLocal > 0 ? sessionLocal : null)
+  const visibleItems = activeLocalFilter === null ? items : items.filter((i) => i.local === activeLocalFilter)
+  const canManage = (item: ShelfLifeItem) => isAdmin || (sessionLocal > 0 && item.local === sessionLocal)
 
   const requestDelete = (item: ShelfLifeItem) => {
     if (!canManage(item)) { setError('Você só pode alterar vencimentos da sua filial.'); return }
@@ -88,7 +91,8 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
     }
     setConfirmDelete(null)
     setBusy(true)
-    await shelfLifeRepository.delete(target.id)
+    const result = await shelfLifeRepository.delete(target.id)
+    if (!result.ok) setError(result.message)
     await load()
     setBusy(false)
   }
@@ -121,7 +125,8 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
     }
     dismissEdit()
     setBusy(true)
-    await shelfLifeRepository.editQuantity(target.id, quantity)
+    const result = await shelfLifeRepository.editQuantity(target.id, quantity)
+    if (!result.ok) setError(result.message)
     await load()
     setBusy(false)
   }
@@ -131,7 +136,7 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
       <div className="screen-col">
         <RefreshRow onRefresh={() => { load(); loadLocals() }} refreshing={loading} subtitle="Vencimentos registrados" />
 
-        {localOptions().length > 1 && (
+        {canChangeLocal && localOptions().length > 1 && (
           <div style={{ padding: '0 16px' }}>
             <DropdownField
               label="Filtrar por filial"
