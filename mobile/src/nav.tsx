@@ -21,6 +21,15 @@ export const Routes = {
   STOCK_OCCURRENCE_NEW: 'stockoccurrence/new',
   STOCK_OCCURRENCE_DETAIL: 'stockoccurrence/detail',
   SCANNER: 'scanner',
+  PROFILE: 'profile',
+  MESSAGES: 'messages',
+  ASSISTANT: 'assistant',
+  RANK: 'rank',
+  CHECKLIST: 'checklist',
+  STOCK_TOOLS: 'stock-tools',
+  AUDIT: 'audit',
+  TASK_EXPORT: 'task/export',
+  PUBLIC_EXPIRATIONS: 'expirations/public',
 } as const
 
 export type RouteName = (typeof Routes)[keyof typeof Routes]

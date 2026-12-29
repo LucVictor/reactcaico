@@ -6,6 +6,7 @@ import {
   ConfirmDeleteDialog, DateField, Dialog, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard,
   Field, Icon, PrimaryButton, ProductCodeField, RefreshRow, Spinner, type ProductCodeMode,
 } from '../ui/components'
+import { isHighValueAlert, useHighValueConfirmation } from '../ui/HighValueAlert'
 import {
   daysUntil, expiryLabel, formatNumber, formatQuantityInput, parseDecimalInput, prettyDate,
   sanitizeDecimalInput, todayIso,
@@ -32,6 +33,7 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
   const canChangeLocal = isAdmin
   const sessionLocal = session.local
   const initialised = useRef(false)
+  const { request: confirmHighValue, modal: highValueModal } = useHighValueConfirmation()
 
   const load = async () => {
     setLoading(true)
@@ -123,12 +125,31 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
       setEditError('Informe uma quantidade válida.')
       return
     }
-    dismissEdit()
     setBusy(true)
-    const result = await shelfLifeRepository.editQuantity(target.id, quantity)
-    if (!result.ok) setError(result.message)
-    await load()
+    setEditError(null)
+    const send = async (confirmed: boolean): Promise<boolean> => {
+      const result = await shelfLifeRepository.editQuantity(target.id, quantity, confirmed)
+      if (result.ok) return true
+      if (isHighValueAlert(result.detail)) {
+        const decision = await confirmHighValue(result.detail, target.productName ?? `Produto ${target.productCode}`)
+        if (decision.confirmed) return send(true)
+        if (decision.suggestedQuantity !== undefined) {
+          setEditingText(formatQuantityInput(decision.suggestedQuantity))
+          setEditError('Quantidade ajustada. Confira e salve novamente.')
+          return false
+        }
+        setEditError('Envio cancelado. Confira a quantidade e tente novamente.')
+        return false
+      }
+      setEditError(result.message)
+      return false
+    }
+    const success = await send(false)
     setBusy(false)
+    if (success) {
+      dismissEdit()
+      await load()
+    }
   }
 
   return (
@@ -238,10 +259,11 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
           {editError && <div className="error-text t-body-small" style={{ marginTop: 8 }}>{editError}</div>}
           <div className="dialog-actions">
             <button type="button" className="btn btn-text neutral" onClick={dismissEdit}>Cancelar</button>
-            <button type="button" className="btn btn-text" onClick={confirmEdit}>Salvar</button>
+            <button type="button" className="btn btn-text" onClick={confirmEdit} disabled={busy}>Salvar</button>
           </div>
         </Dialog>
       )}
+      {highValueModal}
     </>
   )
 }
@@ -271,6 +293,7 @@ export function ShelfLifeFormScreen({ session }: { session: Session }) {
   const draftWriter = useRef(new DraftWriter())
   const userId = session.userId
   const inited = useRef(false)
+  const { request: confirmHighValue, modal: highValueModal } = useHighValueConfirmation()
 
   useEffect(() => {
     if (inited.current) return
@@ -354,12 +377,28 @@ export function ShelfLifeFormScreen({ session }: { session: Session }) {
     if (!shelflifeDate) { setError('Informe a data de vencimento.'); return }
     setSaving(true)
     setError(null)
-    const result = await shelfLifeRepository.create(code, qty, shelflifeDate, session.local)
-    if (result.ok) {
-      draftWriter.current.clear(userId, 'shelflife')
-      clearDraft(userId, 'shelflife')
-      setSaved(true)
-    } else setError(result.message)
+    const send = async (confirmed: boolean): Promise<void> => {
+      const result = await shelfLifeRepository.create(code, qty, shelflifeDate, session.local, confirmed)
+      if (result.ok) {
+        draftWriter.current.clear(userId, 'shelflife')
+        clearDraft(userId, 'shelflife')
+        setSaved(true)
+        return
+      }
+      if (isHighValueAlert(result.detail)) {
+        const decision = await confirmHighValue(result.detail, product?.name ?? code)
+        if (decision.confirmed) { await send(true); return }
+        if (decision.suggestedQuantity !== undefined) {
+          const text = formatQuantityInput(decision.suggestedQuantity)
+          setQuantity(text)
+          saveDraft({ quantity: text })
+        }
+        setError('Envio cancelado. Confira a quantidade e tente novamente.')
+        return
+      }
+      setError(result.message)
+    }
+    await send(false)
     setSaving(false)
   }
 
@@ -411,6 +450,7 @@ export function ShelfLifeFormScreen({ session }: { session: Session }) {
           <div className="spacer-32" />
         </>
       )}
+      {highValueModal}
     </div>
   )
 }

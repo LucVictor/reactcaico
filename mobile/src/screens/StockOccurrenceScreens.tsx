@@ -4,7 +4,7 @@ import type { LocalItem, StockOccurrence } from '../api/models'
 import { useNav, Routes } from '../nav'
 import {
   AudioPlayerButton, DateField, Dialog, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard, Field,
-  Icon, InfoRow, PrimaryButton, RefreshRow, SectionCard, Spinner, fullPhotoUrl,
+  Icon, InfoRow, PrimaryButton, ProtectedImage, RefreshRow, SectionCard, Spinner, useProtectedUrl,
 } from '../ui/components'
 import CameraCapture from '../ui/CameraCapture'
 import {
@@ -14,6 +14,12 @@ import { clearDraft, readDraft, DraftWriter } from '../drafts'
 import { fileToUpload, formatDuration as fmtDur, pickAudioMimeType, pickFiles, pickImagesUpload } from '../media'
 import type { UploadFile } from '../api/repositories'
 import type { Session } from '../session'
+
+function ProtectedViewerImage({ path, alt }: { path: string; alt: string }) {
+  const src = useProtectedUrl(path)
+  if (!src) return <div style={{ color: '#fff' }}>Carregando foto...</div>
+  return <img src={src} alt={alt} style={{ width: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+}
 
 function audioPreview(item: StockOccurrence): string {
   if (item.transcriptionStatus === 'ok' && item.audioTranscription?.trim()) return item.audioTranscription
@@ -329,8 +335,28 @@ export function StockOccurrenceDetailScreen({ occurrenceId }: { occurrenceId: nu
             <>
               <div className="spacer-12" />
               <SectionCard title="Áudio">
-                <AudioPlayerButton src={fullPhotoUrl(item.audioUrl)} label="Ouvir áudio" />
-                <div className="spacer-12" />
+                {item.audioUrl?.trim() ? (
+                  <>
+                    <AudioPlayerButton src={item.audioUrl} label="Ouvir áudio" />
+                    <div className="spacer-12" />
+                  </>
+                ) : (
+                  <>
+                    <div
+                      className="t-body-small"
+                      style={{
+                        padding: '8px 10px', borderRadius: 8,
+                        background: 'color-mix(in srgb, var(--surface-variant) 55%, transparent)',
+                        color: 'var(--on-surface-variant)',
+                      }}
+                    >
+                      {item.transcriptionStatus === 'ok'
+                        ? 'O áudio original foi removido após a transcrição. O texto está disponível abaixo.'
+                        : 'Áudio não disponível.'}
+                    </div>
+                    <div className="spacer-12" />
+                  </>
+                )}
                 <div className="t-label-large muted">Transcrição</div>
                 <div className="spacer-4" />
                 {item.transcriptionStatus === 'ok' ? (
@@ -373,19 +399,16 @@ export function StockOccurrenceDetailScreen({ occurrenceId }: { occurrenceId: nu
               <div className="spacer-12" />
               <SectionCard title={`Fotos (${item.photos.length})`}>
                 <div className="photo-strip">
-                  {item.photos.map((photo) => {
-                    const url = fullPhotoUrl(photo.url)
-                    return (
-                      <button
-                        key={photo.id}
-                        type="button"
-                        onClick={() => { if (url) setViewer({ url, label: photo.filename }) }}
-                        style={{ border: 'none', padding: 0, background: 'transparent', flexShrink: 0 }}
-                      >
-                        <img src={url} alt={photo.filename} style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
-                      </button>
-                    )
-                  })}
+                  {item.photos.map((photo) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      onClick={() => { if (photo.url?.trim()) setViewer({ url: photo.url, label: photo.filename }) }}
+                      style={{ border: 'none', padding: 0, background: 'transparent', flexShrink: 0 }}
+                    >
+                      <ProtectedImage path={photo.url} alt={photo.filename} style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                    </button>
+                  ))}
                 </div>
                 <div className="spacer-8" />
                 <div className="t-body-small muted">Toque em uma foto para ampliar.</div>
@@ -402,7 +425,7 @@ export function StockOccurrenceDetailScreen({ occurrenceId }: { occurrenceId: nu
           style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 130, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setViewer(null)}
         >
-          <img src={viewer.url} alt={viewer.label} style={{ width: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+          <ProtectedViewerImage path={viewer.url} alt={viewer.label} />
           <button
             type="button"
             onClick={() => setViewer(null)}

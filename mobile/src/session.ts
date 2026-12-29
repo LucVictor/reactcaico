@@ -262,6 +262,15 @@ class SessionManager {
     return session
   }
 
+  updateProfilePhoto(photo: string | null) {
+    if (!this.current) return
+    const updated = { ...this.current, profilePhoto: photo }
+    writeStored(updated)
+    this.current = updated
+    this._state = { status: 'authed', session: updated }
+    this.emit()
+  }
+
   logout(revoke = true) {
     const token = this.current?.token
     clearStored()
@@ -271,6 +280,20 @@ class SessionManager {
     // Revoga o token no servidor. A sessão local é apagada mesmo se a chamada falhar.
     if (revoke && token) {
       void fetch(API_BASE_URL.replace(/\/+$/, '') + '/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => { /* sem rede: sessão local já foi encerrada */ })
+    }
+  }
+
+  logoutAll() {
+    const token = this.current?.token
+    clearStored()
+    this.current = null
+    this._state = { status: 'guest' }
+    this.emit()
+    if (token) {
+      void fetch(API_BASE_URL.replace(/\/+$/, '') + '/auth/logout-all', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => { /* sem rede: sessão local já foi encerrada */ })

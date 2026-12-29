@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { authRepository } from '../api/repositories'
+import { useNav, Routes } from '../nav'
 import { ErrorCard, Field, Icon, Spinner } from '../ui/components'
 
 export default function LoginScreen() {
+  const { push } = useNav()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
@@ -76,6 +78,17 @@ export default function LoginScreen() {
           {loading ? <Spinner white /> : 'Entrar'}
         </button>
       </div>
+
+      <div className="spacer-12" />
+      <button
+        type="button"
+        className="btn btn-outlined"
+        onClick={() => push(Routes.PUBLIC_EXPIRATIONS)}
+        style={{ color: onBlue, borderColor: 'rgba(255,255,255,0.65)' }}
+      >
+        <Icon name="event_available" />
+        Ver vencimentos públicos
+      </button>
 
       <div className="spacer-32" />
       <div style={{ fontSize: 14, fontWeight: 600, color: onBlue }}>Programado por Lucas Victor</div>

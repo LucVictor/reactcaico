@@ -6,6 +6,8 @@ import {
   ConfirmDeleteDialog, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard, Field, Icon,
   PrimaryButton, RefreshRow, Spinner,
 } from '../ui/components'
+import { ApprovalBadge, ApprovalNote } from '../ui/Approval'
+import { isHighValueAlert, useHighValueConfirmation } from '../ui/HighValueAlert'
 import { formatNumber, formatQuantityInput, parseDecimalInput, prettyDate, sanitizeDecimalInput, todayIso } from '../core/format'
 import { clearDraft, readDraft, DraftWriter } from '../drafts'
 import type { Session } from '../session'
@@ -93,12 +95,16 @@ export function TaskListScreen({ session }: { session: Session }) {
               <div style={{ padding: 16 }}>
                 <div className="row">
                   <div className="grow">
-                    <div className="t-title-medium semibold">Tarefa #{task.id}</div>
+                    <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <div className="t-title-medium semibold">Tarefa #{task.id}</div>
+                      <ApprovalBadge status={task.approvalStatus} />
+                    </div>
                     <div className="spacer-4" />
                     <div className="t-body-small muted">Criada em {prettyDate(task.createdDate)} • Filial: {localName(task.branchCode)}</div>
                   </div>
                   <StatusChip completed={task.completed} />
                 </div>
+                <ApprovalNote item={task} />
                 <div className="spacer-8" />
                 <div
                   className="t-body-medium"
@@ -398,6 +404,7 @@ export function TaskDetailScreen({ session, taskId }: { session: Session; taskId
   const userId = session.userId
   const instanceId = String(taskId)
   const inited = useRef(false)
+  const { request: confirmHighValue, modal: highValueModal } = useHighValueConfirmation()
 
   const saveDraft = (sys: Record<number, string>, real: Record<number, string>) => {
     const sysStr: Record<string, string> = {}
@@ -497,13 +504,24 @@ export function TaskDetailScreen({ session, taskId }: { session: Session; taskId
     }
     setSaving(true)
     setError(null)
-    const result = await taskRepository.answer(answers)
-    if (result.ok) {
-      setItems(result.data)
-      draftWriter.current.clear(userId, 'task_detail', instanceId)
-      clearDraft(userId, 'task_detail', instanceId)
-      setSaved(true)
-    } else setError(result.message)
+    const send = async (confirmed: boolean): Promise<void> => {
+      const result = await taskRepository.answer(answers, confirmed)
+      if (result.ok) {
+        setItems(result.data)
+        draftWriter.current.clear(userId, 'task_detail', instanceId)
+        clearDraft(userId, 'task_detail', instanceId)
+        setSaved(true)
+        return
+      }
+      if (isHighValueAlert(result.detail)) {
+        const decision = await confirmHighValue(result.detail, `Tarefa #${taskId}`)
+        if (decision.confirmed) { await send(true); return }
+        setError('Envio cancelado. Revise as quantidades e envie novamente.')
+        return
+      }
+      setError(result.message)
+    }
+    await send(false)
     setSaving(false)
   }
 
@@ -562,7 +580,11 @@ export function TaskDetailScreen({ session, taskId }: { session: Session; taskId
                 style={{ background: item.answered && readOnly ? 'var(--surface-variant)' : 'var(--card)' }}
               >
                 <div style={{ padding: 16 }}>
-                  <div className="t-title-medium semibold">{item.productName ?? 'Produto'}</div>
+                  <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div className="t-title-medium semibold">{item.productName ?? 'Produto'}</div>
+                    <ApprovalBadge status={item.approvalStatus} />
+                  </div>
+                  <ApprovalNote item={item} />
                   <div className="spacer-4" />
                   <div className="t-body-small muted">
                     {item.displayCode ? `Código ${item.displayCode}` : `Item #${item.id}`}
@@ -620,6 +642,7 @@ export function TaskDetailScreen({ session, taskId }: { session: Session; taskId
           </div>
         </>
       )}
+      {highValueModal}
     </div>
   )
 }

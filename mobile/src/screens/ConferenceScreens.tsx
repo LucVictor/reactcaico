@@ -6,6 +6,8 @@ import {
   ConfirmDeleteDialog, DateField, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard, Field, Icon,
   PrimaryButton, ProductCodeField, RefreshRow, Spinner, type ProductCodeMode,
 } from '../ui/components'
+import { ApprovalBadge, ApprovalNote } from '../ui/Approval'
+import { isHighValueAlert, useHighValueConfirmation } from '../ui/HighValueAlert'
 import {
   formatNumber, formatQuantityInput, parseDecimalInput, prettyDate, sanitizeDecimalInput, todayIso,
 } from '../core/format'
@@ -114,7 +116,10 @@ export function ConferenceListScreen({ session }: { session: Session }) {
                 <div style={{ padding: 16 }}>
                   <div className="row-top">
                     <div className="grow">
-                      <div className="t-title-medium semibold">{item.productName ?? `Produto ${item.productCode}`}</div>
+                      <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <div className="t-title-medium semibold">{item.productName ?? `Produto ${item.productCode}`}</div>
+                        <ApprovalBadge status={item.approvalStatus} />
+                      </div>
                       <div className="spacer-4" />
                       <div className="t-body-small muted">Código {item.productCode} • Data {prettyDate(item.date)}</div>
                       <div className="spacer-4" />
@@ -124,6 +129,7 @@ export function ConferenceListScreen({ session }: { session: Session }) {
                       <Icon name="delete" filled size={20} />
                     </button>
                   </div>
+                  <ApprovalNote item={item} />
                   <div className="spacer-8" />
                   <div className="row" style={{ alignItems: 'flex-start', gap: 20 }}>
                     <div>
@@ -195,6 +201,7 @@ export function ConferenceFormScreen({ session }: { session: Session }) {
   const userId = session.userId
   const currentLocal = session.local
   const inited = useRef(false)
+  const { request: confirmHighValue, modal: highValueModal } = useHighValueConfirmation()
 
   useEffect(() => {
     if (inited.current) return
@@ -277,16 +284,33 @@ export function ConferenceFormScreen({ session }: { session: Session }) {
     if (real === null || real < 0) { setError('Informe a quantidade real (contada).'); return }
     setSaving(true)
     setError(null)
-    const result = await conferenceRepository.create(code, system, real, session.local)
-    if (result.ok) {
-      draftWriter.current.clear(userId, 'conference')
-      clearDraft(userId, 'conference')
-      setSaved(true)
-    } else setError(result.message)
+    const send = async (confirmed: boolean): Promise<void> => {
+      const result = await conferenceRepository.create(code, system, real, session.local, confirmed)
+      if (result.ok) {
+        draftWriter.current.clear(userId, 'conference')
+        clearDraft(userId, 'conference')
+        setSaved(true)
+        return
+      }
+      if (isHighValueAlert(result.detail)) {
+        const decision = await confirmHighValue(result.detail, product?.name ?? code)
+        if (decision.confirmed) { await send(true); return }
+        if (decision.suggestedQuantity !== undefined) {
+          const text = formatQuantityInput(decision.suggestedQuantity)
+          setQuantityReal(text)
+          saveDraft({ quantityReal: text })
+        }
+        setError('Envio cancelado. Confira a quantidade e tente novamente.')
+        return
+      }
+      setError(result.message)
+    }
+    await send(false)
     setSaving(false)
   }
 
   return (
+    <>
     <div className="screen-pad screen-col">
       {saved ? (
         <div className="card primary-container pad" style={{ alignItems: 'center', display: 'flex', flexDirection: 'column' }}>
@@ -371,5 +395,7 @@ export function ConferenceFormScreen({ session }: { session: Session }) {
         </>
       )}
     </div>
+    {highValueModal}
+    </>
   )
 }

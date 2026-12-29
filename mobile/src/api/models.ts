@@ -1,5 +1,5 @@
 import { boolOrNull, doubleOrNull, intOrNull, parseFirstObject, str } from '../core/json'
-import { formatNumber } from '../core/format'
+import { daysUntil, formatNumber } from '../core/format'
 
 // ---------- Tipos e mapeadores (espelham data/remote/dto/*.kt) ----------
 
@@ -45,8 +45,33 @@ export function shelfLifeItemFrom(json: any): ShelfLifeItem {
   }
 }
 
-export interface DamagedItem {
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
+
+export interface ApprovalFields {
+  approvalStatus: ApprovalStatus | null
+  rejectionReason: string | null
+  approvedBy: string | null
+  approvedAt: string | null
+}
+
+function approvalStatusFrom(json: any): ApprovalStatus | null {
+  const raw = str(json, 'approval_status', 'approvalStatus')
+  if (raw === 'pending' || raw === 'approved' || raw === 'rejected') return raw
+  return null
+}
+
+export function approvalFieldsFrom(json: any): ApprovalFields {
+  return {
+    approvalStatus: approvalStatusFrom(json),
+    rejectionReason: str(json, 'rejection_reason', 'rejectionReason'),
+    approvedBy: str(json, 'approved_by', 'approvedBy'),
+    approvedAt: str(json, 'approved_at', 'approvedAt'),
+  }
+}
+
+export interface DamagedItem extends ApprovalFields {
   id: number
+  userId: number | null
   productCode: string
   productName: string | null
   quantity: number
@@ -63,7 +88,9 @@ export interface DamagedItem {
 
 export function damagedItemFrom(json: any): DamagedItem {
   return {
+    ...approvalFieldsFrom(json),
     id: intOrNull(json, 'id') ?? -1,
+    userId: intOrNull(json, 'user_id', 'userId'),
     productCode: str(json, 'product_code') ?? '',
     productName: str(json, 'product_name', 'productName'),
     quantity: doubleOrNull(json, 'quantity') ?? 0,
@@ -79,8 +106,9 @@ export function damagedItemFrom(json: any): DamagedItem {
   }
 }
 
-export interface ConferenceItem {
+export interface ConferenceItem extends ApprovalFields {
   id: number
+  userId: number | null
   productCode: string
   productName: string | null
   quantitySystem: number
@@ -95,7 +123,9 @@ export interface ConferenceItem {
 
 export function conferenceItemFrom(json: any): ConferenceItem {
   return {
+    ...approvalFieldsFrom(json),
     id: intOrNull(json, 'id') ?? -1,
+    userId: intOrNull(json, 'user_id', 'userId'),
     productCode: str(json, 'product_code') ?? '',
     productName: str(json, 'product_name', 'productName'),
     quantitySystem: doubleOrNull(json, 'quantity_system', 'quantitySystem') ?? 0,
@@ -236,7 +266,7 @@ export class ProductInfo {
   }
 }
 
-export interface TaskHeader {
+export interface TaskHeader extends ApprovalFields {
   id: number
   userId: number
   userName: string | null
@@ -249,6 +279,7 @@ export interface TaskHeader {
 
 export function taskHeaderFrom(json: any): TaskHeader {
   return {
+    ...approvalFieldsFrom(json),
     id: intOrNull(json, 'id') ?? -1,
     userId: intOrNull(json, 'user_id', 'userId') ?? -1,
     userName: str(json, 'user_name', 'userName'),
@@ -260,7 +291,7 @@ export function taskHeaderFrom(json: any): TaskHeader {
   }
 }
 
-export interface TaskProductItem {
+export interface TaskProductItem extends ApprovalFields {
   id: number
   taskId: number
   productExternalId: number
@@ -283,6 +314,7 @@ export function taskProductItemFrom(json: any): TaskProductItem {
   const externalId = intOrNull(json, 'product_external_id', 'productExternalId') ?? -1
   const quantityReal = doubleOrNull(json, 'quantity_real', 'quantityReal')
   return {
+    ...approvalFieldsFrom(json),
     id: intOrNull(json, 'id') ?? -1,
     taskId: intOrNull(json, 'task_id', 'taskId') ?? -1,
     productExternalId: externalId,
@@ -587,6 +619,239 @@ export function weeklyTargetSummaryFrom(json: any): WeeklyTargetSummary {
     semanasComMetaBatida: intOrNull(json, 'semanas_com_meta_batida') ?? 0,
     progressoPercentual: intOrNull(json, 'progresso_percentual') ?? 0,
     semanas,
+  }
+}
+
+// ---------- Mensagens e avisos ----------
+
+export interface MailboxMessage {
+  id: number
+  title: string
+  message: string
+  timestamp: string | null
+  read: boolean
+  ok: boolean
+}
+
+export function mailboxMessageFrom(json: any): MailboxMessage {
+  return {
+    id: intOrNull(json, 'id') ?? -1,
+    title: str(json, 'title') ?? 'Mensagem',
+    message: str(json, 'message') ?? '',
+    timestamp: str(json, 'timestamp', 'create_date', 'created_at'),
+    read: boolOrNull(json, 'read') ?? intOrNull(json, 'read') === 1,
+    ok: boolOrNull(json, 'ok_') ?? intOrNull(json, 'ok_') === 1,
+  }
+}
+
+export interface WarningItem {
+  id: number
+  title: string | null
+  message: string
+  read: boolean
+  timestamp: string | null
+}
+
+export function warningItemFrom(json: any): WarningItem {
+  return {
+    id: intOrNull(json, 'id') ?? -1,
+    title: str(json, 'title'),
+    message: str(json, 'message') ?? '',
+    read: boolOrNull(json, 'read') ?? intOrNull(json, 'read') === 1,
+    timestamp: str(json, 'timestamp', 'create_date', 'created_at'),
+  }
+}
+
+// ---------- Assistente ----------
+
+export interface AssistantTip {
+  id: string
+  categoria: string
+  prioridade: string
+  titulo: string
+  mensagem: string
+  dados: any
+}
+
+export interface AssistantTipsResponse {
+  geradoEm: string
+  filial: number | null
+  administrador: boolean
+  dicas: AssistantTip[]
+}
+
+export function assistantTipsResponseFrom(json: any): AssistantTipsResponse {
+  const tips: AssistantTip[] = Array.isArray(json?.dicas)
+    ? json.dicas.filter((t: any) => t && typeof t === 'object').map((t: any) => ({
+        id: str(t, 'id') ?? '',
+        categoria: str(t, 'categoria') ?? '',
+        prioridade: str(t, 'prioridade') ?? 'info',
+        titulo: str(t, 'titulo') ?? '',
+        mensagem: str(t, 'mensagem') ?? '',
+        dados: t.dados ?? {},
+      }))
+    : []
+  return {
+    geradoEm: str(json, 'gerado_em') ?? '',
+    filial: intOrNull(json, 'filial'),
+    administrador: boolOrNull(json, 'administrador') ?? false,
+    dicas: tips,
+  }
+}
+
+export interface AssistantChatResponse {
+  reply: string
+  model: string
+  toolsUsed: string[]
+}
+
+export function assistantChatResponseFrom(json: any): AssistantChatResponse {
+  return {
+    reply: str(json, 'reply') ?? '',
+    model: str(json, 'model') ?? '',
+    toolsUsed: Array.isArray(json?.tools_used) ? json.tools_used.filter((x: any) => typeof x === 'string') : [],
+  }
+}
+
+// ---------- Ranking ----------
+
+export interface RankPoint {
+  id: number
+  userId: number
+  actionId: number | null
+  localId: number | null
+  value: number
+  timestamp: string | null
+  name: string | null
+  productCode: string | null
+  baseValue: number
+  effortFactor: number
+  boost: number
+  streakBoost: number
+  ruleVersion: string | null
+}
+
+export function rankPointFrom(json: any): RankPoint {
+  return {
+    id: intOrNull(json, 'id') ?? -1,
+    userId: intOrNull(json, 'user_id', 'userId') ?? -1,
+    actionId: intOrNull(json, 'action_id', 'actionId'),
+    localId: intOrNull(json, 'local_id', 'localId'),
+    value: doubleOrNull(json, 'value') ?? 0,
+    timestamp: str(json, 'time_stamp', 'timestamp'),
+    name: str(json, 'name'),
+    productCode: str(json, 'product_code', 'productCode'),
+    baseValue: doubleOrNull(json, 'base_value') ?? 0,
+    effortFactor: doubleOrNull(json, 'effort_factor') ?? 1,
+    boost: doubleOrNull(json, 'boost') ?? 0,
+    streakBoost: doubleOrNull(json, 'streak_boost') ?? 0,
+    ruleVersion: str(json, 'rule_version'),
+  }
+}
+
+export interface RankBoostUser {
+  userId: number
+  boostAtrasoAtual: number
+  boostDiasAtual: number
+  multiplicadorAtual: number
+}
+
+export function rankBoostUserFrom(json: any): RankBoostUser {
+  return {
+    userId: intOrNull(json, 'user_id', 'userId') ?? -1,
+    boostAtrasoAtual: doubleOrNull(json, 'boost_atraso_atual') ?? 0,
+    boostDiasAtual: doubleOrNull(json, 'boost_dias_atual') ?? 0,
+    multiplicadorAtual: doubleOrNull(json, 'multiplicador_atual') ?? 1,
+  }
+}
+
+export interface RankAnonymousItem {
+  posicao: number
+  nome: string
+  localId: number | null
+  total: number
+  souEu: boolean
+}
+
+export function rankAnonymousItemFrom(json: any): RankAnonymousItem {
+  return {
+    posicao: intOrNull(json, 'posicao') ?? 0,
+    nome: str(json, 'nome') ?? 'Usuário',
+    localId: intOrNull(json, 'local_id', 'localId'),
+    total: doubleOrNull(json, 'total') ?? 0,
+    souEu: boolOrNull(json, 'sou_eu') ?? false,
+  }
+}
+
+// ---------- Ferramentas de estoque ----------
+
+export interface StockProductItem {
+  code: string
+  externalId: number | null
+  name: string
+  pdfStock: number | null
+}
+
+export interface StockListing {
+  branchCode: number | null
+  total: number
+  totalCodes: number | null
+  missingCodes: string[]
+  codes: string[]
+  sourceFile: string | null
+  items: StockProductItem[]
+}
+
+export function stockListingFrom(json: any): StockListing {
+  const productItems: StockProductItem[] = Array.isArray(json?.items)
+    ? json.items.filter((i: any) => i && typeof i === 'object').map((i: any) => ({
+        code: str(i, 'code') ?? '',
+        externalId: intOrNull(i, 'external_id', 'externalId'),
+        name: str(i, 'name') ?? 'Produto',
+        pdfStock: doubleOrNull(i, 'pdf_stock'),
+      }))
+    : []
+  const codes = Array.isArray(json?.codes)
+    ? json.codes.map((c: any) => (typeof c === 'string' ? c : String(c))).filter(Boolean)
+    : productItems.map((i) => i.code).filter(Boolean)
+  const missing = Array.isArray(json?.missing_codes)
+    ? json.missing_codes.map((c: any) => (typeof c === 'string' ? c : String(c))).filter(Boolean)
+    : []
+  return {
+    branchCode: intOrNull(json, 'branch_code'),
+    total: intOrNull(json, 'total') ?? productItems.length,
+    totalCodes: intOrNull(json, 'total_codes', 'pdf_total_codes', 'text_total_codes'),
+    missingCodes: missing,
+    codes,
+    sourceFile: str(json, 'source_file'),
+    items: productItems,
+  }
+}
+
+// ---------- Vencimentos públicos ----------
+
+export interface PublicExpiration {
+  id: number
+  productCode: string
+  productName: string
+  quantity: number
+  createdDate: string | null
+  shelflifeDate: string
+  local: number
+  daysRemaining: number
+}
+
+export function publicExpirationFrom(json: any): PublicExpiration {
+  const shelflifeDate = str(json, 'shelflife_date', 'shelflifeDate') ?? ''
+  return {
+    id: intOrNull(json, 'id') ?? -1,
+    productCode: str(json, 'product_code') ?? '',
+    productName: str(json, 'product_name') ?? 'Produto',
+    quantity: doubleOrNull(json, 'quantity') ?? 0,
+    createdDate: str(json, 'created_date'),
+    shelflifeDate,
+    local: intOrNull(json, 'local') ?? -1,
+    daysRemaining: daysUntil(shelflifeDate) ?? 0,
   }
 }
 

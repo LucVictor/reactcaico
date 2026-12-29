@@ -4,11 +4,13 @@ import { ProductInfo, type DamagedItem, type DamagedPhoto, type LocalItem, type 
 import { useNav, useScanResult, Routes } from '../nav'
 import {
   ConfirmDeleteDialog, DateField, Dialog, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard, Field,
-  Icon, PrimaryButton, ProductCodeField, RefreshRow, SectionCard, Spinner, fullPhotoUrl, type ProductCodeMode,
+  Icon, PrimaryButton, ProductCodeField, ProtectedImage, RefreshRow, SectionCard, Spinner, type ProductCodeMode,
 } from '../ui/components'
+import { ApprovalBadge, ApprovalNote } from '../ui/Approval'
+import { isHighValueAlert, useHighValueConfirmation } from '../ui/HighValueAlert'
 import CameraCapture from '../ui/CameraCapture'
 import {
-  firstOfMonthIso, formatNumber, parseDecimalInput, prettyDate, sanitizeDecimalInput, todayIso,
+  firstOfMonthIso, formatNumber, formatQuantityInput, parseDecimalInput, prettyDate, sanitizeDecimalInput, todayIso,
 } from '../core/format'
 import { clearDraft, readDraft, DraftWriter } from '../drafts'
 import { pickCameraImageUpload, pickImagesUpload, fileToUpload, pickFiles } from '../media'
@@ -148,7 +150,10 @@ export function DamagedListScreen({ session }: { session: Session }) {
                 <div style={{ padding: 16 }}>
                   <div className="row-top">
                     <div className="grow">
-                      <div className="t-title-medium semibold">{item.productName ?? `Produto ${item.productCode}`}</div>
+                      <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <div className="t-title-medium semibold">{item.productName ?? `Produto ${item.productCode}`}</div>
+                        <ApprovalBadge status={item.approvalStatus} />
+                      </div>
                       <div className="spacer-4" />
                       <div className="t-body-small muted">Código {item.productCode} • {typeName(item.type)} • {originName(item.origin)}</div>
                       <div className="spacer-4" />
@@ -158,6 +163,7 @@ export function DamagedListScreen({ session }: { session: Session }) {
                       <Icon name="delete" filled size={20} />
                     </button>
                   </div>
+                  <ApprovalNote item={item} />
                   <div className="spacer-8" />
                   <div className="row" style={{ alignItems: 'flex-start', gap: 20 }}>
                     <div>
@@ -195,7 +201,7 @@ export function DamagedListScreen({ session }: { session: Session }) {
           ) : photos.length > 0 ? (
             <div className="photo-grid" style={{ maxHeight: 460, overflowY: 'auto' }}>
               {photos.map((photo) => (
-                <img key={photo.id} src={fullPhotoUrl(photo.url)} alt={photo.filename} />
+                <ProtectedImage key={photo.id} path={photo.url} alt={photo.filename} />
               ))}
             </div>
           ) : photosError ? (
@@ -259,6 +265,7 @@ export function DamagedFormScreen({ session }: { session: Session }) {
   const lookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const userId = session.userId
   const inited = useRef(false)
+  const { request: confirmHighValue, modal: highValueModal } = useHighValueConfirmation()
 
   useEffect(() => {
     if (inited.current) return
@@ -406,31 +413,46 @@ export function DamagedFormScreen({ session }: { session: Session }) {
       return
     }
     setProduct(check.data)
+    const productName = check.data.name ?? code
 
-    const createResult = await damagedRepository.create(code, qty, damagedDate, shelflife, type, origin, session.local)
-    if (!createResult.ok) {
-      setError(createResult.message)
-      setSaving(false)
-      return
-    }
-    const damagedId = createResult.data
-    let success = true
-    if (photos.length > 0) {
-      const upload = await damagedRepository.uploadPhotos(damagedId, photos)
-      if (!upload.ok) {
-        success = false
-        const rollback = await damagedRepository.deleteDamaged(damagedId)
-        setError(rollback.ok
-          ? 'Erro ao enviar as fotos. A avaria foi removida. Tente novamente.'
-          : `Erro ao enviar as fotos: ${upload.message}`)
+    const send = async (confirmed: boolean): Promise<void> => {
+      const createResult = await damagedRepository.create(code, qty, damagedDate, shelflife, type, origin, session.local, confirmed)
+      if (!createResult.ok) {
+        if (isHighValueAlert(createResult.detail)) {
+          const decision = await confirmHighValue(createResult.detail, productName)
+          if (decision.confirmed) { await send(true); return }
+          if (decision.suggestedQuantity !== undefined) {
+            const text = formatQuantityInput(decision.suggestedQuantity)
+            setQuantity(text)
+            saveDraft({ quantity: text })
+          }
+          setError('Envio cancelado. Confira a quantidade e tente novamente.')
+          return
+        }
+        setError(createResult.message)
+        return
+      }
+      const damagedId = createResult.data
+      let success = true
+      if (photos.length > 0) {
+        const upload = await damagedRepository.uploadPhotos(damagedId, photos)
+        if (!upload.ok) {
+          success = false
+          const rollback = await damagedRepository.deleteDamaged(damagedId)
+          setError(rollback.ok
+            ? 'Erro ao enviar as fotos. A avaria foi removida. Tente novamente.'
+            : `Erro ao enviar as fotos: ${upload.message}`)
+        }
+      }
+      if (success) {
+        setPhotos([])
+        draftWriter.current.clear(userId, 'damaged')
+        clearDraft(userId, 'damaged')
+        setSaved(true)
       }
     }
-    if (success) {
-      setPhotos([])
-      draftWriter.current.clear(userId, 'damaged')
-      clearDraft(userId, 'damaged')
-      setSaved(true)
-    }
+
+    await send(false)
     setSaving(false)
   }
 
@@ -571,6 +593,7 @@ export function DamagedFormScreen({ session }: { session: Session }) {
       {showCamera && (
         <CameraCapture onDismiss={() => setShowCamera(false)} onCaptured={addCaptured} />
       )}
+      {highValueModal}
     </>
   )
 }

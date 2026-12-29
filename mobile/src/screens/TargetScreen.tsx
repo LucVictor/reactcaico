@@ -3,6 +3,7 @@ import { targetRepository } from '../api/repositories'
 import type { WeeklyTargetSummary, WeeklyTargetWeek } from '../api/models'
 import { DropdownField, EmptyState, ErrorCard, Icon, PrimaryButton, RefreshRow, Spinner } from '../ui/components'
 import { currentMonthIso, prettyDate } from '../core/format'
+import { Routes, useNav } from '../nav'
 
 function monthOptions(): { key: string; label: string }[] {
   const out: { key: string; label: string }[] = []
@@ -161,6 +162,7 @@ function SummaryCard({ summary }: { summary: WeeklyTargetSummary }) {
 }
 
 export default function TargetScreen() {
+  const { push } = useNav()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedMonth, setSelectedMonth] = useState(currentMonthIso())
@@ -213,6 +215,17 @@ export default function TargetScreen() {
           <div className="t-title-large bold">Conferência Semanal de Produtos</div>
           <div className="spacer-4" />
           <div className="t-body-small muted">Soma das conferências avulsas e dos itens conferidos nas tarefas.</div>
+          <div className="spacer-12" />
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-outlined" onClick={() => push(Routes.CHECKLIST)}>
+              <Icon name="checklist" size={18} />
+              Checklist semanal
+            </button>
+            <button type="button" className="btn btn-outlined" onClick={() => push(Routes.TASK_EXPORT)}>
+              <Icon name="download" size={18} />
+              Exportar tarefas
+            </button>
+          </div>
           <div className="spacer-12" />
           <DropdownField
             label="Filtro de mês"

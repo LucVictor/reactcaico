@@ -1,14 +1,19 @@
-import { request, requestMultipart } from './http'
-import { ApiError, type ApiResult, err, ok, run } from '../core/result'
+import { request, requestBlob, requestMultipart, type BlobResponse } from './http'
+import { ApiError, fromHttp, type ApiResult, err, ok, run } from '../core/result'
 import { todayIso, firstOfMonthIso, nowIso } from '../core/format'
+import { API_BASE_URL } from '../config'
 import { asObjectOrNull, intOrNull, parseFirstObject, parseObjectList, str } from '../core/json'
 import {
+  AssistantChatResponse, assistantChatResponseFrom, AssistantTipsResponse, assistantTipsResponseFrom,
   ConferenceItem, conferenceItemFrom, DamagedItem, damagedItemFrom, DamagedPhoto, damagedPhotoFrom,
-  LocalItem, localItemFrom, NamedItem, ProductInfo, ProductSearchResponse, productSearchResponseFrom,
-  ProductSearchItem, productSearchItemFrom, ReceiptHeader, ReceiptItem, receiptHeaderFrom, receiptItemFrom,
-  ReceiptProductInfo, receiptProductInfoFrom, ShelfLifeItem, shelfLifeItemFrom, StockOccurrence,
-  stockOccurrenceFrom, TaskHeader, taskHeaderFrom, TaskProductItem, taskProductItemFrom,
-  WeeklyTargetSummary, weeklyTargetSummaryFrom,
+  LocalItem, localItemFrom, MailboxMessage, mailboxMessageFrom, NamedItem, ProductInfo,
+  ProductSearchResponse, productSearchResponseFrom, ProductSearchItem, productSearchItemFrom,
+  PublicExpiration, publicExpirationFrom, RankAnonymousItem, rankAnonymousItemFrom, RankBoostUser,
+  rankBoostUserFrom, RankPoint, rankPointFrom, ReceiptHeader, ReceiptItem, receiptHeaderFrom,
+  receiptItemFrom, ReceiptProductInfo, receiptProductInfoFrom, ShelfLifeItem, shelfLifeItemFrom,
+  StockListing, stockListingFrom, StockOccurrence, stockOccurrenceFrom, TaskHeader, taskHeaderFrom,
+  TaskProductItem, taskProductItemFrom, WarningItem, warningItemFrom, WeeklyTargetSummary,
+  weeklyTargetSummaryFrom,
 } from './models'
 import { sessionManager } from '../session'
 
@@ -124,18 +129,18 @@ export const shelfLifeRepository = {
     if (!result.ok) return result.code === 404 ? ok([]) : result
     return ok(parseObjectList(result.data).map(shelfLifeItemFrom))
   },
-  async create(productCode: string, quantity: number, shelflifeDate: string, local: number): Promise<ApiResult<null>> {
-    const result = await run(() => request<any>('POST', 'shelflife/', {
-      json: { product_code: productCode, quantity, shelflife_date: shelflifeDate, local },
-    }))
+  async create(productCode: string, quantity: number, shelflifeDate: string, local: number, confirmHighValue = false): Promise<ApiResult<null>> {
+    const body: any = { product_code: productCode, quantity, shelflife_date: shelflifeDate, local }
+    if (confirmHighValue) body.confirm_high_value = true
+    const result = await run(() => request<any>('POST', 'shelflife/', { json: body }))
     if (!result.ok) return result
     if (result.data === null) return err('Produto não encontrado no sistema. Confira o código.', { code: 404, notFound: true })
     return ok(null)
   },
-  async editQuantity(id: number, quantity: number): Promise<ApiResult<null>> {
-    const result = await run(() => request<any>('PUT', 'shelflife/', {
-      json: { id, quantity, last_mod: nowIso() },
-    }))
+  async editQuantity(id: number, quantity: number, confirmHighValue = false): Promise<ApiResult<null>> {
+    const body: any = { id, quantity, last_mod: nowIso() }
+    if (confirmHighValue) body.confirm_high_value = true
+    const result = await run(() => request<any>('PUT', 'shelflife/', { json: body }))
     return result.ok ? ok(null) : result
   },
   async delete(id: number): Promise<ApiResult<null>> {
@@ -169,13 +174,13 @@ export const damagedRepository = {
     if (!result.ok) return result
     return ok(parseObjectList(result.data).map(damagedItemFrom))
   },
-  async create(productCode: string, quantity: number, damagedDate: string, shelflifeDate: string, type: number, origin: number, local: number): Promise<ApiResult<number>> {
-    const result = await run(() => request<any>('POST', 'damaged/', {
-      json: {
-        product_code: productCode, quantity, damaged_date: damagedDate,
-        shelflife_date: shelflifeDate, type, origin, local,
-      },
-    }))
+  async create(productCode: string, quantity: number, damagedDate: string, shelflifeDate: string, type: number, origin: number, local: number, confirmHighValue = false): Promise<ApiResult<number>> {
+    const body: any = {
+      product_code: productCode, quantity, damaged_date: damagedDate,
+      shelflife_date: shelflifeDate, type, origin, local,
+    }
+    if (confirmHighValue) body.confirm_high_value = true
+    const result = await run(() => request<any>('POST', 'damaged/', { json: body }))
     if (!result.ok) return result
     const obj = asObjectOrNull(result.data)
     const status = obj ? intOrNull(obj, 'status_code') : null
@@ -219,10 +224,10 @@ export const conferenceRepository = {
     if (!result.ok) return result
     return ok(parseObjectList(result.data).map(conferenceItemFrom))
   },
-  async create(productCode: string, quantitySystem: number, quantityReal: number, local: number): Promise<ApiResult<null>> {
-    const result = await run(() => request<any>('POST', 'conference/', {
-      json: { product_code: productCode, quantity_system: quantitySystem, quantity_real: quantityReal, local, date_: todayIso() },
-    }))
+  async create(productCode: string, quantitySystem: number, quantityReal: number, local: number, confirmHighValue = false): Promise<ApiResult<null>> {
+    const body: any = { product_code: productCode, quantity_system: quantitySystem, quantity_real: quantityReal, local, date_: todayIso() }
+    if (confirmHighValue) body.confirm_high_value = true
+    const result = await run(() => request<any>('POST', 'conference/', { json: body }))
     if (!result.ok) return result
     const obj = asObjectOrNull(result.data)
     const status = obj ? intOrNull(obj, 'status_code') : null
@@ -273,12 +278,20 @@ export const taskRepository = {
       json: { user_id: userId, branch_code: branchCode, product_codes: productCodes },
     })))
   },
-  async answer(items: { id: number; quantity_system?: number | null; quantity_real?: number | null }[]): Promise<ApiResult<TaskProductItem[]>> {
-    const result = await run(() => request<any>('PUT', 'task/items/', { json: items }))
+  async answer(items: { id: number; quantity_system?: number | null; quantity_real?: number | null }[], confirmHighValue = false): Promise<ApiResult<TaskProductItem[]>> {
+    const result = await run(() => request<any>('PUT', 'task/items/', {
+      json: items,
+      query: confirmHighValue ? { confirm_high_value: true } : undefined,
+    }))
     if (!result.ok) return result
     const obj = asObjectOrNull(result.data)
     const arr = obj && Array.isArray(obj.items) ? obj.items : Array.isArray(result.data) ? result.data : []
     return ok(arr.filter((i: any) => i && typeof i === 'object').map(taskProductItemFrom))
+  },
+  async exportReport(dateFrom: string, dateTo: string): Promise<ApiResult<BlobResponse>> {
+    return run(() => requestBlob('GET', 'task/export', {
+      query: { date_from: dateFrom, date_to: dateTo },
+    }))
   },
   async adminTasks(userId?: number | null, completed?: boolean | null): Promise<ApiResult<TaskHeader[]>> {
     const result = await run(() => request<any>('GET', 'task/admin/tasks/', {
@@ -524,6 +537,221 @@ export const targetRepository = {
     const obj = parseFirstObject(result.data)
     if (!obj) return err('O servidor não retornou o resumo da meta.')
     return ok(weeklyTargetSummaryFrom(obj))
+  },
+  async monthlyTargets(month: string): Promise<ApiResult<{ userId: number; quantity: number }[]>> {
+    const result = await run(() => request<any>('GET', `target/conference/${encodeURIComponent(month)}`))
+    if (!result.ok) return result.code === 404 ? ok([]) : result
+    return ok(parseObjectList(result.data).map((o) => ({
+      userId: intOrNull(o, 'user_id', 'userId') ?? -1,
+      quantity: intOrNull(o, 'quantity') ?? 0,
+    })))
+  },
+}
+
+// ---------- Perfil ----------
+
+export const profileRepository = {
+  async changePassword(password: string, newPassword: string): Promise<ApiResult<{ sessionsRevoked: number }>> {
+    const result = await run(() => request<any>('PUT', 'profile/change-password', {
+      json: { password, new_password: newPassword },
+    }))
+    if (!result.ok) return result
+    const obj = asObjectOrNull(result.data)
+    return ok({ sessionsRevoked: obj ? intOrNull(obj, 'sessions_revoked') ?? 0 : 0 })
+  },
+  async uploadPhoto(file: UploadFile): Promise<ApiResult<string | null>> {
+    const form = new FormData()
+    appendFile(form, 'file', file)
+    const result = await run(() => request<any>('POST', 'profile/upload-photo', { form }))
+    if (!result.ok) return result
+    const photo = typeof result.data?.profile_photo === 'string'
+      ? result.data.profile_photo
+      : str(result.data, 'profile_photo')
+    sessionManager.updateProfilePhoto(photo)
+    return ok(photo)
+  },
+}
+
+// ---------- Mensagens e avisos ----------
+
+export const messageRepository = {
+  async mailbox(): Promise<ApiResult<MailboxMessage[]>> {
+    const result = await run(() => request<any>('GET', 'message/mailbox'))
+    if (!result.ok) return result
+    const obj = asObjectOrNull(result.data)
+    const arr = Array.isArray(result.data) ? result.data
+      : obj && Array.isArray(obj.messages) ? obj.messages : []
+    return ok(arr.filter((m: any) => m && typeof m === 'object').map(mailboxMessageFrom))
+  },
+  async update(id: number, patch: { read?: boolean; ok_?: boolean }): Promise<ApiResult<null>> {
+    const result = await run(() => request<any>('PUT', `message/${id}`, { json: patch }))
+    return result.ok ? ok(null) : result
+  },
+}
+
+export const warningRepository = {
+  async list(): Promise<ApiResult<WarningItem[]>> {
+    const result = await run(() => request<any>('GET', 'warning/'))
+    if (!result.ok) return result.code === 404 ? ok([]) : result
+    const obj = asObjectOrNull(result.data)
+    const arr = Array.isArray(result.data) ? result.data
+      : obj && Array.isArray(obj.warnings) ? obj.warnings : []
+    return ok(arr.filter((w: any) => w && typeof w === 'object').map(warningItemFrom))
+  },
+  async markRead(id: number): Promise<ApiResult<null>> {
+    const result = await run(() => request<any>('PUT', `warning/read/${id}`, { json: { read: true } }))
+    return result.ok ? ok(null) : result
+  },
+}
+
+// ---------- Assistente ----------
+
+export const assistantRepository = {
+  async tips(): Promise<ApiResult<AssistantTipsResponse>> {
+    const result = await run(() => request<any>('GET', 'assistant/tips'))
+    if (!result.ok) return result
+    return ok(assistantTipsResponseFrom(result.data))
+  },
+  async chat(message: string, history: { role: 'user' | 'assistant'; content: string }[]): Promise<ApiResult<AssistantChatResponse>> {
+    const result = await run(() => request<any>('POST', 'assistant/chat', {
+      json: { message, history },
+    }))
+    if (!result.ok) return result
+    return ok(assistantChatResponseFrom(result.data))
+  },
+}
+
+// ---------- Ranking (sem contestação) ----------
+
+export const rankRepository = {
+  async points(month: string): Promise<ApiResult<RankPoint[]>> {
+    const result = await run(() => request<any>('GET', `rank/points/${encodeURIComponent(month)}`))
+    if (!result.ok) return result
+    const obj = asObjectOrNull(result.data)
+    const arr = Array.isArray(result.data) ? result.data
+      : obj && Array.isArray(obj.points) ? obj.points : []
+    return ok(arr.filter((p: any) => p && typeof p === 'object').map(rankPointFrom))
+  },
+  async boost(localId?: number | null): Promise<ApiResult<RankBoostUser[]>> {
+    const result = await run(() => request<any>('GET', 'rank/boost', {
+      query: { local_id: localId ?? undefined },
+    }))
+    if (!result.ok) return result
+    const obj = asObjectOrNull(result.data)
+    const arr = obj && Array.isArray(obj.usuarios) ? obj.usuarios
+      : Array.isArray(result.data) ? result.data : []
+    return ok(arr.filter((u: any) => u && typeof u === 'object').map(rankBoostUserFrom))
+  },
+  /** Rota pública com token opcional: não desloga o usuário em eventual 401. */
+  async anonymous(month: string): Promise<ApiResult<RankAnonymousItem[]>> {
+    const url = `${API_BASE_URL.replace(/\/+$/, '')}/rank/anonimizado?month=${encodeURIComponent(month)}`
+    const token = sessionManager.session?.token
+    const doFetch = async (withToken: boolean): Promise<Response> => {
+      const controller = new AbortController()
+      const timer = window.setTimeout(() => controller.abort(), 40_000)
+      try {
+        return await fetch(url, {
+          headers: withToken && token ? { Accept: 'application/json', Authorization: `Bearer ${token}` } : { Accept: 'application/json' },
+          signal: controller.signal,
+          cache: 'no-store',
+        })
+      } finally {
+        window.clearTimeout(timer)
+      }
+    }
+    try {
+      let response = await doFetch(!!token)
+      if (response.status === 401 && token) response = await doFetch(false)
+      if (!response.ok) {
+        const text = await response.text().catch(() => '')
+        return err(fromHttp(response.status, text || null), { code: response.status })
+      }
+      const data = await response.json()
+      const obj = asObjectOrNull(data)
+      const arr = Array.isArray(data) ? data
+        : obj && Array.isArray(obj.usuarios) ? obj.usuarios
+          : obj && Array.isArray(obj.ranking) ? obj.ranking
+            : obj && Array.isArray(obj.resultados) ? obj.resultados : []
+      return ok(arr.filter((x: any) => x && typeof x === 'object').map(rankAnonymousItemFrom))
+    } catch (e: any) {
+      if (e?.name === 'AbortError') return err('Tempo esgotado. Verifique sua conexão e tente novamente.', { network: true })
+      return err('Sem conexão com a internet. Verifique sua rede.', { network: true })
+    }
+  },
+}
+
+// ---------- Auditoria de produto ----------
+
+export const auditRepository = {
+  async search(code: string): Promise<ApiResult<ConferenceItem[]>> {
+    const trimmed = code.trim()
+    if (!trimmed) return err('Informe o código do produto.')
+    const result = await run(() => request<any>('GET', 'audit/', { query: { code_product: trimmed } }))
+    if (!result.ok) return result
+    return ok(parseObjectList(result.data).map(conferenceItemFrom))
+  },
+}
+
+// ---------- Ferramentas de estoque ----------
+
+export type StockToolKey = 'fruits-vegetables' | 'product-listing' | 'text-listing'
+export type StockDownloadFormat = 'excel' | 'pdf' | 'print'
+
+export const stockToolsRepository = {
+  async fruitsVegetables(): Promise<ApiResult<StockListing>> {
+    const result = await run(() => request<any>('GET', 'stock-tools/fruits-vegetables'))
+    if (!result.ok) return result
+    return ok(stockListingFrom(result.data))
+  },
+  async productListing(file: UploadFile): Promise<ApiResult<StockListing>> {
+    const form = new FormData()
+    appendFile(form, 'file', file)
+    const result = await run(() => requestMultipart<any>('stock-tools/product-listing', form, 180_000))
+    if (!result.ok) return result
+    return ok(stockListingFrom(result.data))
+  },
+  async textListing(text: string): Promise<ApiResult<StockListing>> {
+    const result = await run(() => request<any>('POST', 'stock-tools/text-listing', { json: { text } }))
+    if (!result.ok) return result
+    return ok(stockListingFrom(result.data))
+  },
+  async download(toolKey: StockToolKey, format: StockDownloadFormat, listing: StockListing, includePdfStock = false): Promise<ApiResult<BlobResponse>> {
+    const query: Record<string, string | boolean | undefined> = {}
+    if (listing.codes.length > 0) query.codes = listing.codes.join(',')
+    if (toolKey === 'product-listing') {
+      if (listing.sourceFile) query.source = listing.sourceFile
+      if (includePdfStock) {
+        query.include_pdf_stock = true
+        const pdfStock = listing.items
+          .filter((i) => i.pdfStock !== null && i.pdfStock !== undefined)
+          .map((i) => `${i.code}=${i.pdfStock}`)
+          .join(';')
+        if (pdfStock) query.pdf_stock = pdfStock
+      }
+    }
+    return run(() => requestBlob('GET', `stock-tools/${toolKey}/${format}`, { query }))
+  },
+  async createTask(toolKey: StockToolKey, codes?: string[]): Promise<ApiResult<{ message: string; taskId: number | null }>> {
+    const result = await run(() => request<any>('POST', `stock-tools/${toolKey}/task`, {
+      json: toolKey === 'fruits-vegetables' ? {} : { codes: codes ?? [] },
+    }))
+    if (!result.ok) return result
+    const obj = asObjectOrNull(result.data)
+    const task = obj ? asObjectOrNull(obj.task) : null
+    return ok({
+      message: obj ? str(obj, 'message') ?? '' : '',
+      taskId: task ? intOrNull(task, 'id') : null,
+    })
+  },
+}
+
+// ---------- Vencimentos públicos ----------
+
+export const publicExpirationRepository = {
+  async visualization(): Promise<ApiResult<PublicExpiration[]>> {
+    const result = await run(() => request<any>('GET', 'external/shelflife/visualization', { auth: false }))
+    if (!result.ok) return result
+    return ok(parseObjectList(result.data).map(publicExpirationFrom))
   },
 }
 

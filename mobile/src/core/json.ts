@@ -98,7 +98,25 @@ export function extractDetail(errorBody: string | null | undefined): string | nu
       const joined = parts.join('\n')
       return joined.trim() ? joined : null
     }
+    if (typeof detail === 'object') {
+      if (typeof detail.message === 'string' && detail.message.trim()) return detail.message
+      if (typeof detail.msg === 'string' && detail.msg.trim()) return detail.msg
+    }
     return null
+  } catch {
+    return null
+  }
+}
+
+/** Extrai o `detail` quando é um objeto estruturado (ex.: HIGH_VALUE_ALERT). */
+export function extractStructuredDetail(errorBody: string | null | undefined): Record<string, any> | null {
+  if (!errorBody || !errorBody.trim()) return null
+  try {
+    const element = JSON.parse(errorBody)
+    const detail = element && typeof element === 'object' && !Array.isArray(element) && 'detail' in element
+      ? element.detail
+      : element
+    return asObjectOrNull(detail)
   } catch {
     return null
   }

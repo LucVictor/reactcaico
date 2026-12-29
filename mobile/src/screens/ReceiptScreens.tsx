@@ -7,7 +7,7 @@ import {
 import { useNav, useScanResult, Routes } from '../nav'
 import {
   ConfirmDeleteDialog, DateField, Dialog, DraftRestoredBanner, EmptyState, ErrorCard, Field, Icon, PrimaryButton,
-  ProductCodeField, RefreshRow, SectionCard, Spinner, fullPhotoUrl, type ProductCodeMode,
+  ProductCodeField, ProtectedImage, RefreshRow, SectionCard, Spinner, useProtectedUrl, type ProductCodeMode,
 } from '../ui/components'
 import CameraCapture from '../ui/CameraCapture'
 import {
@@ -678,12 +678,11 @@ function QuantityPanel({ item }: { item: ReceiptItem }) {
 
 function PhotoThumb({ photo, size = 38, onOpen }: { photo: ReceiptPhoto; size?: number; onOpen: () => void }) {
   const dock = isDockPhoto(photo)
-  const url = fullPhotoUrl(photo.url)
   return (
     <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
-      {url ? (
-        <img
-          src={url}
+      {photo.url?.trim() ? (
+        <ProtectedImage
+          path={photo.url}
           alt=""
           onClick={onOpen}
           style={{ width: size, height: size, objectFit: 'cover', borderRadius: 6, display: 'block', cursor: 'pointer' }}
@@ -762,8 +761,8 @@ function ReceiptItemCard({ item, isCompleted, onViewPhotos, onInvoice, onOpenPho
           </div>
         </div>
         {invoiceAttached && (
-          <img
-            src={fullPhotoUrl(item.invoicePhoto)}
+          <ProtectedImage
+            path={item.invoicePhoto}
             alt="Foto da nota fiscal"
             onClick={() => item.invoicePhoto && onOpenPhoto(item.invoicePhoto, 'Foto da nota fiscal')}
             style={{ width: 38, height: 38, objectFit: 'cover', borderRadius: 6, marginRight: 6, cursor: 'pointer' }}
@@ -932,6 +931,7 @@ function BatchHeaderCard({ receipt, localName, onNewItem, onComplete, completing
 }
 
 function PhotoViewerDialog({ url, label, onDismiss }: { url: string; label: string; onDismiss: () => void }) {
+  const src = useProtectedUrl(url)
   return (
     <Dialog onDismiss={onDismiss} style={{ padding: 12, borderRadius: 16 }}>
       <div className="row">
@@ -940,7 +940,11 @@ function PhotoViewerDialog({ url, label, onDismiss }: { url: string; label: stri
       </div>
       <div className="spacer-4" />
       <div style={{ maxHeight: '65dvh', overflow: 'hidden', borderRadius: 10, display: 'flex', justifyContent: 'center' }}>
-        <img src={fullPhotoUrl(url)} alt={label} style={{ maxWidth: '100%', maxHeight: '65dvh', objectFit: 'contain' }} />
+        {src ? (
+          <img src={src} alt={label} style={{ maxWidth: '100%', maxHeight: '65dvh', objectFit: 'contain' }} />
+        ) : (
+          <div style={{ padding: 32, color: 'var(--on-surface-variant)' }}>Carregando foto...</div>
+        )}
       </div>
     </Dialog>
   )
@@ -1008,8 +1012,8 @@ function ReceiptInvoiceDialog({ item, uploading, error, onGallery, onCamera, onD
       {hasInvoice && (
         <>
           <div className="spacer-12" />
-          <img
-            src={fullPhotoUrl(item.invoicePhoto)}
+          <ProtectedImage
+            path={item.invoicePhoto}
             alt="Foto da nota fiscal"
             style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 10, display: 'block' }}
           />
@@ -1061,7 +1065,7 @@ function ReceiptsPhotosDialog({ item, onDismiss, onOpenPhoto }: {
                   onClick={() => onOpenPhoto(photo)}
                   style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', borderRadius: 8, overflow: 'hidden', background: 'var(--surface-variant)', cursor: 'pointer' }}
                 >
-                  <img src={fullPhotoUrl(photo.url)} alt={photo.filename} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  <ProtectedImage path={photo.url} alt={photo.filename} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                   <span
                     className="t-label-small bold"
                     style={{

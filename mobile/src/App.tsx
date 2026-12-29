@@ -4,6 +4,7 @@ import { NavProvider, Routes, useNav, type RouteName } from './nav'
 import { localRepository } from './api/repositories'
 import type { LocalItem } from './api/models'
 import { AlertDialog, ProfileAvatar, Spinner, Icon, fullPhotoUrl } from './ui/components'
+import WarningBar from './ui/WarningBar'
 import { prettyShortDuration } from './core/format'
 import { PORTAL_STORAGE_KEY, PORTAL_URL } from './config'
 import LoginScreen from './screens/LoginScreen'
@@ -16,6 +17,15 @@ import ScannerScreen from './screens/ScannerScreen'
 import { TaskListScreen, TaskNewScreen, TaskDetailScreen, TaskAdminListScreen } from './screens/TaskScreens'
 import { ReceiptHomeScreen, ReceiptFormScreen } from './screens/ReceiptScreens'
 import { StockOccurrenceListScreen, StockOccurrenceFormScreen, StockOccurrenceDetailScreen } from './screens/StockOccurrenceScreens'
+import ProfileScreen from './screens/ProfileScreen'
+import MailboxScreen from './screens/MessageScreens'
+import AssistantScreen from './screens/AssistantScreen'
+import RankScreen from './screens/RankScreen'
+import ChecklistScreen from './screens/ChecklistScreen'
+import StockToolsScreen from './screens/StockToolsScreen'
+import AuditScreen from './screens/AuditScreen'
+import TaskExportScreen from './screens/TaskExportScreen'
+import PublicExpirationsScreen from './screens/PublicExpirationsScreen'
 
 // ---------- Locais (filiais) compartilhados entre as telas ----------
 
@@ -95,6 +105,15 @@ const TITLES: Partial<Record<RouteName, string>> = {
   [Routes.STOCK_OCCURRENCE_NEW]: 'Nova ocorrência',
   [Routes.STOCK_OCCURRENCE_DETAIL]: 'Ocorrência',
   [Routes.SCANNER]: 'Escanear código de barras',
+  [Routes.PROFILE]: 'Meu perfil',
+  [Routes.MESSAGES]: 'Mensagens',
+  [Routes.ASSISTANT]: 'Assistente',
+  [Routes.RANK]: 'Pontos e ranking',
+  [Routes.CHECKLIST]: 'Checklist semanal',
+  [Routes.STOCK_TOOLS]: 'Ferramentas de estoque',
+  [Routes.AUDIT]: 'Auditoria de produto',
+  [Routes.TASK_EXPORT]: 'Exportar tarefas',
+  [Routes.PUBLIC_EXPIRATIONS]: 'Vencimentos públicos',
 }
 
 const BACK_ROUTES: RouteName[] = [
@@ -187,6 +206,15 @@ function MainScaffold({ session }: { session: Session }) {
       case Routes.STOCK_OCCURRENCE_NEW: return <StockOccurrenceFormScreen session={session} />
       case Routes.STOCK_OCCURRENCE_DETAIL: return <StockOccurrenceDetailScreen occurrenceId={Number(current.params?.occurrenceId ?? -1)} />
       case Routes.SCANNER: return <ScannerScreen />
+      case Routes.PROFILE: return <ProfileScreen session={session} localName={localName(session.local)} />
+      case Routes.MESSAGES: return <MailboxScreen />
+      case Routes.ASSISTANT: return <AssistantScreen />
+      case Routes.RANK: return <RankScreen session={session} localName={localName} />
+      case Routes.CHECKLIST: return <ChecklistScreen session={session} />
+      case Routes.STOCK_TOOLS: return <StockToolsScreen />
+      case Routes.AUDIT: return <AuditScreen />
+      case Routes.TASK_EXPORT: return <TaskExportScreen />
+      case Routes.PUBLIC_EXPIRATIONS: return <PublicExpirationsScreen />
       default: return null
     }
   })()
@@ -209,6 +237,8 @@ function MainScaffold({ session }: { session: Session }) {
             <ProfileAvatar session={session} size={32} />
           </button>
         </header>
+
+        <WarningBar />
 
         <main className="screen" key={route} style={route === Routes.SCANNER ? { paddingBottom: 0, overflow: 'hidden' } : undefined}>
           {screen}
@@ -277,6 +307,79 @@ function MainScaffold({ session }: { session: Session }) {
                 <Icon name="report" />
                 <span>Ocorrências de estoque</span>
               </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.CHECKLIST ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.CHECKLIST) }}
+              >
+                <Icon name="checklist" />
+                <span>Checklist semanal</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.TASK_EXPORT ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.TASK_EXPORT) }}
+              >
+                <Icon name="download" />
+                <span>Exportar tarefas</span>
+              </button>
+              <div className="drawer-sep" />
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.STOCK_TOOLS ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.STOCK_TOOLS) }}
+              >
+                <Icon name="inventory_2" />
+                <span>Ferramentas de estoque</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.AUDIT ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.AUDIT) }}
+              >
+                <Icon name="manage_search" />
+                <span>Auditoria de produto</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.RANK ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.RANK) }}
+              >
+                <Icon name="emoji_events" />
+                <span>Pontos e ranking</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.ASSISTANT ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.ASSISTANT) }}
+              >
+                <Icon name="smart_toy" />
+                <span>Assistente</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.MESSAGES ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.MESSAGES) }}
+              >
+                <Icon name="mail" />
+                <span>Mensagens</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.PUBLIC_EXPIRATIONS ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.PUBLIC_EXPIRATIONS) }}
+              >
+                <Icon name="public" />
+                <span>Vencimentos públicos</span>
+              </button>
+              <button
+                type="button"
+                className={`drawer-item${route === Routes.PROFILE ? ' active' : ''}`}
+                onClick={() => { setDrawerOpen(false); navigateToTab(Routes.PROFILE) }}
+              >
+                <Icon name="person" />
+                <span>Meu perfil</span>
+              </button>
               <div className="drawer-sep" />
               <button
                 type="button"
@@ -337,6 +440,26 @@ function AuthedRoutes({ session }: { session: Session }) {
   return <MainScaffold session={session} />
 }
 
+function GuestRoutes() {
+  const { current, pop } = useNav()
+  if (current.name === Routes.PUBLIC_EXPIRATIONS) {
+    return (
+      <div className="app-root">
+        <header className="topbar">
+          <button type="button" className="icon-btn" onClick={pop} aria-label="Voltar">
+            <Icon name="arrow_back" />
+          </button>
+          <div className="topbar-title">Vencimentos públicos</div>
+        </header>
+        <main className="screen">
+          <PublicExpirationsScreen />
+        </main>
+      </div>
+    )
+  }
+  return <LoginScreen />
+}
+
 export default function App() {
   const [state, setState] = useState(sessionManager.state)
 
@@ -353,7 +476,7 @@ export default function App() {
   if (state.status === 'guest') {
     return (
       <NavProvider initial={Routes.LOGIN}>
-        <LoginScreen />
+        <GuestRoutes />
       </NavProvider>
     )
   }
