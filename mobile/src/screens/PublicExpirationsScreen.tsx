@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react'
 import { publicExpirationRepository } from '../api/repositories'
 import type { PublicExpiration } from '../api/models'
 import {
-  DropdownField, EmptyState, ErrorCard, PrimaryButton, RefreshRow, Spinner,
+  DropdownField, EmptyState, ErrorCard, Icon, PrimaryButton, RefreshRow, Spinner,
 } from '../ui/components'
 import { formatQuantity, prettyDate } from '../core/format'
+import { saveExpirationsImage } from '../core/expirationImage'
 
 const LOCALS = [
-  { key: '1', label: '1 - Matriz' },
-  { key: '2', label: '2 - Parnamirim' },
-  { key: '3', label: '3 - Zona Norte' },
-  { key: '4', label: '4 - Lagoa Nova' },
+  { key: '1', label: '1 - Matriz', name: 'Matriz' },
+  { key: '2', label: '2 - Parnamirim', name: 'Parnamirim' },
+  { key: '3', label: '3 - Zona Norte', name: 'Zona Norte' },
+  { key: '4', label: '4 - Lagoa Nova', name: 'Lagoa Nova' },
 ]
 
 function severity(days: number): { fg: string; bg: string } {
@@ -31,6 +32,8 @@ export default function PublicExpirationsScreen() {
   const [items, setItems] = useState<PublicExpiration[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
 
   const load = async () => {
     setLoading(true)
@@ -55,6 +58,20 @@ export default function PublicExpirationsScreen() {
     .filter((item) => item.local === localId)
     .sort((a, b) => a.shelflifeDate.localeCompare(b.shelflifeDate))
 
+  const handleSaveImage = async () => {
+    if (exporting || loading) return
+    setExporting(true)
+    setExportError(null)
+    try {
+      const localName = LOCALS.find((local) => local.key === selectedLocal)?.name ?? 'Matriz'
+      await saveExpirationsImage(visible, localName)
+    } catch {
+      setExportError('Não foi possível gerar a imagem do relatório.')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="screen-col">
       <RefreshRow onRefresh={load} refreshing={loading} subtitle="Relatório público de vencimentos" />
@@ -63,8 +80,29 @@ export default function PublicExpirationsScreen() {
           label="Selecionar local"
           selectedKey={selectedLocal}
           options={LOCALS}
-          onKeyChange={setSelectedLocal}
+          onKeyChange={(key) => {
+            setSelectedLocal(key)
+            setExportError(null)
+          }}
         />
+        <div className="spacer-12" />
+        <button
+          type="button"
+          className="btn btn-filled-tonal btn-full"
+          onClick={handleSaveImage}
+          disabled={loading || exporting}
+        >
+          {exporting
+            ? <Spinner small />
+            : <Icon name="image" size={18} />}
+          {exporting ? 'Gerando imagem...' : 'Salvar como Imagem'}
+        </button>
+        {exportError && (
+          <>
+            <div className="spacer-8" />
+            <ErrorCard message={exportError} inline />
+          </>
+        )}
         <div className="spacer-12" />
 
         {error ? (

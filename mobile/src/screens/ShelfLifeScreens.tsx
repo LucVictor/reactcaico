@@ -4,7 +4,7 @@ import { ProductInfo, type ShelfLifeItem, type LocalItem } from '../api/models'
 import { useNav, useScanResult, Routes } from '../nav'
 import {
   ConfirmDeleteDialog, DateField, Dialog, DraftRestoredBanner, DropdownField, EmptyState, ErrorCard,
-  Field, Icon, PrimaryButton, ProductCodeField, RefreshRow, Spinner, type ProductCodeMode,
+  Field, Icon, InfoCard, PrimaryButton, ProductCodeField, RefreshRow, Spinner, type ProductCodeMode,
 } from '../ui/components'
 import { isHighValueAlert, useHighValueConfirmation } from '../ui/HighValueAlert'
 import {
@@ -12,6 +12,9 @@ import {
   sanitizeDecimalInput, todayIso,
 } from '../core/format'
 import { clearDraft, readDraft, DraftWriter } from '../drafts'
+import {
+  saveExpirationsImage, shareExpirationsImageOnWhatsApp, type ExpirationImageItem,
+} from '../core/expirationImage'
 import type { Session } from '../session'
 
 // ---------------- Lista de vencimentos ----------------
@@ -29,6 +32,8 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
   const [editingText, setEditingText] = useState('')
   const [editError, setEditError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [imageAction, setImageAction] = useState<'save' | 'whatsapp' | null>(null)
+  const [imageFeedback, setImageFeedback] = useState<{ type: 'error' | 'info'; text: string } | null>(null)
   const isAdmin = session.admin === 1
   const canChangeLocal = isAdmin
   const sessionLocal = session.local
@@ -77,6 +82,44 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
   const activeLocalFilter = canChangeLocal ? localFilter : (sessionLocal > 0 ? sessionLocal : null)
   const visibleItems = activeLocalFilter === null ? items : items.filter((i) => i.local === activeLocalFilter)
   const canManage = (item: ShelfLifeItem) => isAdmin || (sessionLocal > 0 && item.local === sessionLocal)
+
+  const imageLocalName = activeLocalFilter === null ? 'Todos os locais' : localName(activeLocalFilter)
+  const buildImageItems = (): ExpirationImageItem[] => visibleItems.map((item) => ({
+    productCode: item.productCode,
+    productName: item.productName ?? `Produto ${item.productCode}`,
+    quantity: item.quantity,
+    daysRemaining: daysUntil(item.shelflifeDate) ?? 0,
+    shelflifeDate: item.shelflifeDate,
+  }))
+
+  const handleSaveImage = async () => {
+    if (imageAction || loading || busy) return
+    setImageAction('save')
+    setImageFeedback(null)
+    try {
+      await saveExpirationsImage(buildImageItems(), imageLocalName)
+    } catch {
+      setImageFeedback({ type: 'error', text: 'Não foi possível gerar a imagem do relatório.' })
+    } finally {
+      setImageAction(null)
+    }
+  }
+
+  const handleShareWhatsApp = async () => {
+    if (imageAction || loading || busy) return
+    setImageAction('whatsapp')
+    setImageFeedback(null)
+    try {
+      const result = await shareExpirationsImageOnWhatsApp(buildImageItems(), imageLocalName)
+      if (result === 'fallback') {
+        setImageFeedback({ type: 'info', text: 'Imagem salva no dispositivo. Anexe-a no WhatsApp.' })
+      }
+    } catch {
+      setImageFeedback({ type: 'error', text: 'Não foi possível gerar a imagem para compartilhar.' })
+    } finally {
+      setImageAction(null)
+    }
+  }
 
   const requestDelete = (item: ShelfLifeItem) => {
     if (!canManage(item)) { setError('Você só pode alterar vencimentos da sua filial.'); return }
@@ -172,6 +215,39 @@ export function ShelfLifeListScreen({ session }: { session: Session }) {
         <div style={{ padding: '0 16px' }}>
           <PrimaryButton text="Novo vencimento" onClick={() => push(Routes.SHELF_NEW)} />
         </div>
+        <div className="spacer-8" />
+        <div className="row" style={{ gap: 8, padding: '0 16px' }}>
+          <button
+            type="button"
+            className="btn btn-outlined grow"
+            style={{ padding: '0 12px' }}
+            onClick={handleSaveImage}
+            disabled={loading || busy || imageAction !== null}
+          >
+            {imageAction === 'save' ? <Spinner small /> : <Icon name="image" size={18} />}
+            Salvar imagem
+          </button>
+          <button
+            type="button"
+            className="btn grow"
+            style={{ padding: '0 12px', background: '#25d366', color: '#ffffff' }}
+            onClick={handleShareWhatsApp}
+            disabled={loading || busy || imageAction !== null}
+          >
+            {imageAction === 'whatsapp' ? <Spinner small white /> : <Icon name="share" size={18} />}
+            WhatsApp
+          </button>
+        </div>
+        {imageFeedback && (
+          <>
+            <div className="spacer-8" />
+            <div style={{ padding: '0 16px' }}>
+              {imageFeedback.type === 'error'
+                ? <ErrorCard message={imageFeedback.text} inline />
+                : <InfoCard message={imageFeedback.text} inline />}
+            </div>
+          </>
+        )}
         <div className="spacer-8" />
 
         {error ? (
